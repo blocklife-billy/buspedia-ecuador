@@ -27,6 +27,23 @@ export default {
       });
     };
 
+    // 公开图床 CDN 基础地址（支持直接存完整 URL 或仓库内相对路径）
+    const MEDIA_CDN_BASE =
+      "https://cdn.jsdelivr.net/gh/blocklife-billy/buspedia-ecuador-media@main";
+
+    const resolvePhotoUrl = (claveR2) => {
+      if (!claveR2) return null;
+      const raw = String(claveR2).trim();
+      if (!raw) return null;
+      if (/^https?:\/\//i.test(raw)) return raw;
+      return `${MEDIA_CDN_BASE}/${raw.replace(/^\/+/, "")}`;
+    };
+
+    const formatPhoto = (row) => ({
+      ...row,
+      url: resolvePhotoUrl(row.clave_r2)
+    });
+
     const url = new URL(request.url);
 
     // API 基础入口
@@ -350,12 +367,53 @@ export default {
           .bind(id)
           .all();
 
+        const fotosResult =
+          await env.DB.prepare(`
+            SELECT
+              fotos.id,
+              fotos.clave_r2,
+              fotos.nombre_archivo,
+              fotos.fotografo,
+              fotos.fecha_toma,
+              fotos.descripcion,
+              fotos.licencia,
+              fotos.ancho,
+              fotos.alto,
+              fotos.estado,
+              fotos.creado_en,
+              fotos.autobus_id,
+              fotos.ruta_id,
+              fotos.empresa_id,
+              fotos.modelo_id,
+              fotos.ciudad_id,
+              autobuses.numero_flota,
+              COALESCE(m_direct.nombre, m_bus.nombre) AS modelo_nombre,
+              rutas.nombre_corto AS ruta_nombre_corto,
+              rutas.nombre AS ruta_nombre
+            FROM fotos
+            LEFT JOIN autobuses
+              ON fotos.autobus_id = autobuses.id
+            LEFT JOIN modelos AS m_direct
+              ON fotos.modelo_id = m_direct.id
+            LEFT JOIN modelos AS m_bus
+              ON autobuses.modelo_id = m_bus.id
+            LEFT JOIN rutas
+              ON fotos.ruta_id = rutas.id
+            WHERE (m_direct.marca_id = ? OR m_bus.marca_id = ?)
+              AND COALESCE(fotos.estado, '') NOT IN ('rechazada', 'oculta', 'eliminada')
+            ORDER BY COALESCE(fotos.fecha_toma, fotos.creado_en) DESC, fotos.id DESC
+            LIMIT 24
+          `)
+          .bind(id, id)
+          .all();
+
         return jsonResponse({
           success: true,
           data: {
             marca: marcaResult,
             modelos: modelosResult.results,
-            autobuses: autobusesResult.results
+            autobuses: autobusesResult.results,
+            fotos: fotosResult.results.map(formatPhoto)
           }
         });
 
@@ -521,7 +579,7 @@ export default {
           .bind(id)
           .all();
 
-        // 查询该车型的照片
+        // 查询该车型的照片（包含直接绑定车型或绑定该车型车辆的实拍）
         const fotosResult =
           await env.DB.prepare(`
             SELECT
@@ -538,16 +596,33 @@ export default {
               fotos.creado_en,
 
               fotos.autobus_id,
+              fotos.ruta_id,
               fotos.empresa_id,
-              fotos.ciudad_id
+              fotos.modelo_id,
+              fotos.ciudad_id,
+
+              autobuses.numero_flota,
+              rutas.nombre_corto AS ruta_nombre_corto,
+              rutas.nombre AS ruta_nombre
 
             FROM fotos
 
-            WHERE fotos.modelo_id = ?
+            LEFT JOIN autobuses
+              ON fotos.autobus_id = autobuses.id
 
-            ORDER BY fotos.creado_en DESC
+            LEFT JOIN rutas
+              ON fotos.ruta_id = rutas.id
+
+            WHERE (fotos.modelo_id = ? OR autobuses.modelo_id = ?)
+              AND COALESCE(fotos.estado, '') NOT IN ('rechazada', 'oculta', 'eliminada')
+
+            ORDER BY
+              CASE WHEN fotos.modelo_id = ? THEN 0 ELSE 1 END,
+              COALESCE(fotos.fecha_toma, fotos.creado_en) DESC,
+              fotos.id DESC
+            LIMIT 24
           `)
-          .bind(id)
+          .bind(id, id, id)
           .all();
 
         return jsonResponse({
@@ -555,7 +630,7 @@ export default {
           data: {
             modelo: modeloResult,
             autobuses: autobusesResult.results,
-            fotos: fotosResult.results
+            fotos: fotosResult.results.map(formatPhoto)
           }
         });
 
@@ -708,13 +783,21 @@ export default {
           fotos.ancho,
           fotos.alto,
           fotos.estado,
-          fotos.creado_en
+          fotos.creado_en,
+          fotos.autobus_id,
+          fotos.ruta_id,
+          rutas.nombre_corto AS ruta_nombre_corto,
+          rutas.nombre AS ruta_nombre
 
         FROM fotos
 
-        WHERE fotos.autobus_id = ?
+        LEFT JOIN rutas
+          ON fotos.ruta_id = rutas.id
 
-        ORDER BY fotos.creado_en DESC
+        WHERE fotos.autobus_id = ?
+          AND COALESCE(fotos.estado, '') NOT IN ('rechazada', 'oculta', 'eliminada')
+
+        ORDER BY COALESCE(fotos.fecha_toma, fotos.creado_en) DESC, fotos.id DESC
       `)
         .bind(id)
         .all();
@@ -724,7 +807,7 @@ export default {
         data: {
           autobus,
           rutas: rutas.results,
-          fotos: fotos.results
+          fotos: fotos.results.map(formatPhoto)
         }
       });
 
@@ -984,17 +1067,40 @@ export default {
               fotos.creado_en,
 
               fotos.autobus_id,
+              fotos.ruta_id,
               fotos.empresa_id,
               fotos.modelo_id,
-              fotos.ciudad_id
+              fotos.ciudad_id,
+
+              autobuses.numero_flota,
+              modelos.nombre AS modelo_nombre
 
             FROM fotos
 
-            WHERE fotos.ruta_id = ?
+            LEFT JOIN autobuses
+              ON fotos.autobus_id = autobuses.id
 
-            ORDER BY fotos.creado_en DESC
+            LEFT JOIN modelos
+              ON COALESCE(fotos.modelo_id, autobuses.modelo_id) = modelos.id
+
+            WHERE (
+              fotos.ruta_id = ?
+              OR EXISTS (
+                SELECT 1
+                FROM autobus_ruta ar
+                WHERE ar.autobus_id = fotos.autobus_id
+                  AND ar.ruta_id = ?
+              )
+            )
+              AND COALESCE(fotos.estado, '') NOT IN ('rechazada', 'oculta', 'eliminada')
+
+            ORDER BY
+              CASE WHEN fotos.ruta_id = ? THEN 0 ELSE 1 END,
+              COALESCE(fotos.fecha_toma, fotos.creado_en) DESC,
+              fotos.id DESC
+            LIMIT 24
           `)
-            .bind(id)
+            .bind(id, id, id)
             .all(),
 
           env.DB.prepare(`
@@ -1047,7 +1153,7 @@ export default {
           data: {
             ruta,
             autobuses: autobuses.results,
-            fotos: fotos.results,
+            fotos: fotos.results.map(formatPhoto),
             paradas: paradas.results
           }
         });
@@ -1339,7 +1445,7 @@ export default {
             .first(),
 
           env.DB
-            .prepare("SELECT COUNT(*) AS total FROM fotos")
+            .prepare("SELECT COUNT(*) AS total FROM fotos WHERE COALESCE(estado, '') NOT IN ('rechazada', 'oculta', 'eliminada')")
             .first()
         ]);
 
@@ -1758,7 +1864,7 @@ export default {
 
         return jsonResponse({
           success: true,
-          data: result.results
+          data: result.results.map(formatPhoto)
         });
 
       } catch (error) {
@@ -1914,15 +2020,38 @@ export default {
                 fotos.creado_en,
                 fotos.autobus_id,
                 fotos.ruta_id,
-                fotos.empresa_id
+                fotos.empresa_id,
+                fotos.modelo_id,
+                autobuses.numero_flota,
+                modelos.nombre AS modelo_nombre,
+                rutas.nombre_corto AS ruta_nombre_corto,
+                rutas.nombre AS ruta_nombre
 
               FROM fotos
 
-              WHERE fotos.empresa_id = ?
+              LEFT JOIN autobuses
+                ON fotos.autobus_id = autobuses.id
 
-              ORDER BY fotos.creado_en DESC
+              LEFT JOIN modelos
+                ON COALESCE(fotos.modelo_id, autobuses.modelo_id) = modelos.id
+
+              LEFT JOIN rutas
+                ON fotos.ruta_id = rutas.id
+
+              WHERE (
+                fotos.empresa_id = ?
+                OR autobuses.empresa_id = ?
+                OR rutas.empresa_id = ?
+              )
+                AND COALESCE(fotos.estado, '') NOT IN ('rechazada', 'oculta', 'eliminada')
+
+              ORDER BY
+                CASE WHEN fotos.empresa_id = ? THEN 0 ELSE 1 END,
+                COALESCE(fotos.fecha_toma, fotos.creado_en) DESC,
+                fotos.id DESC
+              LIMIT 24
             `)
-            .bind(empresaId)
+            .bind(empresaId, empresaId, empresaId, empresaId)
             .all();
 
 
@@ -1932,7 +2061,7 @@ export default {
             empresa: empresaResult,
             autobuses: autobusesResult.results,
             rutas: rutasResult.results,
-            fotos: fotosResult.results
+            fotos: fotosResult.results.map(formatPhoto)
           }
         });
 

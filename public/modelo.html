@@ -8,6 +8,7 @@
   <title>Modelo - Buspedia Ecuador</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/detail.css">
+  <link rel="stylesheet" href="/gallery.css">
 </head>
 
 <body class="detail-page">
@@ -86,6 +87,7 @@
     </div>
   </footer>
 
+  <script src="/gallery.js"></script>
   <script>
     const API_BASE = "/api";
     const modelShield = document.getElementById("model-shield");
@@ -271,12 +273,13 @@
                   <span class="detail-card-label">Galería</span>
                   <h2 class="detail-card-title">Fotografías</h2>
                 </div>
+                ${fotos.length > 0 ? `<span class="detail-card-count">${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}</span>` : ""}
               </div>
-              ${
-                fotos.length > 0
-                  ? `<p class="detail-description">Este modelo tiene <strong>${fotos.length}</strong> fotografía(s) registrada(s).</p>`
-                  : `<div class="detail-empty">📷<br><br>Todavía no hay fotografías registradas para este modelo.</div>`
-              }
+              ${BuspediaGallery.renderSection(fotos, {
+                context: "modelo",
+                entityTitle: modelo.nombre || "Modelo",
+                emptyText: "Todavía no hay fotografías registradas para este modelo."
+              })}
             </article>
 
             <article class="detail-card">

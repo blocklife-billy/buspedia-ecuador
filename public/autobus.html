@@ -8,6 +8,7 @@
   <title>Autobús - Buspedia Ecuador</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/detail.css">
+  <link rel="stylesheet" href="/gallery.css">
 </head>
 
 <body class="detail-page">
@@ -90,6 +91,7 @@
     </div>
   </footer>
 
+  <script src="/gallery.js"></script>
   <script>
     const API_BASE = "/api";
     const busShield = document.getElementById("bus-shield");
@@ -290,12 +292,13 @@
                   <span class="detail-card-label">Galería</span>
                   <h2 class="detail-card-title">Fotografías</h2>
                 </div>
+                ${fotos.length > 0 ? `<span class="detail-card-count">${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}</span>` : ""}
               </div>
-              ${
-                fotos.length > 0
-                  ? `<p class="detail-description">Este autobús tiene <strong>${fotos.length}</strong> fotografía(s) registrada(s).</p>`
-                  : `<div class="detail-empty">📷<br><br>Todavía no hay fotografías registradas para este vehículo.</div>`
-              }
+              ${BuspediaGallery.renderSection(fotos, {
+                context: "autobus",
+                entityTitle: `Autobús ${fleetNumber}`,
+                emptyText: "Todavía no hay fotografías registradas para este vehículo."
+              })}
             </article>
 
             <article class="detail-card">

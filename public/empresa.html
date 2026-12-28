@@ -8,6 +8,7 @@
   <title>Empresa - Buspedia Ecuador</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/detail.css">
+  <link rel="stylesheet" href="/gallery.css">
 </head>
 
 <body class="detail-page">
@@ -90,6 +91,7 @@
     </div>
   </footer>
 
+  <script src="/gallery.js"></script>
   <script>
     const API_BASE = "/api";
     const companyHeroCard = document.getElementById("company-hero-card");
@@ -334,12 +336,13 @@
                   <span class="detail-card-label">Galería</span>
                   <h2 class="detail-card-title">Fotografías</h2>
                 </div>
+                ${fotos.length > 0 ? `<span class="detail-card-count">${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}</span>` : ""}
               </div>
-              ${
-                fotos.length > 0
-                  ? `<p class="detail-description">Esta empresa tiene <strong>${fotos.length}</strong> fotografía(s) registrada(s).</p>`
-                  : `<div class="detail-empty">📷<br><br>No hay fotografías registradas para esta empresa.</div>`
-              }
+              ${BuspediaGallery.renderSection(fotos, {
+                context: "empresa",
+                entityTitle: company.nombre || "Empresa",
+                emptyText: "No hay fotografías registradas para esta empresa todavía."
+              })}
             </article>
 
             <article class="detail-card">
