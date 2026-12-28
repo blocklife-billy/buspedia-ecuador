@@ -19,6 +19,7 @@ const SYSTEM_LABELS = {
   ecovia: "Ecovía",
   "central-norte": "Central Norte",
   "sur-occidental": "Sur Occidental",
+  metrovia: "Metrovía",
   urbano: "Urbano convencional"
 };
 
@@ -49,6 +50,7 @@ function corridorExpr(slugCol = "rutas.slug", nameCol = "rutas.nombre") {
       WHEN LOWER(COALESCE(${slugCol}, '')) LIKE 'ecovia%' OR LOWER(COALESCE(${nameCol}, '')) LIKE '%ecov%' THEN 'ecovia'
       WHEN LOWER(COALESCE(${slugCol}, '')) LIKE 'central-norte%' OR LOWER(COALESCE(${nameCol}, '')) LIKE '%central norte%' THEN 'central-norte'
       WHEN LOWER(COALESCE(${slugCol}, '')) LIKE 'sur-occidental%' OR LOWER(COALESCE(${nameCol}, '')) LIKE '%sur occidental%' THEN 'sur-occidental'
+      WHEN LOWER(COALESCE(${slugCol}, '')) LIKE 'metrovia%' OR LOWER(COALESCE(${nameCol}, '')) LIKE '%metrov%' THEN 'metrovia'
       ELSE 'urbano'
     END
   `;

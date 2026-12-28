@@ -1527,6 +1527,7 @@
       if (s.startsWith("ecovia") || /^e[1-4]$/.test(s) || n.includes("ecov")) return "#dc2626";
       if (s.startsWith("central-norte") || s.startsWith("cn-") || n.includes("central norte")) return "#0b5cab";
       if (s.startsWith("sur-occidental") || s === "t1" || n.includes("sur occidental")) return "#d97706";
+      if (s.startsWith("metrovia") || s.startsWith("m-t") || n.includes("metrov")) return "#7c3aed";
       return "#334155";
     }
 
@@ -1993,7 +1994,7 @@
 
       if (tipo === "empresas") {
         const slug = String(item.slug || "").toLowerCase();
-        const color = slug.includes("sur-occidental") ? "#d97706" : slug.includes("epmtpq") ? "#0f766e" : "#0b5cab";
+        const color = slug.includes("sur-occidental") ? "#d97706" : slug.includes("epmtpq") ? "#0f766e" : slug.includes("metro") ? "#7c3aed" : "#0b5cab";
         const shortLabel = item.nombre_corto || makeMonogram(item.nombre);
         return `
           <a class="cat-card" href="/empresas/${item.id}">

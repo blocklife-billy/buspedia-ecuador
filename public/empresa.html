@@ -162,6 +162,7 @@
       if (slug.startsWith("ecovia") || name.includes("ecov")) return "#dc2626";
       if (slug.startsWith("central-norte") || name.includes("central norte")) return "#0b5cab";
       if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) return "#d97706";
+      if (slug.startsWith("metrovia") || name.includes("metrov")) return "#7c3aed";
       return "#334155";
     }
 
@@ -169,6 +170,7 @@
       const slug = String(company.slug || "").toLowerCase();
       if (slug.includes("sur-occidental")) return { color: "#d97706", soft: "#fffbeb" };
       if (slug.includes("epmtpq")) return { color: "#0f766e", soft: "#f0fdfa" };
+      if (slug.includes("metro")) return { color: "#7c3aed", soft: "#f5f3ff" };
       return { color: "#0b5cab", soft: "#eff6ff" };
     }
 

@@ -2,1050 +2,1137 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Buspedia Ecuador: enciclopedia digital y mapa interactivo de autobuses, corredores BRT, paradas oficiales, empresas, marcas y modelos del transporte público del Ecuador.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Buspedia Ecuador — Enciclopedia del transporte público</title>
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <meta
-    name="description"
-    content="Buspedia Ecuador: enciclopedia de autobuses, empresas, modelos, marcas y rutas del transporte público del Ecuador."
-  >
-
-  <meta
-    name="theme-color"
-    content="#0b5cab"
-  >
-
-  <title>Buspedia Ecuador</title>
-
-  <!-- Leaflet -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   >
-
-  <!-- Estilos propios -->
   <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .home-page {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    .home-container {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .home-main {
+      padding: 22px 0 64px;
+      display: grid;
+      gap: 28px;
+    }
+
+    /* Hero Card */
+    .home-hero-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .home-hero-card::before {
+      content: "";
+      display: block;
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #0b5cab 0%, #0f766e 45%, #dc2626 80%, #d97706 100%);
+    }
+
+    .home-hero-body {
+      padding: 28px 30px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.75fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .home-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #0b5cab;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .home-hero-title {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 850;
+      color: #0f172a;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+
+    .home-hero-sub {
+      margin: 10px 0 20px;
+      font-size: 15px;
+      color: #475569;
+      line-height: 1.55;
+      max-width: 640px;
+    }
+
+    .home-search-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      max-width: 660px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .home-search-form:focus-within {
+      background: #ffffff;
+      border-color: #0b5cab;
+      box-shadow: 0 0 0 4px rgba(11, 92, 171, 0.12);
+    }
+
+    .home-search-icon {
+      display: flex;
+      padding-left: 10px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .home-search-form input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      padding: 10px 6px;
+      font-size: 14.5px;
+      color: #0f172a;
+    }
+
+    .home-search-form button {
+      border: 0;
+      background: #0b5cab;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 750;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .home-search-form button:hover {
+      background: #08457f;
+    }
+
+    .home-search-msg {
+      min-height: 20px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #dc2626;
+    }
+
+    .home-quick-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .home-quick-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin-right: 2px;
+    }
+
+    .home-quick-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+
+    .home-quick-chip:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #0b5cab;
+    }
+
+    /* Right Regional Access Box inside Hero */
+    .home-regions-panel {
+      padding: 18px;
+      border-radius: 15px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .home-regions-title {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .home-regions-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .home-region-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .home-region-link:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      transform: translateX(2px);
+    }
+
+    .home-region-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .home-region-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .home-region-name {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .home-region-sub {
+      display: block;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .home-region-arrow {
+      color: #0b5cab;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* Hero Bottom Stats Strip */
+    .home-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border-top: 1px solid #f1f5f9;
+      background: #f8fafc;
+    }
+
+    .home-stat-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 14px 16px;
+      border-right: 1px solid #e2e8f0;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.14s ease;
+      min-width: 0;
+    }
+
+    .home-stat-cell:last-child {
+      border-right: 0;
+    }
+
+    .home-stat-cell:hover {
+      background: #eff6ff;
+    }
+
+    .home-stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #0b5cab;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .home-stat-num {
+      display: block;
+      font-size: 18px;
+      font-weight: 850;
+      color: #0f172a;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .home-stat-lbl {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Section Header */
+    .home-sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .home-sec-kicker {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0b5cab;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .home-sec-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 850;
+      color: #0f172a;
+      letter-spacing: -0.015em;
+    }
+
+    .home-sec-link {
+      font-size: 13px;
+      font-weight: 750;
+      color: #0b5cab;
+      text-decoration: none;
+    }
+
+    .home-sec-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Interactive Network Map Card */
+    .home-map-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+    }
+
+    .home-map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .map-city-pills,
+    .map-corridor-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .map-city-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .map-city-btn:hover:not(.active) {
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+
+    .map-city-btn.active {
+      background: #0b5cab;
+      border-color: #0b5cab;
+      color: #ffffff;
+    }
+
+    .corridor-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .corridor-toggle-btn.is-off {
+      opacity: 0.45;
+      background: #f1f5f9;
+      text-decoration: line-through;
+    }
+
+    .corridor-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .corridor-count {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 750;
+    }
+
+    #map {
+      width: 100%;
+      height: 520px;
+      z-index: 1;
+    }
+
+    /* Explore Directory Grid (4x2) */
+    .home-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .home-cat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .home-cat-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07);
+    }
+
+    .home-cat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .home-cat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--c-soft, #eff6ff);
+      color: var(--c-accent, #0b5cab);
+    }
+
+    .home-cat-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .home-cat-card h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .home-cat-card p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1020px) {
+      .home-hero-body {
+        grid-template-columns: 1fr;
+      }
+
+      .home-stats-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .home-stat-cell {
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .home-cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .home-container {
+        width: min(calc(100% - 20px), 1240px);
+      }
+
+      .home-hero-body {
+        padding: 20px 18px;
+      }
+
+      .home-search-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .home-search-icon {
+        display: none;
+      }
+
+      .home-search-form input {
+        padding: 10px 12px;
+      }
+
+      .home-stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .home-cat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #map {
+        height: 410px;
+      }
+    }
+  </style>
 </head>
 
-<body>
-
-  <!-- ================================
-       ENCABEZADO
-       ================================ -->
+<body class="home-page">
 
   <header class="site-header">
-
     <div class="container header-inner">
-
       <div class="brand">
-
         <a href="/" class="brand-link">
-
           <div class="brand-logo">
-            <img
-              src="/logo_buspediaec.png"
-              alt="Buspedia Ecuador"
-            >
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
           </div>
-
           <div class="brand-text">
-
             <h1>Buspedia Ecuador</h1>
-
-            <p>
-              Enciclopedia del transporte público del Ecuador
-            </p>
-
+            <p>Enciclopedia del transporte público del Ecuador</p>
           </div>
-
         </a>
-
       </div>
 
-      <nav
-        class="main-nav"
-        aria-label="Navegación principal"
-      >
-
-        <a href="#explorar">
-          Explorar
-        </a>
-
-        <a href="#mapa">
-          Mapa
-        </a>
-
-        <a href="#estadisticas">
-          Estadísticas
-        </a>
-
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/" class="active">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="#mapa">Mapa</a>
       </nav>
-
     </div>
-
   </header>
 
+  <main class="home-main">
+    <div class="home-container" style="display: grid; gap: 28px;">
 
-  <!-- ================================
-       CONTENIDO PRINCIPAL
-       ================================ -->
+      <!-- HERO + SEARCH + REGIONS + LIVE STATS -->
+      <section class="home-hero-card">
+        <div class="home-hero-body">
+          <div>
+            <span class="home-kicker">Enciclopedia del transporte público</span>
+            <h2 class="home-hero-title">Explora los autobuses, corredores y paradas del Ecuador</h2>
+            <p class="home-hero-sub">
+              Consulta trazados georreferenciados sobre vías reales, paradas oficiales, operadores, fichas técnicas de modelos y registro verificado de flota.
+            </p>
 
-  <main>
-
-    <!-- HERO -->
-
-    <section class="hero-section">
-
-      <div class="container">
-
-        <div class="hero-content">
-
-          <span class="hero-kicker">
-            BUSPEDIA ECUADOR
-          </span>
-
-          <h2>
-            Explora los autobuses y rutas del Ecuador
-          </h2>
-
-          <p>
-            Consulta información sobre autobuses, empresas,
-            marcas, modelos y rutas del transporte público.
-          </p>
-
-
-          <!-- BUSCADOR -->
-
-          <form
-            id="search-form"
-            class="search-form"
-          >
-
-            <label
-              for="search-input"
-              class="visually-hidden"
-            >
-              Buscar
-            </label>
-
-            <input
-              type="search"
-              id="search-input"
-              name="q"
-              placeholder="Buscar parada, ruta, autobús, empresa o modelo..."
-              autocomplete="off"
-            >
-
-            <button
-              type="submit"
-              id="search-button"
-            >
-              Buscar
-            </button>
-
-          </form>
-
-          <div
-            id="search-message"
-            class="search-message"
-            aria-live="polite"
-          ></div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- ================================
-         ESTADÍSTICAS
-         ================================ -->
-
-    <section
-      id="estadisticas"
-      class="stats-section"
-    >
-
-      <div class="container">
-
-        <div class="section-heading">
-
-          <span class="section-kicker">
-            Datos de Buspedia
-          </span>
-
-          <h2>
-            Nuestra base de datos
-          </h2>
-
-        </div>
-
-
-        <div class="stats-grid">
-
-          <!-- Provincias -->
-
-          <article class="stat-card">
-
-            <div class="stat-icon">
-              🇪🇨
-            </div>
-
-            <div>
-
-              <span
-                class="stat-number"
-                id="stat-provincias"
+            <form id="search-form" class="home-search-form">
+              <span class="home-search-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+              </span>
+              <label for="search-input" class="visually-hidden">Buscar en Buspedia Ecuador</label>
+              <input
+                type="search"
+                id="search-input"
+                name="q"
+                placeholder="Buscar parada, línea, unidad (V01), matrícula o empresa..."
+                autocomplete="off"
               >
-                —
-              </span>
+              <button type="submit" id="search-button">Buscar</button>
+            </form>
 
-              <span class="stat-label">
-                Provincias
-              </span>
+            <div id="search-message" class="home-search-msg" aria-live="polite"></div>
 
+            <div class="home-quick-row">
+              <span class="home-quick-label">Búsquedas rápidas:</span>
+              <a class="home-quick-chip" href="/search?name=El%20Labrador">El Labrador</a>
+              <a class="home-quick-chip" href="/search?name=Quitumbe">Quitumbe</a>
+              <a class="home-quick-chip" href="/search?name=Troleb%C3%BAs">Trolebús</a>
+              <a class="home-quick-chip" href="/search?name=Ecov%C3%ADa">Ecovía</a>
+              <a class="home-quick-chip" href="/search?name=Yutong">Yutong</a>
+              <a class="home-quick-chip" href="/search?name=V01">Unidad V01</a>
             </div>
+          </div>
 
-          </article>
-
-
-          <!-- Ciudades -->
-
-          <article class="stat-card">
-
-            <div class="stat-icon">
-              📍
+          <aside class="home-regions-panel" aria-label="Explorar por región">
+            <span class="home-regions-title">Explorar por región natural</span>
+            <div class="home-regions-list">
+              <a href="/explorar?tipo=rutas&region=sierra" class="home-region-link">
+                <span class="home-region-left">
+                  <span class="home-region-dot" style="background: #0b5cab;"></span>
+                  <span>
+                    <span class="home-region-name">Región Sierra</span>
+                    <span class="home-region-sub">Quito · Corredores BRT y urbanos</span>
+                  </span>
+                </span>
+                <span class="home-region-arrow">→</span>
+              </a>
+              <a href="/explorar?tipo=rutas&region=costa" class="home-region-link">
+                <span class="home-region-left">
+                  <span class="home-region-dot" style="background: #7c3aed;"></span>
+                  <span>
+                    <span class="home-region-name">Región Costa</span>
+                    <span class="home-region-sub">Guayaquil · Litoral ecuatoriano</span>
+                  </span>
+                </span>
+                <span class="home-region-arrow">→</span>
+              </a>
+              <a href="/explorar?tipo=rutas&region=amazonia" class="home-region-link">
+                <span class="home-region-left">
+                  <span class="home-region-dot" style="background: #0f766e;"></span>
+                  <span>
+                    <span class="home-region-name">Región Amazonía</span>
+                    <span class="home-region-sub">Oriente ecuatoriano</span>
+                  </span>
+                </span>
+                <span class="home-region-arrow">→</span>
+              </a>
             </div>
-
-            <div>
-
-              <span
-                class="stat-number"
-                id="stat-ciudades"
-              >
-                —
-              </span>
-
-              <span class="stat-label">
-                Ciudades
-              </span>
-
-            </div>
-
-          </article>
-
-
-          <!-- Empresas -->
-
-          <article class="stat-card">
-
-            <div class="stat-icon">
-              🏢
-            </div>
-
-            <div>
-
-              <span
-                class="stat-number"
-                id="stat-empresas"
-              >
-                —
-              </span>
-
-              <span class="stat-label">
-                Empresas
-              </span>
-
-            </div>
-
-          </article>
-
-
-          <!-- Autobuses -->
-
-          <article class="stat-card">
-
-            <div class="stat-icon">
-              🚌
-            </div>
-
-            <div>
-
-              <span
-                class="stat-number"
-                id="stat-autobuses"
-              >
-                —
-              </span>
-
-              <span class="stat-label">
-                Autobuses
-              </span>
-
-            </div>
-
-          </article>
-
-
-          <!-- Rutas -->
-
-          <article class="stat-card">
-
-            <div class="stat-icon">
-              🗺️
-            </div>
-
-            <div>
-
-              <span
-                class="stat-number"
-                id="stat-rutas"
-              >
-                —
-              </span>
-
-              <span class="stat-label">
-                Rutas
-              </span>
-
-            </div>
-
-          </article>
-
-
-          <!-- Paradas -->
-
-          <article class="stat-card">
-
-            <div class="stat-icon">
-              🚏
-            </div>
-
-            <div>
-
-              <span
-                class="stat-number"
-                id="stat-paradas"
-              >
-                —
-              </span>
-
-              <span class="stat-label">
-                Paradas
-              </span>
-
-            </div>
-
-          </article>
-
+          </aside>
         </div>
 
-      </div>
+        <div id="estadisticas" class="home-stats-strip">
+          <a href="/explorar?tipo=autobuses" class="home-stat-cell">
+            <span class="home-stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span>
+            <span><span class="home-stat-num" id="stat-autobuses">—</span><span class="home-stat-lbl">Autobuses</span></span>
+          </a>
+          <a href="/explorar?tipo=rutas" class="home-stat-cell">
+            <span class="home-stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+            <span><span class="home-stat-num" id="stat-rutas">—</span><span class="home-stat-lbl">Rutas</span></span>
+          </a>
+          <a href="/explorar?tipo=paradas" class="home-stat-cell">
+            <span class="home-stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span><span class="home-stat-num" id="stat-paradas">—</span><span class="home-stat-lbl">Paradas</span></span>
+          </a>
+          <a href="/explorar?tipo=empresas" class="home-stat-cell">
+            <span class="home-stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span>
+            <span><span class="home-stat-num" id="stat-empresas">—</span><span class="home-stat-lbl">Empresas</span></span>
+          </a>
+          <a href="/explorar?tipo=ciudades" class="home-stat-cell">
+            <span class="home-stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+            <span><span class="home-stat-num" id="stat-ciudades">—</span><span class="home-stat-lbl">Ciudades</span></span>
+          </a>
+          <a href="/explorar?tipo=provincias" class="home-stat-cell">
+            <span class="home-stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg></span>
+            <span><span class="home-stat-num" id="stat-provincias">—</span><span class="home-stat-lbl">Provincias</span></span>
+          </a>
+        </div>
+      </section>
 
-    </section>
-
-
-    <!-- ================================
-         EXPLORAR
-         ================================ -->
-
-    <section
-      id="explorar"
-      class="explore-section"
-    >
-
-      <div class="container">
-
-        <div class="section-heading">
-
-          <span class="section-kicker">
-            Explorar
-          </span>
-
-          <h2>
-            Explora Buspedia Ecuador
-          </h2>
-
-          <p>
-            Selecciona una categoría para comenzar.
-          </p>
-
+      <!-- INTERACTIVE TRANSIT NETWORK MAP -->
+      <section id="mapa">
+        <div class="home-sec-head">
+          <div>
+            <span class="home-sec-kicker">Cartografía en vivo</span>
+            <h2 class="home-sec-title">Mapa interactivo de corredores y rutas</h2>
+          </div>
+          <a href="/explorar?tipo=rutas" class="home-sec-link">Ver catálogo completo de rutas →</a>
         </div>
 
+        <div class="home-map-card">
+          <div class="home-map-toolbar">
+            <div id="map-city-pills" class="map-city-pills">
+              <button type="button" class="map-city-btn" data-city-focus="ecuador">Todo Ecuador</button>
+            </div>
+            <div id="map-corridor-pills" class="map-corridor-pills" aria-label="Filtros de corredor en el mapa"></div>
+          </div>
+          <div id="map" aria-label="Mapa interactivo de Buspedia Ecuador"></div>
+        </div>
+      </section>
 
-        <div class="explore-grid">
-
-          <!-- Provincias -->
-
-          <a
-            href="/explorar?tipo=provincias"
-            class="explore-card"
-            data-section="provincias"
-          >
-
-            <span class="explore-icon">
-              🇪🇨
-            </span>
-
-            <h3>
-              Provincias
-            </h3>
-
-            <p>
-              Explora las provincias disponibles.
-            </p>
-
-          </a>
-
-
-          <!-- Ciudades -->
-
-          <a
-            href="/explorar?tipo=ciudades"
-            class="explore-card"
-            data-section="ciudades"
-          >
-
-            <span class="explore-icon">
-              📍
-            </span>
-
-            <h3>
-              Ciudades
-            </h3>
-
-            <p>
-              Consulta ciudades y sus datos.
-            </p>
-
-          </a>
-
-
-          <!-- Empresas -->
-
-          <a
-            href="/explorar?tipo=empresas"
-            class="explore-card"
-            data-section="empresas"
-          >
-
-            <span class="explore-icon">
-              🏢
-            </span>
-
-            <h3>
-              Empresas
-            </h3>
-
-            <p>
-              Conoce las empresas de transporte.
-            </p>
-
-          </a>
-
-
-          <!-- Autobuses -->
-
-          <a
-            href="/explorar?tipo=autobuses"
-            class="explore-card"
-            data-section="autobuses"
-          >
-
-            <span class="explore-icon">
-              🚌
-            </span>
-
-            <h3>
-              Autobuses
-            </h3>
-
-            <p>
-              Consulta vehículos registrados.
-            </p>
-
-          </a>
-
-
-          <!-- Rutas -->
-
-          <a
-            href="/explorar?tipo=rutas"
-            class="explore-card"
-            data-section="rutas"
-          >
-
-            <span class="explore-icon">
-              🗺️
-            </span>
-
-            <h3>
-              Rutas
-            </h3>
-
-            <p>
-              Descubre rutas del transporte público.
-            </p>
-
-          </a>
-
-
-          <!-- Marcas -->
-
-          <a
-            href="/explorar?tipo=marcas"
-            class="explore-card"
-            data-section="marcas"
-          >
-
-            <span class="explore-icon">
-              🏷️
-            </span>
-
-            <h3>
-              Marcas
-            </h3>
-
-            <p>
-              Explora fabricantes de chasis y carrocerías.
-            </p>
-
-          </a>
-
-          <!-- Modelos -->
-          <a
-            href="/explorar?tipo=modelos"
-            class="explore-card"
-            data-section="modelos"
-          >
-
-            <span class="explore-icon">
-              🚌
-            </span>
-
-            <h3>
-              Modelos
-            </h3>
-
-            <p>
-              Consulta modelos de vehículos registrados.
-            </p>
-
-          </a>
-
+      <!-- DIRECTORY CATEGORIES (8) -->
+      <section id="explorar">
+        <div class="home-sec-head">
+          <div>
+            <span class="home-sec-kicker">Directorio enciclopédico</span>
+            <h2 class="home-sec-title">Explorar por categoría</h2>
+          </div>
+          <a href="/explorar" class="home-sec-link">Abrir directorio con filtros avanzados →</a>
         </div>
 
-      </div>
+        <div class="home-cat-grid">
+          <a href="/explorar?tipo=autobuses" class="home-cat-card" style="--c-accent: #0f766e; --c-soft: #f0fdfa;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="autobuses">—</span>
+            </div>
+            <div>
+              <h3>Autobuses</h3>
+              <p>Registro verificado de unidades, matrículas, años y estado operativo.</p>
+            </div>
+          </a>
 
-    </section>
+          <a href="/explorar?tipo=rutas" class="home-cat-card" style="--c-accent: #0b5cab; --c-soft: #eff6ff;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="rutas">—</span>
+            </div>
+            <div>
+              <h3>Rutas y Corredores</h3>
+              <p>Trazados BRT y urbanos sobre OpenStreetMap con horarios y paradas.</p>
+            </div>
+          </a>
 
+          <a href="/explorar?tipo=paradas" class="home-cat-card" style="--c-accent: #dc2626; --c-soft: #fef2f2;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="paradas">—</span>
+            </div>
+            <div>
+              <h3>Paradas y Terminales</h3>
+              <p>Estaciones oficiales, transferencias y conexiones con el Metro.</p>
+            </div>
+          </a>
 
-    <!-- ================================
-         MAPA
-         ================================ -->
+          <a href="/explorar?tipo=empresas" class="home-cat-card" style="--c-accent: #1d4ed8; --c-soft: #eff6ff;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="empresas">—</span>
+            </div>
+            <div>
+              <h3>Empresas y Operadores</h3>
+              <p>Empresas municipales, consorcios BRT y cooperativas urbanas.</p>
+            </div>
+          </a>
 
-    <section
-      id="mapa"
-      class="map-section"
-    >
+          <a href="/explorar?tipo=modelos" class="home-cat-card" style="--c-accent: #0369a1; --c-soft: #f0f9ff;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="modelos">—</span>
+            </div>
+            <div>
+              <h3>Modelos</h3>
+              <p>Especificaciones de longitud, capacidad, carrocería y propulsión.</p>
+            </div>
+          </a>
 
-      <div class="container">
+          <a href="/explorar?tipo=marcas" class="home-cat-card" style="--c-accent: #4338ca; --c-soft: #eef2ff;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="marcas">—</span>
+            </div>
+            <div>
+              <h3>Marcas y Fabricantes</h3>
+              <p>Productores de chasis y carrocerías presentes en el país.</p>
+            </div>
+          </a>
 
-        <div class="section-heading">
+          <a href="/explorar?tipo=ciudades" class="home-cat-card" style="--c-accent: #334155; --c-soft: #f1f5f9;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="ciudades">—</span>
+            </div>
+            <div>
+              <h3>Ciudades</h3>
+              <p>Cobertura por sistema urbano y accesos directos por ciudad.</p>
+            </div>
+          </a>
 
-          <span class="section-kicker">
-            Mapa
-          </span>
-
-          <h2>
-            Mapa del transporte
-          </h2>
-
-          <p>
-            Visualización geográfica de los datos disponibles.
-          </p>
-
+          <a href="/explorar?tipo=provincias" class="home-cat-card" style="--c-accent: #334155; --c-soft: #f1f5f9;">
+            <div class="home-cat-top">
+              <span class="home-cat-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg></span>
+              <span class="home-cat-badge" data-cat-count="provincias">—</span>
+            </div>
+            <div>
+              <h3>Provincias</h3>
+              <p>Organización territorial por Costa, Sierra y Amazonía.</p>
+            </div>
+          </a>
         </div>
-
-
-        <div class="map-wrapper">
-
-          <div
-            id="map"
-            aria-label="Mapa de Buspedia Ecuador"
-          ></div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
-
-  <!-- ================================
-       PIE DE PÁGINA
-       ================================ -->
-
-  <footer class="site-footer">
-
-    <div class="container footer-inner">
-
-      <div>
-
-        <strong>
-          Buspedia Ecuador
-        </strong>
-
-        <p>
-          Enciclopedia del transporte público del Ecuador.
-        </p>
-
-      </div>
-
-      <div>
-
-        <p>
-          Proyecto independiente
-        </p>
-
-      </div>
+      </section>
 
     </div>
+  </main>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente · Datos cartográficos © OpenStreetMap</p>
+      </div>
+    </div>
   </footer>
-
-
-  <!-- Leaflet -->
 
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
 
-
-  <!-- ================================
-       JAVASCRIPT
-       ================================ -->
-
   <script>
-
     const API_BASE = "/api";
 
-
-    /*
-     * ==========================================
-     * API
-     * ==========================================
-     */
-
-    async function apiFetch(endpoint) {
-
-      const response = await fetch(
-        `${API_BASE}${endpoint}`
-      );
-
-      if (!response.ok) {
-
-        throw new Error(
-          `Error HTTP ${response.status}`
-        );
-
-      }
-
-      const data = await response.json();
-
-      if (!data.success) {
-
-        throw new Error(
-          data.error || "Error desconocido"
-        );
-
-      }
-
-      return data;
-
-    }
-
-
-    /*
-     * ==========================================
-     * ESTADÍSTICAS
-     * ==========================================
-     */
-
-    async function loadStatistics() {
-
-      try {
-
-        const data =
-          await apiFetch(
-            "/estadisticas"
-          );
-
-        const statistics =
-          data.data;
-
-        document.getElementById(
-          "stat-provincias"
-        ).textContent =
-          statistics.provincias;
-
-        document.getElementById(
-          "stat-ciudades"
-        ).textContent =
-          statistics.ciudades;
-
-        document.getElementById(
-          "stat-empresas"
-        ).textContent =
-          statistics.empresas;
-
-        document.getElementById(
-          "stat-autobuses"
-        ).textContent =
-          statistics.autobuses;
-
-        document.getElementById(
-          "stat-rutas"
-        ).textContent =
-          statistics.rutas;
-
-        document.getElementById(
-          "stat-paradas"
-        ).textContent =
-          statistics.paradas ?? 0;
-
-      } catch (error) {
-
-        console.error(
-          "Error cargando estadísticas:",
-          error
-        );
-
-        document.getElementById(
-          "stat-provincias"
-        ).textContent = "0";
-
-        document.getElementById(
-          "stat-ciudades"
-        ).textContent = "0";
-
-        document.getElementById(
-          "stat-empresas"
-        ).textContent = "0";
-
-        document.getElementById(
-          "stat-autobuses"
-        ).textContent = "0";
-
-        document.getElementById(
-          "stat-rutas"
-        ).textContent = "0";
-
-        document.getElementById(
-          "stat-paradas"
-        ).textContent = "0";
-
-      }
-
-    }
-
-
-    /*
-     * ==========================================
-     * MAPA
-     * ==========================================
-     */
+    const CORRIDOR_META = {
+      trolebus: { label: "Trolebús", color: "#0f766e" },
+      ecovia: { label: "Ecovía", color: "#dc2626" },
+      "central-norte": { label: "Central Norte", color: "#0b5cab" },
+      "sur-occidental": { label: "Sur Occidental", color: "#d97706" },
+      metrovia: { label: "Metrovía", color: "#7c3aed" },
+      urbano: { label: "Urbano", color: "#334155" }
+    };
 
     let map = null;
+    const corridorGroups = {};
+    const corridorEnabled = {};
+    const cityCoords = {};
 
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function apiFetch(endpoint) {
+      const response = await fetch(`${API_BASE}${endpoint}`);
+      if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data.success) throw new Error(data.error || "Error desconocido");
+      return data;
+    }
+
+    function classifyCorridor(ruta) {
+      const slug = String(ruta.slug || "").toLowerCase();
+      const name = String(ruta.nombre || "").toLowerCase();
+      if (slug.startsWith("trolebus") || name.includes("troleb")) return "trolebus";
+      if (slug.startsWith("ecovia") || name.includes("ecov")) return "ecovia";
+      if (slug.startsWith("central-norte") || name.includes("central norte")) return "central-norte";
+      if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) return "sur-occidental";
+      if (slug.startsWith("metrovia") || name.includes("metrov")) return "metrovia";
+      return "urbano";
+    }
+
+    async function loadStatistics() {
+      try {
+        const data = await apiFetch("/estadisticas");
+        const s = data.data || {};
+        const pairs = [
+          ["stat-provincias", s.provincias],
+          ["stat-ciudades", s.ciudades],
+          ["stat-empresas", s.empresas],
+          ["stat-autobuses", s.autobuses],
+          ["stat-rutas", s.rutas],
+          ["stat-paradas", s.paradas]
+        ];
+        pairs.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val ?? 0;
+        });
+
+        document.querySelectorAll("[data-cat-count]").forEach((el) => {
+          const key = el.getAttribute("data-cat-count");
+          if (typeof s[key] === "number") el.textContent = String(s[key]);
+        });
+      } catch (error) {
+        console.error("Error cargando estadísticas:", error);
+      }
+    }
+
+    function focusMapView(key) {
+      if (!map) return;
+      document.querySelectorAll(".map-city-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.cityFocus === key);
+      });
+      if (key === "ecuador") {
+        map.flyTo([-1.45, -78.45], 7, { duration: 0.7 });
+      } else if (cityCoords[key]) {
+        const c = cityCoords[key];
+        map.flyTo([c.lat, c.lon], 12, { duration: 0.7 });
+      }
+    }
 
     function initializeMap() {
+      if (typeof L === "undefined") return;
 
-      if (
-        typeof L === "undefined"
-      ) {
+      // Default centered on Quito BRT network; switches smoothly when multiple cities exist
+      map = L.map("map").setView([-0.195, -78.495], 12);
 
-        console.error(
-          "Leaflet no está disponible."
-        );
-
-        return;
-
-      }
-
-
-      map = L.map("map")
-        .setView(
-          [-1.8312, -78.1834],
-          7
-        );
-
-
-      L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-          maxZoom: 19,
-          attribution:
-            "&copy; OpenStreetMap contributors"
-        }
-      ).addTo(map);
-
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
 
       loadCitiesOnMap();
       loadRoutesOnMap();
-
     }
-
-
-    /*
-     * ==========================================
-     * CIUDADES EN EL MAPA
-     * ==========================================
-     */
 
     async function loadCitiesOnMap() {
-
       try {
+        const data = await apiFetch("/ciudades");
+        const cities = data.data || [];
+        const pillsWrap = document.getElementById("map-city-pills");
 
-        const data =
-          await apiFetch(
-            "/ciudades"
-          );
+        cities.forEach((ciudad, idx) => {
+          if (ciudad.latitud === null || ciudad.longitud === null) return;
+          const lat = Number(ciudad.latitud);
+          const lon = Number(ciudad.longitud);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
+          const key = String(ciudad.slug || ciudad.id);
+          cityCoords[key] = { lat, lon, nombre: ciudad.nombre };
 
-        data.data.forEach(
-          (ciudad) => {
+          const marker = L.circleMarker([lat, lon], {
+            radius: 6,
+            fillColor: "#0b5cab",
+            color: "#ffffff",
+            weight: 2.5,
+            fillOpacity: 0.95
+          });
+          marker.bindPopup(`
+            <div style="font-family: inherit;">
+              <strong style="font-size: 14px; color: #0f172a;">${escapeHtml(ciudad.nombre)}</strong>
+              <div style="font-size: 12px; color: #64748b; margin: 2px 0 6px;">${escapeHtml(ciudad.provincia || "")}</div>
+              <a href="/explorar?tipo=rutas&ciudad_id=${ciudad.id}" style="color: #0b5cab; font-weight: 700; font-size: 12px; text-decoration: none;">
+                Explorar rutas en ${escapeHtml(ciudad.nombre)} →
+              </a>
+            </div>
+          `);
+          marker.addTo(map);
 
-            if (
-              ciudad.latitud === null ||
-              ciudad.longitud === null
-            ) {
-
-              return;
-
-            }
-
-
-            const marker =
-              L.marker([
-                ciudad.latitud,
-                ciudad.longitud
-              ]);
-
-
-            marker.bindPopup(`
-              <strong>
-                ${escapeHtml(
-                  ciudad.nombre
-                )}
-              </strong>
-              <br>
-              ${escapeHtml(
-                ciudad.provincia || ""
-              )}
-            `);
-
-
-            marker.addTo(map);
-
+          if (pillsWrap) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `map-city-btn ${idx === 0 ? "active" : ""}`;
+            btn.dataset.cityFocus = key;
+            btn.textContent = ciudad.nombre;
+            btn.addEventListener("click", () => focusMapView(key));
+            pillsWrap.appendChild(btn);
           }
-        );
+        });
 
+        const ecuadorBtn = document.querySelector('[data-city-focus="ecuador"]');
+        if (ecuadorBtn) {
+          ecuadorBtn.addEventListener("click", () => focusMapView("ecuador"));
+        }
+
+        if (cities.length > 0 && cities[0].latitud != null && cities[0].longitud != null) {
+          map.setView([Number(cities[0].latitud), Number(cities[0].longitud)], 12);
+        }
       } catch (error) {
-
-        console.error(
-          "Error cargando ciudades:",
-          error
-        );
-
+        console.error("Error cargando ciudades:", error);
       }
-
     }
-
-    /*
-     * ==========================================
-     * RUTAS EN EL MAPA
-     * ==========================================
-     */
 
     async function loadRoutesOnMap() {
       try {
         const data = await apiFetch("/rutas?include_geojson=1");
         const rutas = Array.isArray(data.data) ? data.data : (data.data.rutas || []);
+        const counts = {};
 
         rutas.forEach((ruta) => {
           if (!ruta.geometria_geojson) return;
-
           let geojsonData;
           try {
-            geojsonData = typeof ruta.geometria_geojson === "string"
-              ? JSON.parse(ruta.geometria_geojson)
-              : ruta.geometria_geojson;
+            geojsonData =
+              typeof ruta.geometria_geojson === "string"
+                ? JSON.parse(ruta.geometria_geojson)
+                : ruta.geometria_geojson;
           } catch (err) {
-            console.error("Error al parsear geojson de ruta:", err);
             return;
+          }
+
+          const corridor = classifyCorridor(ruta);
+          const meta = CORRIDOR_META[corridor] || CORRIDOR_META.urbano;
+          counts[corridor] = (counts[corridor] || 0) + 1;
+
+          if (!corridorGroups[corridor]) {
+            corridorGroups[corridor] = L.layerGroup().addTo(map);
+            corridorEnabled[corridor] = true;
           }
 
           const routeLayer = L.geoJSON(geojsonData, {
             style: {
-              color: "#0b5cab",
+              color: meta.color,
               weight: 4,
-              opacity: 0.8
+              opacity: 0.85
             }
           });
 
-          // 点击线路弹出气泡，支持直接跳转详情页
+          const code = ruta.nombre_corto || `#${ruta.id}`;
           routeLayer.bindPopup(`
-            <div style="min-width: 160px;">
-              <strong style="color: #0b5cab; font-size: 14px;">
+            <div style="font-family: inherit; min-width: 190px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: ${meta.color}; color: #fff; font-weight: 800; font-size: 12px;">
+                  ${escapeHtml(code)}
+                </span>
+                <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">
+                  ${escapeHtml(meta.label)}
+                </span>
+              </div>
+              <strong style="display: block; color: #0f172a; font-size: 14px; line-height: 1.3;">
                 ${escapeHtml(ruta.nombre || "Ruta")}
               </strong>
-              ${ruta.nombre_corto ? `<br><small>Código: ${escapeHtml(ruta.nombre_corto)}</small>` : ""}
-              ${(ruta.origen && ruta.destino) ? `<br><p style="margin: 6px 0 8px; font-size: 12px; color: #475569;">${escapeHtml(ruta.origen)} →${escapeHtml(ruta.destino)}</p>` : ""}
-              <a href="/rutas/${ruta.id}" style="display: inline-block; color: #0b5cab; font-weight: 700; text-decoration: underline; font-size: 12px;">
-                Ver detalle de ruta →
+              ${
+                ruta.origen && ruta.destino
+                  ? `<p style="margin: 5px 0 8px; font-size: 12px; color: #475569;">${escapeHtml(ruta.origen)} ⇄ ${escapeHtml(ruta.destino)}</p>`
+                  : ""
+              }
+              <a href="/rutas/${ruta.id}" style="display: inline-block; color: #0b5cab; font-weight: 750; text-decoration: none; font-size: 12.5px;">
+                Ver trazado y paradas →
               </a>
             </div>
           `);
 
-          routeLayer.addTo(map);
+          routeLayer.addTo(corridorGroups[corridor]);
         });
 
+        const pillsWrap = document.getElementById("map-corridor-pills");
+        if (pillsWrap) {
+          const order = ["trolebus", "ecovia", "central-norte", "sur-occidental", "metrovia", "urbano"];
+          pillsWrap.innerHTML = order
+            .filter((key) => counts[key] > 0)
+            .map((key) => {
+              const m = CORRIDOR_META[key];
+              return `
+                <button type="button" class="corridor-toggle-btn" data-corridor="${key}">
+                  <span class="corridor-swatch" style="background: ${m.color};"></span>
+                  <span>${escapeHtml(m.label)}</span>
+                  <span class="corridor-count">(${counts[key]})</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          pillsWrap.querySelectorAll(".corridor-toggle-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const key = btn.dataset.corridor;
+              const group = corridorGroups[key];
+              if (!group) return;
+              corridorEnabled[key] = !corridorEnabled[key];
+              if (corridorEnabled[key]) {
+                group.addTo(map);
+                btn.classList.remove("is-off");
+              } else {
+                map.removeLayer(group);
+                btn.classList.add("is-off");
+              }
+            });
+          });
+        }
       } catch (error) {
         console.error("Error cargando rutas en el mapa:", error);
       }
     }
 
+    const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const searchMessage = document.getElementById("search-message");
 
-    /*
-     * ==========================================
-     * BUSCADOR
-     * ==========================================
-     */
-
-    const searchForm =
-      document.getElementById(
-        "search-form"
-      );
-
-    const searchInput =
-      document.getElementById(
-        "search-input"
-      );
-
-    const searchMessage =
-      document.getElementById(
-        "search-message"
-      );
-
-
-    searchForm.addEventListener(
-      "submit",
-      (event) => {
-
-        event.preventDefault();
-
-
-        const query =
-          searchInput.value.trim();
-
-
-        if (!query) {
-
-          searchMessage.textContent =
-            "Escribe algo para buscar.";
-
-          return;
-
-        }
-
-
-        if (query.length < 2) {
-
-          searchMessage.textContent =
-            "Escribe al menos 2 caracteres.";
-
-          return;
-
-        }
-
-
-        window.location.href =
-          `/search?name=${encodeURIComponent(query)}`;
-
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) {
+        searchMessage.textContent = "Escribe algo para buscar.";
+        return;
       }
-    );
-
-
-    /*
-     * ==========================================
-     * ESCAPAR HTML
-     * ==========================================
-     */
-
-    function escapeHtml(value) {
-
-      if (
-        value === null ||
-        value === undefined
-      ) {
-
-        return "";
-
+      if (query.length < 2) {
+        searchMessage.textContent = "Escribe al menos 2 caracteres.";
+        return;
       }
+      window.location.href = `/search?name=${encodeURIComponent(query)}`;
+    });
 
-
-      return String(value)
-        .replaceAll(
-          "&",
-          "&amp;"
-        )
-        .replaceAll(
-          "<",
-          "&lt;"
-        )
-        .replaceAll(
-          ">",
-          "&gt;"
-        )
-        .replaceAll(
-          '"',
-          "&quot;"
-        )
-        .replaceAll(
-          "'",
-          "&#039;"
-        );
-
-    }
-
-
-    /*
-     * ==========================================
-     * INICIALIZACIÓN
-     * ==========================================
-     */
-
-    document.addEventListener(
-      "DOMContentLoaded",
-      async () => {
-
-        initializeMap();
-
-        await loadStatistics();
-
-      }
-    );
-
+    document.addEventListener("DOMContentLoaded", async () => {
+      initializeMap();
+      await loadStatistics();
+    });
   </script>
-
 </body>
 </html>
