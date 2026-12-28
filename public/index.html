@@ -866,9 +866,10 @@
     };
 
     let map = null;
-    const corridorGroups = {};
+    const allRouteEntries = [];
     const corridorEnabled = {};
     const cityCoords = {};
+    let activeCityFocus = "ecuador";
 
     function escapeHtml(value) {
       if (value === null || value === undefined) return "";
@@ -925,23 +926,86 @@
       }
     }
 
-    function focusMapView(key) {
+    function syncMapLayersAndPills() {
       if (!map) return;
+
+      const scopedEntries =
+        activeCityFocus === "ecuador"
+          ? allRouteEntries
+          : allRouteEntries.filter((e) => e.cityId === activeCityFocus);
+
+      const counts = {};
+      scopedEntries.forEach((e) => {
+        counts[e.corridor] = (counts[e.corridor] || 0) + 1;
+        if (corridorEnabled[e.corridor] === undefined) {
+          corridorEnabled[e.corridor] = true;
+        }
+      });
+
+      allRouteEntries.forEach((e) => {
+        const inCity = activeCityFocus === "ecuador" || e.cityId === activeCityFocus;
+        const shouldShow = inCity && corridorEnabled[e.corridor] !== false;
+        const isOnMap = map.hasLayer(e.layer);
+        if (shouldShow && !isOnMap) e.layer.addTo(map);
+        else if (!shouldShow && isOnMap) map.removeLayer(e.layer);
+      });
+
+      const pillsWrap = document.getElementById("map-corridor-pills");
+      if (!pillsWrap) return;
+
+      const order = ["trolebus", "ecovia", "central-norte", "sur-occidental", "metrovia", "urbano"];
+      pillsWrap.innerHTML = order
+        .filter((key) => counts[key] > 0)
+        .map((key) => {
+          const m = CORRIDOR_META[key];
+          const isOff = corridorEnabled[key] === false;
+          return `
+            <button type="button" class="corridor-toggle-btn ${isOff ? "is-off" : ""}" data-corridor="${key}">
+              <span class="corridor-swatch" style="background: ${m.color};"></span>
+              <span>${escapeHtml(m.label)}</span>
+              <span class="corridor-count">(${counts[key]})</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      pillsWrap.querySelectorAll(".corridor-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.corridor;
+          corridorEnabled[key] = corridorEnabled[key] === false ? true : false;
+          syncMapLayersAndPills();
+        });
+      });
+    }
+
+    function focusMapView(key, animate = true) {
+      if (!map) return;
+      activeCityFocus = key;
+
+      // Reset corridor toggles to enabled when switching city scope
+      Object.keys(corridorEnabled).forEach((k) => {
+        corridorEnabled[k] = true;
+      });
+
       document.querySelectorAll(".map-city-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.cityFocus === key);
       });
+
       if (key === "ecuador") {
-        map.flyTo([-1.45, -78.45], 7, { duration: 0.7 });
+        if (animate) map.flyTo([-1.45, -78.45], 7, { duration: 0.7 });
+        else map.setView([-1.45, -78.45], 7);
       } else if (cityCoords[key]) {
         const c = cityCoords[key];
-        map.flyTo([c.lat, c.lon], 12, { duration: 0.7 });
+        if (animate) map.flyTo([c.lat, c.lon], 12, { duration: 0.7 });
+        else map.setView([c.lat, c.lon], 12);
       }
+
+      syncMapLayersAndPills();
     }
 
     function initializeMap() {
       if (typeof L === "undefined") return;
 
-      // Default centered on Quito BRT network; switches smoothly when multiple cities exist
       map = L.map("map").setView([-0.195, -78.495], 12);
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -959,13 +1023,13 @@
         const cities = data.data || [];
         const pillsWrap = document.getElementById("map-city-pills");
 
-        cities.forEach((ciudad, idx) => {
+        cities.forEach((ciudad) => {
           if (ciudad.latitud === null || ciudad.longitud === null) return;
           const lat = Number(ciudad.latitud);
           const lon = Number(ciudad.longitud);
           if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
-          const key = String(ciudad.slug || ciudad.id);
+          const key = String(ciudad.id);
           cityCoords[key] = { lat, lon, nombre: ciudad.nombre };
 
           const marker = L.circleMarker([lat, lon], {
@@ -989,21 +1053,26 @@
           if (pillsWrap) {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = `map-city-btn ${idx === 0 ? "active" : ""}`;
+            btn.className = "map-city-btn";
             btn.dataset.cityFocus = key;
             btn.textContent = ciudad.nombre;
-            btn.addEventListener("click", () => focusMapView(key));
+            btn.addEventListener("click", () => focusMapView(key, true));
             pillsWrap.appendChild(btn);
           }
         });
 
         const ecuadorBtn = document.querySelector('[data-city-focus="ecuador"]');
         if (ecuadorBtn) {
-          ecuadorBtn.addEventListener("click", () => focusMapView("ecuador"));
+          ecuadorBtn.addEventListener("click", () => focusMapView("ecuador", true));
         }
 
-        if (cities.length > 0 && cities[0].latitud != null && cities[0].longitud != null) {
-          map.setView([Number(cities[0].latitud), Number(cities[0].longitud)], 12);
+        // Default to Quito if available, else first city
+        const quito = cities.find((c) => String(c.slug || "").toLowerCase() === "quito");
+        const initialCity = quito || cities[0];
+        if (initialCity) {
+          focusMapView(String(initialCity.id), false);
+        } else {
+          focusMapView("ecuador", false);
         }
       } catch (error) {
         console.error("Error cargando ciudades:", error);
@@ -1014,7 +1083,6 @@
       try {
         const data = await apiFetch("/rutas?include_geojson=1");
         const rutas = Array.isArray(data.data) ? data.data : (data.data.rutas || []);
-        const counts = {};
 
         rutas.forEach((ruta) => {
           if (!ruta.geometria_geojson) return;
@@ -1030,12 +1098,6 @@
 
           const corridor = classifyCorridor(ruta);
           const meta = CORRIDOR_META[corridor] || CORRIDOR_META.urbano;
-          counts[corridor] = (counts[corridor] || 0) + 1;
-
-          if (!corridorGroups[corridor]) {
-            corridorGroups[corridor] = L.layerGroup().addTo(map);
-            corridorEnabled[corridor] = true;
-          }
 
           const routeLayer = L.geoJSON(geojsonData, {
             style: {
@@ -1070,42 +1132,15 @@
             </div>
           `);
 
-          routeLayer.addTo(corridorGroups[corridor]);
+          allRouteEntries.push({
+            ruta,
+            cityId: String(ruta.ciudad_id || ""),
+            corridor,
+            layer: routeLayer
+          });
         });
 
-        const pillsWrap = document.getElementById("map-corridor-pills");
-        if (pillsWrap) {
-          const order = ["trolebus", "ecovia", "central-norte", "sur-occidental", "metrovia", "urbano"];
-          pillsWrap.innerHTML = order
-            .filter((key) => counts[key] > 0)
-            .map((key) => {
-              const m = CORRIDOR_META[key];
-              return `
-                <button type="button" class="corridor-toggle-btn" data-corridor="${key}">
-                  <span class="corridor-swatch" style="background: ${m.color};"></span>
-                  <span>${escapeHtml(m.label)}</span>
-                  <span class="corridor-count">(${counts[key]})</span>
-                </button>
-              `;
-            })
-            .join("");
-
-          pillsWrap.querySelectorAll(".corridor-toggle-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const key = btn.dataset.corridor;
-              const group = corridorGroups[key];
-              if (!group) return;
-              corridorEnabled[key] = !corridorEnabled[key];
-              if (corridorEnabled[key]) {
-                group.addTo(map);
-                btn.classList.remove("is-off");
-              } else {
-                map.removeLayer(group);
-                btn.classList.add("is-off");
-              }
-            });
-          });
-        }
+        syncMapLayersAndPills();
       } catch (error) {
         console.error("Error cargando rutas en el mapa:", error);
       }
