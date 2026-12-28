@@ -1,3 +1,5 @@
+import { handleCatalogRequest } from "./catalog.js";
+
 export default {
   async fetch(request, env) {
 
@@ -74,6 +76,12 @@ export default {
           500
         );
       }
+    }
+
+    // 统一分页与分面目录 API（用于 /explorar 支撑全国万级数据）
+    const catalogMatch = url.pathname.match(/^\/api\/catalogo\/([a-z]+)$/);
+    if (request.method === "GET" && catalogMatch) {
+      return handleCatalogRequest(catalogMatch[1], url, env, jsonResponse);
     }
 
     // 获取省份列表
