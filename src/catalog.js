@@ -635,7 +635,8 @@ async function queryParadas(env, sp, { region, provinciaId, ciudadId, q, limit, 
         MIN(paradas.nombre) AS nombre,
         CASE
           WHEN MAX(CASE WHEN paradas.tipo_parada = 'terminal' THEN 1 ELSE 0 END) = 1 THEN 'terminal'
-          ELSE 'estacion'
+          WHEN MAX(CASE WHEN paradas.tipo_parada = 'estacion' THEN 1 ELSE 0 END) = 1 THEN 'estacion'
+          ELSE 'parada'
         END AS tipo_parada,
         MAX(COALESCE(paradas.conexion_metro, 0)) AS conexion_metro,
         MAX(NULLIF(paradas.transferencia, '')) AS transferencia,
@@ -661,7 +662,9 @@ async function queryParadas(env, sp, { region, provinciaId, ciudadId, q, limit, 
   if (tipoParada === "terminal") {
     filterConds.push("gp.tipo_parada = 'terminal'");
   } else if (tipoParada === "estacion") {
-    filterConds.push("gp.tipo_parada != 'terminal'");
+    filterConds.push("gp.tipo_parada = 'estacion'");
+  } else if (tipoParada === "parada") {
+    filterConds.push("gp.tipo_parada = 'parada'");
   }
   if (conexionMetro) {
     filterConds.push("gp.conexion_metro = 1");
@@ -693,7 +696,12 @@ async function queryParadas(env, sp, { region, provinciaId, ciudadId, q, limit, 
     case "relevancia":
     default:
       orderSql = `
-        CASE WHEN gp.tipo_parada = 'terminal' THEN 1 WHEN gp.conexion_metro = 1 THEN 2 ELSE 3 END ASC,
+        CASE
+          WHEN gp.tipo_parada = 'terminal' THEN 1
+          WHEN gp.conexion_metro = 1 THEN 2
+          WHEN gp.tipo_parada = 'estacion' THEN 3
+          ELSE 4
+        END ASC,
         gp.total_rutas DESC,
         gp.nombre ASC
       `;
@@ -719,7 +727,7 @@ async function queryParadas(env, sp, { region, provinciaId, ciudadId, q, limit, 
       SELECT tipo_parada AS value, COUNT(*) AS count
       FROM grouped_paradas
       GROUP BY tipo_parada
-      ORDER BY CASE WHEN tipo_parada = 'terminal' THEN 0 ELSE 1 END ASC
+      ORDER BY CASE tipo_parada WHEN 'terminal' THEN 0 WHEN 'estacion' THEN 1 ELSE 2 END ASC
     `).bind(...scopeParams).all(),
 
     env.DB.prepare(`
@@ -763,7 +771,12 @@ async function queryParadas(env, sp, { region, provinciaId, ciudadId, q, limit, 
     facets: {
       tipos: fTipos.results.map((r) => ({
         value: r.value,
-        label: r.value === "terminal" ? "Terminales" : "Estaciones",
+        label:
+          r.value === "terminal"
+            ? "Terminales"
+            : r.value === "estacion"
+              ? "Estaciones BRT"
+              : "Paradas convencionales",
         count: r.count
       })),
       metro_count: fMetro?.count || 0,

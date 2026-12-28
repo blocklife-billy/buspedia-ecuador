@@ -1965,14 +1965,22 @@
 
       if (tipo === "paradas") {
         const isTerminal = item.tipo_parada === "terminal";
+        const isEstacion = item.tipo_parada === "estacion";
+        const shieldBg = isTerminal ? "#dc2626" : isEstacion ? "#0b5cab" : "#475569";
+        const shieldTxt = isTerminal ? "T" : isEstacion ? "E" : "P";
+        const typeTag = isTerminal
+          ? `<span class="cat-type-tag is-terminal">Terminal</span>`
+          : isEstacion
+            ? `<span class="cat-type-tag">Estación BRT</span>`
+            : `<span class="cat-type-tag">Parada convencional</span>`;
         const routes = item.rutas_lista || [];
         return `
           <a class="cat-card" href="/search?name=${encodeURIComponent(item.nombre || "")}">
             <div>
               <div class="cat-card-top">
                 <div class="cat-card-badges">
-                  <span class="cat-shield" style="background: ${isTerminal ? "#dc2626" : "#0b5cab"}; min-width: 34px;">${isTerminal ? "T" : "P"}</span>
-                  ${isTerminal ? `<span class="cat-type-tag is-terminal">Terminal</span>` : `<span class="cat-type-tag">Estación</span>`}
+                  <span class="cat-shield" style="background: ${shieldBg}; min-width: 34px;">${shieldTxt}</span>
+                  ${typeTag}
                   ${item.conexion_metro ? `<span class="cat-type-tag is-metro">Metro</span>` : ""}
                 </div>
               </div>
@@ -1983,8 +1991,12 @@
             </div>
             <div class="cat-card-foot">
               <div class="cat-chips">
-                ${routes.slice(0, 5).map((r) => `<span class="cat-route-pill" style="background: ${getCorridorColor(r)};">${esc(r)}</span>`).join("")}
-                ${routes.length > 5 ? `<span class="cat-chip">+${routes.length - 5}</span>` : ""}
+                ${
+                  routes.length > 0
+                    ? routes.slice(0, 5).map((r) => `<span class="cat-route-pill" style="background: ${getCorridorColor(r)};">${esc(r)}</span>`).join("") +
+                      (routes.length > 5 ? `<span class="cat-chip">+${routes.length - 5}</span>` : "")
+                    : `<span class="cat-chip">${esc(item.ciudad || "Quito")}</span>${item.plataformas > 1 ? `<span class="cat-chip">${item.plataformas} puntos</span>` : ""}`
+                }
               </div>
               <span class="cat-arrow">→</span>
             </div>
@@ -2255,7 +2267,13 @@
                   .map((p) => {
                     const href = `/search?name=${encodeURIComponent(p.nombre || "")}`;
                     const isTerm = p.tipo_parada === "terminal";
+                    const isEst = p.tipo_parada === "estacion";
                     const routes = p.rutas_lista || [];
+                    const typeBadge = isTerm
+                      ? `<span class="cat-type-tag is-terminal">Terminal</span>`
+                      : isEst
+                        ? `<span class="cat-type-tag">Estación BRT</span>`
+                        : `<span class="cat-type-tag">Parada convencional</span>`;
                     return `
                       <tr onclick="window.location.href='${href}'">
                         <td>
@@ -2263,12 +2281,12 @@
                           ${p.transferencia ? `<div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">${esc(p.transferencia)}</div>` : ""}
                         </td>
                         <td style="white-space: nowrap;">
-                          ${isTerm ? `<span class="cat-type-tag is-terminal">Terminal</span>` : `<span class="cat-type-tag">Estación</span>`}
+                          ${typeBadge}
                           ${p.conexion_metro ? ` <span class="cat-type-tag is-metro">Metro</span>` : ""}
                         </td>
                         <td>
                           <div style="display: flex; flex-wrap: wrap; gap: 4px;">
-                            ${routes.map((r) => `<span class="cat-route-pill" style="background: ${getCorridorColor(r)};">${esc(r)}</span>`).join("") || "—"}
+                            ${routes.length > 0 ? routes.map((r) => `<span class="cat-route-pill" style="background: ${getCorridorColor(r)};">${esc(r)}</span>`).join("") : `<span style="font-size: 12px; color: #94a3b8;">Red urbana</span>`}
                           </div>
                         </td>
                         <td>${p.plataformas || 1}</td>
