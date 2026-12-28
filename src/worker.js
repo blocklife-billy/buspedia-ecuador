@@ -848,6 +848,7 @@ export default {
 
             autobuses.empresa_id,
             empresas.nombre AS empresa,
+            empresas.nombre_corto AS empresa_nombre_corto,
 
             autobuses.modelo_id,
             modelos.nombre AS modelo,
@@ -1198,6 +1199,7 @@ export default {
 
             rutas.empresa_id,
             empresas.nombre AS empresa,
+            empresas.nombre_corto AS empresa_nombre_corto,
 
             (
               SELECT COUNT(DISTINCT autobus_ruta.autobus_id)

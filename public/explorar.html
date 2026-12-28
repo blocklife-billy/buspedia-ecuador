@@ -3,56 +3,679 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explora autobuses, rutas, empresas, marcas y modelos en Buspedia Ecuador.">
+  <meta name="description" content="Explora autobuses, rutas, paradas oficiales, empresas, marcas y modelos en Buspedia Ecuador.">
   <meta name="theme-color" content="#0b5cab">
   <title>Explorar - Buspedia Ecuador</title>
   <link rel="stylesheet" href="/style.css">
   <style>
-    /* 分类标签切换栏样式 */
-    .filter-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 20px 0 30px;
-      justify-content: flex-start;
+    .explore-page {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #0f172a;
     }
-    .filter-tab {
+
+    .explore-container {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* Breadcrumb */
+    .explore-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 16px 0 12px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .explore-breadcrumb a {
+      color: #0b5cab;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .explore-breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    .explore-breadcrumb-sep {
+      color: #cbd5e1;
+    }
+
+    /* Compact White Directory Header Card */
+    .explore-header-card {
+      --cat-color: #0f766e;
+      --cat-soft: #f0fdfa;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .explore-header-card::before {
+      content: "";
+      display: block;
+      height: 4px;
+      width: 100%;
+      background: var(--cat-color);
+      transition: background 0.2s ease;
+    }
+
+    .explore-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 24px 16px;
+      flex-wrap: wrap;
+    }
+
+    .explore-header-copy {
+      min-width: 0;
+    }
+
+    .explore-kicker {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: var(--card-bg, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      color: var(--text-color, #1e293b);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      transition: all 0.2s ease;
-      cursor: pointer;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: var(--cat-soft);
+      color: var(--cat-color);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
     }
-    .filter-tab:hover {
-      border-color: #0b5cab;
+
+    .explore-header-copy h2 {
+      margin: 0;
+      font-size: clamp(20px, 2.4vw, 27px);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .explore-header-copy p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .explore-global-search-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .explore-global-search-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
       color: #0b5cab;
     }
-    .filter-tab.active {
+
+    /* Single-Row Category Strip */
+    .explore-tabs-bar {
+      border-top: 1px solid #f1f5f9;
+      background: #f8fafc;
+      padding: 10px 18px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .explore-tabs {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: max-content;
+    }
+
+    .explore-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .explore-tab svg {
+      flex-shrink: 0;
+      color: #64748b;
+      transition: color 0.16s ease;
+    }
+
+    .explore-tab:hover:not(.active) {
+      border-color: #94a3b8;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .explore-tab:hover:not(.active) svg {
+      color: #0f172a;
+    }
+
+    .explore-tab.active {
+      background: var(--cat-color);
+      border-color: var(--cat-color);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    .explore-tab.active svg {
+      color: #ffffff;
+    }
+
+    .explore-tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .explore-tab.active .explore-tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Filter & View Toolbar */
+    .explore-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 14px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .explore-search-box {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 200px;
+    }
+
+    .explore-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+      display: flex;
+    }
+
+    .explore-search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13.5px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .explore-search-input:focus {
+      background: #ffffff;
+      border-color: #0b5cab;
+      box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12);
+    }
+
+    .explore-filters-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .explore-select {
+      padding: 9px 30px 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      max-width: 220px;
+    }
+
+    .explore-select:focus {
+      border-color: #0b5cab;
+      box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+
+    .view-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #64748b;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-toggle-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Status Strip */
+    .explore-meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .explore-meta-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .explore-meta-title h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .explore-count-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .explore-clear-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .explore-clear-btn:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+      background: #eff6ff;
+    }
+
+    /* Results Container */
+    .explore-main {
+      padding-bottom: 56px;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* Transit Entity Card */
+    .cat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      min-width: 0;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    .cat-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-card-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .cat-shield {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 50px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
       background: #0b5cab;
       color: #ffffff;
-      border-color: #0b5cab;
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
     }
-    .empty-state {
-      grid-column: 1 / -1;
-      padding: 50px 20px;
+
+    .cat-shield.is-soft {
+      background: #eff6ff;
+      color: #0b5cab;
+      border: 1px solid #bfdbfe;
+    }
+
+    .cat-plate {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .cat-type-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .cat-type-tag.is-terminal {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .cat-type-tag.is-metro {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .cat-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #15803d;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .cat-status.is-preserved {
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .cat-status.is-retired {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .cat-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .cat-card-body {
+      min-width: 0;
+    }
+
+    .cat-card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.32;
+    }
+
+    .cat-card-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cat-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .cat-arrow {
+      color: #0b5cab;
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Dense Roster Table View */
+    .catalog-table-wrap {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .catalog-table-scroll {
+      overflow-x: auto;
+    }
+
+    .catalog-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    .catalog-table th {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .catalog-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+      vertical-align: middle;
+    }
+
+    .catalog-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .catalog-table tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    .catalog-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .table-link {
+      color: #0b5cab;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .table-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Empty / Loading State */
+    .explore-state {
+      padding: 56px 24px;
       text-align: center;
-      background: var(--card-bg, #ffffff);
-      border-radius: 12px;
-      border: 1px dashed var(--border-color, #cbd5e1);
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      color: #64748b;
+    }
+
+    .explore-state h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: #0f172a;
+    }
+
+    .explore-state p {
+      margin: 0;
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 1020px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .explore-container {
+        width: min(calc(100% - 20px), 1240px);
+      }
+
+      .explore-header-top {
+        padding: 16px;
+      }
+
+      .explore-tabs-bar {
+        padding: 10px 14px;
+      }
+
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .explore-select {
+        max-width: 100%;
+        flex: 1 1 140px;
+      }
     }
   </style>
 </head>
-<body>
 
-  <!-- ================================ HEADER ================================ -->
+<body class="explore-page">
+
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
@@ -74,43 +697,121 @@
     </div>
   </header>
 
-  <!-- ================================ MAIN ================================ -->
-  <main>
-    <section class="hero-section search-page-hero">
-      <div class="container">
-        <div class="hero-content">
-          <span class="hero-kicker">BUSPEDIA ECUADOR</span>
-          <h2>Explorar la Enciclopedia</h2>
-          <p>Navega a través de las empresas, flotas, líneas y fabricantes del país.</p>
+  <main class="explore-main">
+    <div class="explore-container">
+      <div class="explore-breadcrumb">
+        <a href="/">Inicio</a>
+        <span class="explore-breadcrumb-sep">/</span>
+        <span>Explorar</span>
+        <span class="explore-breadcrumb-sep">/</span>
+        <span id="breadcrumb-current">Autobuses</span>
+      </div>
 
-          <!-- 分类切换标签 -->
-          <div class="filter-tabs" id="filter-tabs">
-            <a href="/explorar?tipo=autobuses" class="filter-tab" data-tipo="autobuses">🚌 Autobuses</a>
-            <a href="/explorar?tipo=rutas" class="filter-tab" data-tipo="rutas">🗺️ Rutas</a>
-            <a href="/explorar?tipo=empresas" class="filter-tab" data-tipo="empresas">🏢 Empresas</a>
-            <a href="/explorar?tipo=marcas" class="filter-tab" data-tipo="marcas">🏷️ Marcas</a>
-            <a href="/explorar?tipo=modelos" class="filter-tab" data-tipo="modelos">🚍 Modelos</a>
-            <a href="/explorar?tipo=ciudades" class="filter-tab" data-tipo="ciudades">📍 Ciudades</a>
-            <a href="/explorar?tipo=provincias" class="filter-tab" data-tipo="provincias">🇪🇨 Provincias</a>
+      <section id="explore-header-card" class="explore-header-card">
+        <div class="explore-header-top">
+          <div class="explore-header-copy">
+            <span id="header-kicker" class="explore-kicker">Flota registrada</span>
+            <h2>Explorar la Enciclopedia</h2>
+            <p>Directorio interactivo de flota, corredores BRT, paradas oficiales, operadores y fabricantes del Ecuador.</p>
+          </div>
+          <a href="/search" class="explore-global-search-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <span>Búsqueda global</span>
+          </a>
+        </div>
+
+        <div class="explore-tabs-bar">
+          <div class="explore-tabs" id="filter-tabs" role="tablist" aria-label="Categorías">
+            <a href="/explorar?tipo=autobuses" class="explore-tab" data-tipo="autobuses" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+              <span>Autobuses</span>
+              <span class="explore-tab-count" data-count-for="autobuses">—</span>
+            </a>
+            <a href="/explorar?tipo=rutas" class="explore-tab" data-tipo="rutas" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+              <span>Rutas</span>
+              <span class="explore-tab-count" data-count-for="rutas">—</span>
+            </a>
+            <a href="/explorar?tipo=paradas" class="explore-tab" data-tipo="paradas" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Paradas</span>
+              <span class="explore-tab-count" data-count-for="paradas">—</span>
+            </a>
+            <a href="/explorar?tipo=empresas" class="explore-tab" data-tipo="empresas" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              <span>Empresas</span>
+              <span class="explore-tab-count" data-count-for="empresas">—</span>
+            </a>
+            <a href="/explorar?tipo=modelos" class="explore-tab" data-tipo="modelos" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+              <span>Modelos</span>
+              <span class="explore-tab-count" data-count-for="modelos">—</span>
+            </a>
+            <a href="/explorar?tipo=marcas" class="explore-tab" data-tipo="marcas" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+              <span>Marcas</span>
+              <span class="explore-tab-count" data-count-for="marcas">—</span>
+            </a>
+            <a href="/explorar?tipo=ciudades" class="explore-tab" data-tipo="ciudades" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span>Ciudades</span>
+              <span class="explore-tab-count" data-count-for="ciudades">—</span>
+            </a>
+            <a href="/explorar?tipo=provincias" class="explore-tab" data-tipo="provincias" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+              <span>Provincias</span>
+              <span class="explore-tab-count" data-count-for="provincias">—</span>
+            </a>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ================================ 列表区域 ================================ -->
-    <section class="results-section">
-      <div class="container">
-        <div class="section-heading">
-          <span class="section-kicker" id="section-kicker">Listado</span>
-          <h2 id="section-title">Cargando...</h2>
+      <section class="explore-toolbar" aria-label="Filtros del catálogo">
+        <div class="explore-search-box">
+          <span class="explore-search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="explore-search"
+            class="explore-search-input"
+            placeholder="Filtrar resultados..."
+            autocomplete="off"
+          >
         </div>
-        <div id="results-message" class="search-message" aria-live="polite"></div>
-        <div id="results-grid" class="results-grid"></div>
+
+        <div id="explore-filters-group" class="explore-filters-group"></div>
+
+        <div id="view-toggle" class="view-toggle" style="display: none;">
+          <button type="button" class="view-toggle-btn active" data-view="grid" aria-label="Vista en cuadrícula">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span>Tarjetas</span>
+          </button>
+          <button type="button" class="view-toggle-btn" data-view="table" aria-label="Vista en tabla">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+            <span>Tabla</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="explore-meta-strip">
+        <div class="explore-meta-title">
+          <h3 id="section-title">Cargando...</h3>
+          <span id="results-count" class="explore-count-text" aria-live="polite"></span>
+        </div>
+        <button type="button" id="clear-filters-btn" class="explore-clear-btn" style="display: none;">
+          Limpiar filtros
+        </button>
       </div>
-    </section>
+
+      <section id="results-container" aria-live="polite"></section>
+    </div>
   </main>
 
-  <!-- ================================ FOOTER ================================ -->
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
@@ -123,104 +824,101 @@
     </div>
   </footer>
 
-  <!-- ================================ JAVASCRIPT ================================ -->
   <script>
     const API_BASE = "/api";
+    const headerCard = document.getElementById("explore-header-card");
+    const headerKicker = document.getElementById("header-kicker");
+    const breadcrumbCurrent = document.getElementById("breadcrumb-current");
     const sectionTitle = document.getElementById("section-title");
-    const sectionKicker = document.getElementById("section-kicker");
-    const resultsMessage = document.getElementById("results-message");
-    const resultsGrid = document.getElementById("results-grid");
-    const filterTabs = document.querySelectorAll(".filter-tab");
+    const resultsCount = document.getElementById("results-count");
+    const resultsContainer = document.getElementById("results-container");
+    const searchInput = document.getElementById("explore-search");
+    const filtersGroup = document.getElementById("explore-filters-group");
+    const viewToggle = document.getElementById("view-toggle");
+    const clearFiltersBtn = document.getElementById("clear-filters-btn");
+    const filterTabs = document.querySelectorAll(".explore-tab");
 
-    // 各实体类型的配置定义
-    const TYPE_CONFIG = {
+    const state = {
+      tipo: "autobuses",
+      view: "grid",
+      query: "",
+      filters: {},
+      cache: {},
+      rawItems: []
+    };
+
+    const TYPE_META = {
       autobuses: {
         title: "Autobuses",
         kicker: "Flota registrada",
-        icon: "🚌",
+        color: "#0f766e",
+        soft: "#f0fdfa",
         endpoint: "/autobuses",
-        getUrl: (item) => `/autobuses/${item.id}`,
-        getTitle: (item) => item.numero_flota || "Autobús",
-        getLines: (item) => [
-          item.matricula ? `Matrícula: ${item.matricula}` : "",
-          item.empresa,
-          item.modelo,
-          item.marca,
-          item.ciudad
-        ]
+        placeholder: "Buscar unidad (ej. V01, ET01, 01), matrícula, modelo o marca...",
+        supportsTable: true
       },
       rutas: {
-        title: "Rutas y Líneas",
-        kicker: "Líneas de transporte",
-        icon: "🗺️",
+        title: "Rutas y Corredores",
+        kicker: "Red de transporte",
+        color: "#0b5cab",
+        soft: "#eff6ff",
         endpoint: "/rutas",
-        getUrl: (item) => `/rutas/${item.id}`,
-        getTitle: (item) => item.nombre || "Ruta",
-        getLines: (item) => [
-          (item.origen && item.destino) ? `${item.origen} → ${item.destino}` : "",
-          item.ciudad,
-          item.empresa
-        ]
+        placeholder: "Buscar línea (ej. C1, E1, CN-C2, 162), origen o destino...",
+        supportsTable: true
+      },
+      paradas: {
+        title: "Paradas y Estaciones",
+        kicker: "Infraestructura BRT",
+        color: "#dc2626",
+        soft: "#fef2f2",
+        endpoint: "/paradas",
+        placeholder: "Buscar parada, terminal o transferencia (ej. Labrador, Quitumbe, Recreo)...",
+        supportsTable: true
       },
       empresas: {
-        title: "Empresas y Cooperativas",
+        title: "Empresas y Operadores",
         kicker: "Operadores de transporte",
-        icon: "🏢",
+        color: "#1d4ed8",
+        soft: "#eff6ff",
         endpoint: "/empresas",
-        getUrl: (item) => `/empresas/${item.id}`,
-        getTitle: (item) => item.nombre || "Empresa",
-        getLines: (item) => [
-          item.nombre_corto,
-          item.tipo,
-          item.ciudad
-        ]
-      },
-      marcas: {
-        title: "Marcas y Fabricantes",
-        kicker: "Chasis y Carrocerías",
-        icon: "🏷️",
-        endpoint: "/marcas",
-        getUrl: (item) => `/marcas/${item.id}`,
-        getTitle: (item) => item.nombre || "Marca",
-        getLines: (item) => [
-          item.pais_origen ? `Origen: ${item.pais_origen}` : "",
-          item.descripcion
-        ]
+        placeholder: "Buscar empresa u operador (ej. EPMTPQ, Central Norte)...",
+        supportsTable: false
       },
       modelos: {
         title: "Modelos de Autobuses",
-        kicker: "Modelos registrados",
-        icon: "🚍",
+        kicker: "Catálogo técnico",
+        color: "#0369a1",
+        soft: "#f0f9ff",
         endpoint: "/modelos",
-        getUrl: (item) => `/modelos/${item.id}`,
-        getTitle: (item) => item.nombre || "Modelo",
-        getLines: (item) => [
-          item.marca ? `Marca: ${item.marca}` : "",
-          item.tipo_vehiculo,
-          item.tipo_carroceria
-        ]
+        placeholder: "Buscar modelo, fabricante o combustible (ej. Yutong, Volvo, eléctrico)...",
+        supportsTable: false
+      },
+      marcas: {
+        title: "Marcas y Fabricantes",
+        kicker: "Chasis y carrocerías",
+        color: "#4338ca",
+        soft: "#eef2ff",
+        endpoint: "/marcas",
+        placeholder: "Buscar marca o país de origen...",
+        supportsTable: false
       },
       ciudades: {
         title: "Ciudades",
         kicker: "Cobertura geográfica",
-        icon: "📍",
+        color: "#334155",
+        soft: "#f1f5f9",
         endpoint: "/ciudades",
-        getUrl: (item) => `/search?name=${encodeURIComponent(item.nombre || "")}`,
-        getTitle: (item) => item.nombre || "Ciudad",
-        getLines: (item) => [
-          item.provincia ? `Provincia: ${item.provincia}` : ""
-        ]
+        placeholder: "Buscar ciudad o provincia...",
+        supportsTable: false
       },
       provincias: {
         title: "Provincias",
         kicker: "División territorial",
-        icon: "🇪🇨",
+        color: "#334155",
+        soft: "#f1f5f9",
         endpoint: "/provincias",
-        getUrl: (item) => `/search?name=${encodeURIComponent(item.nombre || "")}`,
-        getTitle: (item) => item.nombre || "Provincia",
-        getLines: (item) => [
-          item.codigo ? `Código: ${item.codigo}` : ""
-        ]
+        placeholder: "Buscar provincia o código...",
+        supportsTable: false
       }
     };
 
@@ -234,102 +932,777 @@
         .replaceAll("'", "&#039;");
     }
 
-    function createCard(icon, title, lines, href) {
-      const card = document.createElement(href ? "a" : "article");
-      card.className = "explore-card";
-      if (href) {
-        card.href = href;
-      }
-
-      let content = `
-        <span class="explore-icon">${icon}</span>
-        <h3>${escapeHtml(title)}</h3>
-      `;
-
-      lines.forEach((line) => {
-        if (!line) return;
-        content += `<p>${escapeHtml(line)}</p>`;
-      });
-
-      card.innerHTML = content;
-      return card;
+    function norm(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
     }
 
-    async function loadType(tipo) {
-      const config = TYPE_CONFIG[tipo] || TYPE_CONFIG.autobuses;
+    function shortOperator(item) {
+      if (item.empresa_nombre_corto) return item.empresa_nombre_corto;
+      const name = String(item.empresa || "");
+      if (name.includes("Pasajeros de Quito")) return "EPMTPQ";
+      if (name.includes("Central Norte")) return "Central Norte";
+      if (name.includes("Sur Occidental")) return "Sur Occidental";
+      return name || "Operador no registrado";
+    }
 
-      // 更新 Tab 选中状态
-      filterTabs.forEach((tab) => {
-        if (tab.dataset.tipo === tipo) {
-          tab.classList.add("active");
-        } else {
-          tab.classList.remove("active");
+    function getCorridorTheme(route) {
+      const slug = String(route.slug || "").toLowerCase();
+      const name = String(route.nombre || "").toLowerCase();
+      if (slug.startsWith("trolebus") || name.includes("troleb")) return { color: "#0f766e", system: "Trolebús" };
+      if (slug.startsWith("ecovia") || name.includes("ecov")) return { color: "#dc2626", system: "Ecovía" };
+      if (slug.startsWith("central-norte") || name.includes("central norte")) return { color: "#0b5cab", system: "Central Norte" };
+      if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) return { color: "#d97706", system: "Sur Occidental" };
+      return { color: "#334155", system: "Urbano convencional" };
+    }
+
+    function getBusShieldColor(bus) {
+      const estado = norm(bus.estado);
+      if (estado.includes("preserv") || estado.includes("museo")) return "#b45309";
+      if (estado.includes("retir") || estado.includes("baja")) return "#475569";
+      const code = String(bus.numero_flota || "").toUpperCase();
+      const fuel = norm(bus.tipo_combustible);
+      if (code.startsWith("ET") || fuel.includes("electr")) return "#0f766e";
+      if (code.startsWith("V")) return "#0b5cab";
+      if (code.startsWith("D")) return "#dc2626";
+      return "#0f766e";
+    }
+
+    function getStatusClass(estado) {
+      const e = norm(estado);
+      if (e.includes("preserv") || e.includes("museo")) return "is-preserved";
+      if (e.includes("retir") || e.includes("inactiv") || e.includes("baja")) return "is-retired";
+      return "";
+    }
+
+    function makeMonogram(name) {
+      const words = String(name || "BP").trim().split(/[\s-]+/).filter(Boolean);
+      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+      return String(name || "BP").slice(0, 3).toUpperCase();
+    }
+
+    function normalizeItems(tipo, raw) {
+      const items = Array.isArray(raw) ? [...raw] : [];
+      if (tipo === "autobuses") {
+        items.sort((a, b) =>
+          String(a.numero_flota || a.id).localeCompare(
+            String(b.numero_flota || b.id),
+            "es",
+            { numeric: true, sensitivity: "base" }
+          )
+        );
+        return items;
+      }
+      if (tipo === "rutas") {
+        items.sort((a, b) =>
+          String(a.nombre_corto || a.nombre || "").localeCompare(
+            String(b.nombre_corto || b.nombre || ""),
+            "es",
+            { numeric: true, sensitivity: "base" }
+          )
+        );
+        return items;
+      }
+      if (tipo === "paradas") {
+        const grouped = new Map();
+        for (const p of items) {
+          const key = `${p.ciudad_id || 0}|${norm(p.nombre).trim()}`;
+          const existing = grouped.get(key);
+          if (!existing) {
+            grouped.set(key, {
+              ...p,
+              plataformas: 1,
+              conexion_metro: Boolean(p.conexion_metro)
+            });
+          } else {
+            existing.plataformas += 1;
+            if (p.tipo_parada === "terminal") existing.tipo_parada = "terminal";
+            if (p.conexion_metro) existing.conexion_metro = true;
+            if (!existing.transferencia && p.transferencia) existing.transferencia = p.transferencia;
+            if (!existing.descripcion && p.descripcion) existing.descripcion = p.descripcion;
+          }
         }
-      });
-
-      sectionTitle.textContent = config.title;
-      sectionKicker.textContent = config.kicker;
-      resultsGrid.innerHTML = "";
-      resultsMessage.textContent = "Cargando datos...";
-
-      try {
-        const response = await fetch(`${API_BASE}${config.endpoint}`);
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const resData = await response.json();
-        if (!resData.success) {
-          throw new Error(resData.error || "Error al consultar la API");
-        }
-
-        // 兼容返回列表为数组或包含键的对象结构
-        let items = [];
-        if (Array.isArray(resData.data)) {
-          items = resData.data;
-        } else if (resData.data && Array.isArray(resData.data[tipo])) {
-          items = resData.data[tipo];
-        } else if (resData.data && typeof resData.data === "object") {
-          items = Object.values(resData.data);
-        }
-
-        if (items.length === 0) {
-          resultsMessage.textContent = "";
-          resultsGrid.innerHTML = `
-            <div class="empty-state">
-              <h3>No se encontraron registros</h3>
-              <p>No hay elementos disponibles en esta sección actualmente.</p>
-            </div>
-          `;
-          return;
-        }
-
-        resultsMessage.textContent = `${items.length} elemento(s) encontrado(s).`;
-        items.forEach((item) => {
-          const card = createCard(
-            config.icon,
-            config.getTitle(item),
-            config.getLines(item),
-            config.getUrl(item)
-          );
-          resultsGrid.appendChild(card);
+        return Array.from(grouped.values()).sort((a, b) => {
+          const rank = (x) => (x.tipo_parada === "terminal" ? 1 : x.conexion_metro ? 2 : 3);
+          const diff = rank(a) - rank(b);
+          if (diff !== 0) return diff;
+          return String(a.nombre || "").localeCompare(String(b.nombre || ""), "es");
         });
+      }
+      return items;
+    }
 
-      } catch (error) {
-        console.error("Error al cargar datos:", error);
-        resultsMessage.textContent = "No se pudieron cargar los datos de esta sección.";
-        resultsGrid.innerHTML = `
-          <div class="empty-state">
-            <h3>Error al cargar</h3>
-            <p>Ocurrió un problema al obtener los datos. Intenta nuevamente más tarde.</p>
+    function buildContextualFilters(tipo, items) {
+      filtersGroup.innerHTML = "";
+      state.filters = {};
+
+      const addSelect = (key, defaultLabel, options) => {
+        if (!options || options.length <= 1) return;
+        const sel = document.createElement("select");
+        sel.className = "explore-select";
+        sel.dataset.filterKey = key;
+        sel.innerHTML =
+          `<option value="">${escapeHtml(defaultLabel)}</option>` +
+          options
+            .map((opt) =>
+              typeof opt === "string"
+                ? `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`
+                : `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`
+            )
+            .join("");
+        sel.addEventListener("change", () => {
+          state.filters[key] = sel.value;
+          renderCurrentView();
+        });
+        filtersGroup.appendChild(sel);
+      };
+
+      const uniqueSorted = (arr) =>
+        Array.from(new Set(arr.filter(Boolean))).sort((a, b) =>
+          String(a).localeCompare(String(b), "es")
+        );
+
+      if (tipo === "autobuses") {
+        addSelect("modelo", "Todos los modelos", uniqueSorted(items.map((x) => x.modelo)));
+        addSelect("estado", "Todos los estados", uniqueSorted(items.map((x) => x.estado)));
+        addSelect("combustible", "Combustible", uniqueSorted(items.map((x) => x.tipo_combustible)));
+      } else if (tipo === "rutas") {
+        addSelect(
+          "sistema",
+          "Todos los sistemas",
+          uniqueSorted(items.map((x) => getCorridorTheme(x).system))
+        );
+        addSelect(
+          "operador",
+          "Todos los operadores",
+          uniqueSorted(items.map((x) => shortOperator(x)))
+        );
+      } else if (tipo === "paradas") {
+        addSelect("tipo_parada", "Todas las paradas", [
+          { value: "terminal", label: "Solo terminales" },
+          { value: "metro", label: "Conexión Metro de Quito" },
+          { value: "estacion", label: "Estaciones intermedias" }
+        ]);
+      } else if (tipo === "modelos") {
+        addSelect("marca", "Todas las marcas", uniqueSorted(items.map((x) => x.marca)));
+        addSelect("combustible", "Combustible", uniqueSorted(items.map((x) => x.tipo_combustible)));
+      } else if (tipo === "marcas") {
+        addSelect("pais", "Todos los países", uniqueSorted(items.map((x) => x.pais_origen)));
+      }
+    }
+
+    function filterItems() {
+      const q = norm(state.query.trim());
+      const f = state.filters;
+
+      return state.rawItems.filter((item) => {
+        if (state.tipo === "autobuses") {
+          if (f.modelo && item.modelo !== f.modelo) return false;
+          if (f.estado && item.estado !== f.estado) return false;
+          if (f.combustible && item.tipo_combustible !== f.combustible) return false;
+        } else if (state.tipo === "rutas") {
+          if (f.sistema && getCorridorTheme(item).system !== f.sistema) return false;
+          if (f.operador && shortOperator(item) !== f.operador) return false;
+        } else if (state.tipo === "paradas") {
+          if (f.tipo_parada === "terminal" && item.tipo_parada !== "terminal") return false;
+          if (f.tipo_parada === "metro" && !item.conexion_metro) return false;
+          if (f.tipo_parada === "estacion" && item.tipo_parada === "terminal") return false;
+        } else if (state.tipo === "modelos") {
+          if (f.marca && item.marca !== f.marca) return false;
+          if (f.combustible && item.tipo_combustible !== f.combustible) return false;
+        } else if (state.tipo === "marcas") {
+          if (f.pais && item.pais_origen !== f.pais) return false;
+        }
+
+        if (!q) return true;
+        const haystack = norm(
+          Object.values(item)
+            .filter((v) => typeof v === "string" || typeof v === "number")
+            .join(" ")
+        );
+        return haystack.includes(q);
+      });
+    }
+
+    function renderCard(tipo, item) {
+      if (tipo === "autobuses") {
+        const shieldColor = getBusShieldColor(item);
+        const fleet = item.numero_flota || `#${item.id}`;
+        const op = shortOperator(item);
+        const modelTitle = [item.marca, item.modelo].filter(Boolean).join(" ") || "Unidad registrada";
+        const chips = [];
+        if (item.ano_fabricacion) chips.push(String(item.ano_fabricacion));
+        if (item.tipo_combustible) chips.push(item.tipo_combustible);
+        if (Number(item.total_rutas) > 0) {
+          chips.push(`${item.total_rutas} ${Number(item.total_rutas) === 1 ? "ruta" : "rutas"}`);
+        }
+
+        return `
+          <a class="cat-card" href="/autobuses/${item.id}">
+            <div>
+              <div class="cat-card-top">
+                <div class="cat-card-badges">
+                  <span class="cat-shield" style="background: ${shieldColor};">#${escapeHtml(fleet)}</span>
+                  ${item.matricula ? `<span class="cat-plate">${escapeHtml(item.matricula)}</span>` : ""}
+                </div>
+                <span class="cat-status ${getStatusClass(item.estado)}">
+                  <span class="cat-status-dot"></span>
+                  <span>${escapeHtml(item.estado || "activo")}</span>
+                </span>
+              </div>
+              <div class="cat-card-body" style="margin-top: 12px;">
+                <h4 class="cat-card-title">${escapeHtml(modelTitle)}</h4>
+                <p class="cat-card-sub">${escapeHtml([op, item.ciudad].filter(Boolean).join(" · "))}</p>
+              </div>
+            </div>
+            <div class="cat-card-foot">
+              <div class="cat-chips">
+                ${chips.map((c) => `<span class="cat-chip">${escapeHtml(c)}</span>`).join("")}
+              </div>
+              <span class="cat-arrow">→</span>
+            </div>
+          </a>
+        `;
+      }
+
+      if (tipo === "rutas") {
+        const theme = getCorridorTheme(item);
+        const code = item.nombre_corto || `#${item.id}`;
+        const schedule =
+          item.primera_salida && item.ultima_salida
+            ? `${item.primera_salida}–${item.ultima_salida}`
+            : "";
+        const chips = [];
+        if (Number(item.total_paradas) > 0) chips.push(`${item.total_paradas} paradas`);
+        if (Number(item.total_autobuses) > 0) chips.push(`${item.total_autobuses} uds.`);
+        if (schedule) chips.push(schedule);
+
+        return `
+          <a class="cat-card" href="/rutas/${item.id}">
+            <div>
+              <div class="cat-card-top">
+                <div class="cat-card-badges">
+                  <span class="cat-shield" style="background: ${theme.color};">${escapeHtml(code)}</span>
+                  <span class="cat-type-tag">${escapeHtml(item.tipo_ruta || theme.system)}</span>
+                </div>
+                <span class="cat-status ${getStatusClass(item.estado)}">
+                  <span class="cat-status-dot"></span>
+                  <span>${escapeHtml(item.estado || "activa")}</span>
+                </span>
+              </div>
+              <div class="cat-card-body" style="margin-top: 12px;">
+                <h4 class="cat-card-title">${escapeHtml(item.nombre || "Ruta")}</h4>
+                <p class="cat-card-sub">
+                  ${
+                    item.origen && item.destino
+                      ? `${escapeHtml(item.origen)} ⇄ ${escapeHtml(item.destino)}`
+                      : escapeHtml(shortOperator(item))
+                  }
+                </p>
+              </div>
+            </div>
+            <div class="cat-card-foot">
+              <div class="cat-chips">
+                <span class="cat-chip">${escapeHtml(shortOperator(item))}</span>
+                ${chips.map((c) => `<span class="cat-chip">${escapeHtml(c)}</span>`).join("")}
+              </div>
+              <span class="cat-arrow">→</span>
+            </div>
+          </a>
+        `;
+      }
+
+      if (tipo === "paradas") {
+        const isTerminal = item.tipo_parada === "terminal";
+        const subtitle = item.transferencia || item.descripcion || item.direccion || "Parada oficial del sistema integrado";
+        return `
+          <a class="cat-card" href="/search?name=${encodeURIComponent(item.nombre || "")}">
+            <div>
+              <div class="cat-card-top">
+                <div class="cat-card-badges">
+                  <span class="cat-shield" style="background: ${isTerminal ? "#dc2626" : "#0b5cab"}; min-width: 36px;">
+                    ${isTerminal ? "T" : "P"}
+                  </span>
+                  ${isTerminal ? `<span class="cat-type-tag is-terminal">Terminal</span>` : `<span class="cat-type-tag">Estación</span>`}
+                  ${item.conexion_metro ? `<span class="cat-type-tag is-metro">Metro</span>` : ""}
+                </div>
+              </div>
+              <div class="cat-card-body" style="margin-top: 12px;">
+                <h4 class="cat-card-title">${escapeHtml(item.nombre || "Parada")}</h4>
+                <p class="cat-card-sub">${escapeHtml(subtitle)}</p>
+              </div>
+            </div>
+            <div class="cat-card-foot">
+              <div class="cat-chips">
+                ${item.ciudad ? `<span class="cat-chip">${escapeHtml(item.ciudad)}</span>` : ""}
+                ${item.plataformas > 1 ? `<span class="cat-chip">${item.plataformas} andenes</span>` : ""}
+              </div>
+              <span class="cat-arrow">→</span>
+            </div>
+          </a>
+        `;
+      }
+
+      if (tipo === "empresas") {
+        const slug = String(item.slug || "").toLowerCase();
+        const color = slug.includes("sur-occidental")
+          ? "#d97706"
+          : slug.includes("epmtpq")
+            ? "#0f766e"
+            : "#0b5cab";
+        const shortLabel = item.nombre_corto || makeMonogram(item.nombre);
+        return `
+          <a class="cat-card" href="/empresas/${item.id}">
+            <div>
+              <div class="cat-card-top">
+                <div class="cat-card-badges">
+                  <span class="cat-shield" style="background: ${color};">${escapeHtml(shortLabel)}</span>
+                  ${item.tipo ? `<span class="cat-type-tag">${escapeHtml(item.tipo)}</span>` : ""}
+                </div>
+                <span class="cat-status ${getStatusClass(item.estado)}">
+                  <span class="cat-status-dot"></span>
+                  <span>${escapeHtml(item.estado || "activa")}</span>
+                </span>
+              </div>
+              <div class="cat-card-body" style="margin-top: 12px;">
+                <h4 class="cat-card-title">${escapeHtml(item.nombre || "Empresa")}</h4>
+                <p class="cat-card-sub">${escapeHtml(item.descripcion || item.ciudad || "Operador de transporte público")}</p>
+              </div>
+            </div>
+            <div class="cat-card-foot">
+              <div class="cat-chips">
+                ${item.ciudad ? `<span class="cat-chip">${escapeHtml(item.ciudad)}</span>` : ""}
+              </div>
+              <span class="cat-arrow">→</span>
+            </div>
+          </a>
+        `;
+      }
+
+      if (tipo === "modelos") {
+        const isBrt = /articulad|brt/i.test(`${item.nombre || ""} ${item.tipo_vehiculo || ""}`);
+        const chips = [];
+        if (item.longitud_metros) chips.push(`${item.longitud_metros} m`);
+        if (item.capacidad_pasajeros) chips.push(`${item.capacidad_pasajeros} pas.`);
+        if (item.tipo_combustible) chips.push(item.tipo_combustible);
+        if (item.norma_emisiones) chips.push(item.norma_emisiones);
+        return `
+          <a class="cat-card" href="/modelos/${item.id}">
+            <div>
+              <div class="cat-card-top">
+                <div class="cat-card-badges">
+                  <span class="cat-shield" style="background: #0369a1;">${isBrt ? "BRT" : "BUS"}</span>
+                  ${item.marca ? `<span class="cat-type-tag">${escapeHtml(item.marca)}</span>` : ""}
+                </div>
+              </div>
+              <div class="cat-card-body" style="margin-top: 12px;">
+                <h4 class="cat-card-title">${escapeHtml(item.nombre || "Modelo")}</h4>
+                <p class="cat-card-sub">${escapeHtml(item.descripcion || [item.tipo_vehiculo, item.tipo_carroceria].filter(Boolean).join(" · "))}</p>
+              </div>
+            </div>
+            <div class="cat-card-foot">
+              <div class="cat-chips">
+                ${chips.map((c) => `<span class="cat-chip">${escapeHtml(c)}</span>`).join("")}
+              </div>
+              <span class="cat-arrow">→</span>
+            </div>
+          </a>
+        `;
+      }
+
+      if (tipo === "marcas") {
+        return `
+          <a class="cat-card" href="/marcas/${item.id}">
+            <div>
+              <div class="cat-card-top">
+                <div class="cat-card-badges">
+                  <span class="cat-shield" style="background: #4338ca;">${escapeHtml(makeMonogram(item.nombre))}</span>
+                  ${item.pais_origen ? `<span class="cat-type-tag">${escapeHtml(item.pais_origen)}</span>` : ""}
+                </div>
+              </div>
+              <div class="cat-card-body" style="margin-top: 12px;">
+                <h4 class="cat-card-title">${escapeHtml(item.nombre || "Marca")}</h4>
+                <p class="cat-card-sub">${escapeHtml(item.descripcion || "Fabricante de chasis y carrocerías")}</p>
+              </div>
+            </div>
+            <div class="cat-card-foot">
+              <div class="cat-chips">
+                <span class="cat-chip">Ver catálogo y flota</span>
+              </div>
+              <span class="cat-arrow">→</span>
+            </div>
+          </a>
+        `;
+      }
+
+      if (tipo === "ciudades") {
+        return `
+          <a class="cat-card" href="/search?name=${encodeURIComponent(item.nombre || "")}">
+            <div>
+              <div class="cat-card-top">
+                <div class="cat-card-badges">
+                  <span class="cat-shield" style="background: #334155;">${escapeHtml(makeMonogram(item.nombre))}</span>
+                  ${item.provincia ? `<span class="cat-type-tag">${escapeHtml(item.provincia)}</span>` : ""}
+                </div>
+              </div>
+              <div class="cat-card-body" style="margin-top: 12px;">
+                <h4 class="cat-card-title">${escapeHtml(item.nombre || "Ciudad")}</h4>
+                <p class="cat-card-sub">${escapeHtml(item.descripcion || "Sistema de transporte urbano registrado")}</p>
+              </div>
+            </div>
+            <div class="cat-card-foot">
+              <div class="cat-chips"><span class="cat-chip">Explorar en buscador</span></div>
+              <span class="cat-arrow">→</span>
+            </div>
+          </a>
+        `;
+      }
+
+      return `
+        <a class="cat-card" href="/search?name=${encodeURIComponent(item.nombre || "")}">
+          <div>
+            <div class="cat-card-top">
+              <div class="cat-card-badges">
+                <span class="cat-shield" style="background: #334155;">${escapeHtml(item.codigo || "EC")}</span>
+                <span class="cat-type-tag">Provincia</span>
+              </div>
+            </div>
+            <div class="cat-card-body" style="margin-top: 12px;">
+              <h4 class="cat-card-title">${escapeHtml(item.nombre || "Provincia")}</h4>
+              <p class="cat-card-sub">${escapeHtml(item.descripcion || "División territorial del Ecuador")}</p>
+            </div>
+          </div>
+          <div class="cat-card-foot">
+            <div class="cat-chips"><span class="cat-chip">Buscar cobertura</span></div>
+            <span class="cat-arrow">→</span>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderTable(tipo, items) {
+      if (tipo === "autobuses") {
+        return `
+          <div class="catalog-table-wrap">
+            <div class="catalog-table-scroll">
+              <table class="catalog-table">
+                <thead>
+                  <tr>
+                    <th>Unidad</th>
+                    <th>Matrícula</th>
+                    <th>Marca y Modelo</th>
+                    <th>Año</th>
+                    <th>Combustible</th>
+                    <th>Operador</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${items
+                    .map((bus) => {
+                      const shieldColor = getBusShieldColor(bus);
+                      const fleet = bus.numero_flota || `#${bus.id}`;
+                      return `
+                        <tr onclick="window.location.href='/autobuses/${bus.id}'">
+                          <td>
+                            <span class="cat-shield" style="background: ${shieldColor}; height: 26px; min-width: 44px; font-size: 12px;">
+                              #${escapeHtml(fleet)}
+                            </span>
+                          </td>
+                          <td>${bus.matricula ? `<span class="cat-plate">${escapeHtml(bus.matricula)}</span>` : "—"}</td>
+                          <td>
+                            <a class="table-link" href="/autobuses/${bus.id}" onclick="event.stopPropagation()">
+                              ${escapeHtml([bus.marca, bus.modelo].filter(Boolean).join(" ") || "No registrado")}
+                            </a>
+                          </td>
+                          <td>${escapeHtml(bus.ano_fabricacion || "—")}</td>
+                          <td>${escapeHtml(bus.tipo_combustible || "—")}</td>
+                          <td>${escapeHtml(shortOperator(bus))}</td>
+                          <td>
+                            <span class="cat-status ${getStatusClass(bus.estado)}">
+                              <span class="cat-status-dot"></span>
+                              <span>${escapeHtml(bus.estado || "activo")}</span>
+                            </span>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tipo === "rutas") {
+        return `
+          <div class="catalog-table-wrap">
+            <div class="catalog-table-scroll">
+              <table class="catalog-table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Ruta</th>
+                    <th>Recorrido</th>
+                    <th>Horario</th>
+                    <th>Paradas</th>
+                    <th>Operador</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${items
+                    .map((r) => {
+                      const theme = getCorridorTheme(r);
+                      return `
+                        <tr onclick="window.location.href='/rutas/${r.id}'">
+                          <td>
+                            <span class="cat-shield" style="background: ${theme.color}; height: 26px; min-width: 48px; font-size: 12px;">
+                              ${escapeHtml(r.nombre_corto || `#${r.id}`)}
+                            </span>
+                          </td>
+                          <td>
+                            <a class="table-link" href="/rutas/${r.id}" onclick="event.stopPropagation()">
+                              ${escapeHtml(r.nombre || "Ruta")}
+                            </a>
+                          </td>
+                          <td>${r.origen && r.destino ? `${escapeHtml(r.origen)} ⇄ ${escapeHtml(r.destino)}` : "—"}</td>
+                          <td style="white-space: nowrap;">${r.primera_salida && r.ultima_salida ? `${escapeHtml(r.primera_salida)}–${escapeHtml(r.ultima_salida)}` : "—"}</td>
+                          <td>${Number(r.total_paradas) > 0 ? `${r.total_paradas}` : "—"}</td>
+                          <td>${escapeHtml(shortOperator(r))}</td>
+                        </tr>
+                      `;
+                    })
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="catalog-table-wrap">
+          <div class="catalog-table-scroll">
+            <table class="catalog-table">
+              <thead>
+                <tr>
+                  <th>Parada / Estación</th>
+                  <th>Tipo</th>
+                  <th>Conexiones</th>
+                  <th>Ciudad</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items
+                  .map((p) => {
+                    const href = `/search?name=${encodeURIComponent(p.nombre || "")}`;
+                    const isTerm = p.tipo_parada === "terminal";
+                    return `
+                      <tr onclick="window.location.href='${href}'">
+                        <td><a class="table-link" href="${href}" onclick="event.stopPropagation()">${escapeHtml(p.nombre || "Parada")}</a></td>
+                        <td>
+                          ${isTerm ? `<span class="cat-type-tag is-terminal">Terminal</span>` : `<span class="cat-type-tag">Estación</span>`}
+                          ${p.conexion_metro ? ` <span class="cat-type-tag is-metro">Metro</span>` : ""}
+                        </td>
+                        <td>${escapeHtml(p.transferencia || p.descripcion || "—")}</td>
+                        <td>${escapeHtml(p.ciudad || "Quito")}</td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCurrentView() {
+      const meta = TYPE_META[state.tipo] || TYPE_META.autobuses;
+      const filtered = filterItems();
+      const total = state.rawItems.length;
+      const hasActiveFilter =
+        Boolean(state.query.trim()) ||
+        Object.values(state.filters).some((v) => Boolean(v));
+
+      clearFiltersBtn.style.display = hasActiveFilter ? "inline-flex" : "none";
+
+      if (total === 0) {
+        resultsCount.textContent = "0 registros";
+        resultsContainer.innerHTML = `
+          <div class="explore-state">
+            <h3>No se encontraron registros</h3>
+            <p>Todavía no hay elementos disponibles en esta sección.</p>
+          </div>
+        `;
+        return;
+      }
+
+      resultsCount.textContent = hasActiveFilter
+        ? `Mostrando ${filtered.length} de ${total} registros`
+        : `${total} ${total === 1 ? "registro" : "registros"}`;
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="explore-state">
+            <h3>Sin coincidencias</h3>
+            <p>Prueba cambiando los filtros o el término de búsqueda.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === "table" && meta.supportsTable) {
+        resultsContainer.innerHTML = renderTable(state.tipo, filtered);
+      } else {
+        resultsContainer.innerHTML = `
+          <div class="catalog-grid">
+            ${filtered.map((item) => renderCard(state.tipo, item)).join("")}
           </div>
         `;
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_BASE}/estadisticas`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!json.success || !json.data) return;
+        const d = json.data;
+        document.querySelectorAll("[data-count-for]").forEach((el) => {
+          const key = el.getAttribute("data-count-for");
+          if (typeof d[key] === "number") {
+            el.textContent = String(d[key]);
+          }
+        });
+      } catch (err) {
+        console.warn("No se pudieron cargar estadísticas:", err);
+      }
+    }
+
+    async function loadType(tipo, pushHistory = false) {
+      const resolvedTipo = TYPE_META[tipo] ? tipo : "autobuses";
+      const meta = TYPE_META[resolvedTipo];
+      state.tipo = resolvedTipo;
+      state.query = "";
+      searchInput.value = "";
+      searchInput.placeholder = meta.placeholder;
+
+      if (!meta.supportsTable && state.view === "table") {
+        state.view = "grid";
+      }
+      viewToggle.style.display = meta.supportsTable ? "inline-flex" : "none";
+      viewToggle.querySelectorAll(".view-toggle-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === state.view);
+      });
+
+      headerCard.style.setProperty("--cat-color", meta.color);
+      headerCard.style.setProperty("--cat-soft", meta.soft);
+      headerKicker.textContent = meta.kicker;
+      breadcrumbCurrent.textContent = meta.title;
+      sectionTitle.textContent = meta.title;
+      document.title = `${meta.title} - Explorar - Buspedia Ecuador`;
+
+      filterTabs.forEach((tab) => {
+        const isActive = tab.dataset.tipo === resolvedTipo;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+
+      if (pushHistory) {
+        const nextUrl = `/explorar?tipo=${encodeURIComponent(resolvedTipo)}`;
+        window.history.pushState({ tipo: resolvedTipo }, "", nextUrl);
+      }
+
+      if (state.cache[resolvedTipo]) {
+        state.rawItems = state.cache[resolvedTipo];
+        buildContextualFilters(resolvedTipo, state.rawItems);
+        renderCurrentView();
+        return;
+      }
+
+      filtersGroup.innerHTML = "";
+      resultsCount.textContent = "Cargando...";
+      resultsContainer.innerHTML = `
+        <div class="explore-state">
+          <h3>Cargando ${escapeHtml(meta.title.toLowerCase())}...</h3>
+          <p>Consultando la base de datos de Buspedia Ecuador.</p>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`${API_BASE}${meta.endpoint}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || "Error al consultar la API");
+
+        const normalized = normalizeItems(resolvedTipo, json.data);
+        state.cache[resolvedTipo] = normalized;
+        state.rawItems = normalized;
+
+        buildContextualFilters(resolvedTipo, normalized);
+        renderCurrentView();
+      } catch (error) {
+        console.error("Error al cargar datos:", error);
+        resultsCount.textContent = "";
+        resultsContainer.innerHTML = `
+          <div class="explore-state">
+            <h3>Error al cargar</h3>
+            <p>No se pudieron obtener los datos de esta sección. Intenta nuevamente.</p>
+          </div>
+        `;
+      }
+    }
+
+    filterTabs.forEach((tab) => {
+      tab.addEventListener("click", (ev) => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+        ev.preventDefault();
+        const tipo = tab.dataset.tipo;
+        if (tipo && tipo !== state.tipo) {
+          loadType(tipo, true);
+        }
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      renderCurrentView();
+    });
+
+    clearFiltersBtn.addEventListener("click", () => {
+      state.query = "";
+      searchInput.value = "";
+      state.filters = {};
+      filtersGroup.querySelectorAll("select").forEach((s) => {
+        s.value = "";
+      });
+      renderCurrentView();
+    });
+
+    viewToggle.querySelectorAll(".view-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        viewToggle.querySelectorAll(".view-toggle-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === state.view);
+        });
+        renderCurrentView();
+      });
+    });
+
+    window.addEventListener("popstate", () => {
       const params = new URLSearchParams(window.location.search);
-      const currentTipo = params.get("tipo") || "autobuses";
-      loadType(currentTipo);
+      loadType(params.get("tipo") || "autobuses", false);
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadStats();
+      const params = new URLSearchParams(window.location.search);
+      loadType(params.get("tipo") || "autobuses", false);
     });
   </script>
 </body>
