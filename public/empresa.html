@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Información detallada de la empresa operadora, rutas y flota - Buspedia Ecuador.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Empresa - Buspedia Ecuador</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/detail.css">
+</head>
+
+<body class="detail-page">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/#mapa">Mapa</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail-container">
+      <div class="detail-breadcrumb">
+        <a href="/">Inicio</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <a href="/explorar?tipo=empresas">Empresas</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <span id="breadcrumb-current">Detalle</span>
+      </div>
+
+      <section class="detail-hero">
+        <div id="company-hero-card" class="detail-hero-card">
+          <div class="detail-hero-main">
+            <div class="detail-hero-identity">
+              <div id="company-shield" class="detail-shield">EMP</div>
+              <div class="detail-hero-text">
+                <div class="detail-kicker-row">
+                  <span id="company-type-pill" class="detail-type-pill">Operador</span>
+                  <span id="company-status" class="detail-status">
+                    <span class="detail-status-dot"></span>
+                    <span>---</span>
+                  </span>
+                </div>
+                <h2 id="company-title" class="detail-title">Cargando...</h2>
+                <p id="company-subtitle" class="detail-subtitle">Consultando información del operador...</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="company-metrics" class="detail-metrics"></div>
+        </div>
+      </section>
+
+      <section class="detail-main">
+        <div id="company-content">
+          <div class="detail-state">
+            <h2>Cargando información...</h2>
+            <p>Estamos consultando los datos, rutas y flota de la empresa.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const API_BASE = "/api";
+    const companyHeroCard = document.getElementById("company-hero-card");
+    const companyShield = document.getElementById("company-shield");
+    const companyTypePill = document.getElementById("company-type-pill");
+    const companyStatus = document.getElementById("company-status");
+    const companyTitle = document.getElementById("company-title");
+    const companySubtitle = document.getElementById("company-subtitle");
+    const companyMetrics = document.getElementById("company-metrics");
+    const breadcrumbCurrent = document.getElementById("breadcrumb-current");
+    const companyContent = document.getElementById("company-content");
+
+    const ICONS = {
+      ciudad: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      provincia: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>',
+      rutas: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>',
+      flota: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>',
+      tipo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>'
+    };
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function apiFetch(endpoint) {
+      const response = await fetch(`${API_BASE}${endpoint}`);
+      if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data.success) throw new Error(data.error || "Error desconocido");
+      return data;
+    }
+
+    function getCompanyId() {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      return parts[parts.length - 1];
+    }
+
+    function valueOrDash(value) {
+      if (value === null || value === undefined || value === "") return "No registrado";
+      return value;
+    }
+
+    function createInfoItem(label, value, isExternalLink = false) {
+      const hasVal = value !== null && value !== undefined && value !== "";
+      const displayVal = escapeHtml(valueOrDash(value));
+      return `
+        <div class="detail-info-item">
+          <span class="detail-info-label">${escapeHtml(label)}</span>
+          <span class="detail-info-value">
+            ${isExternalLink && hasVal
+              ? `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer" class="detail-link">${displayVal}</a>`
+              : displayVal}
+          </span>
+        </div>
+      `;
+    }
+
+    function getRoutePillColor(ruta) {
+      const slug = String(ruta.slug || "").toLowerCase();
+      const name = String(ruta.nombre || "").toLowerCase();
+      if (slug.startsWith("trolebus") || name.includes("troleb")) return "#0f766e";
+      if (slug.startsWith("ecovia") || name.includes("ecov")) return "#dc2626";
+      if (slug.startsWith("central-norte") || name.includes("central norte")) return "#0b5cab";
+      if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) return "#d97706";
+      return "#334155";
+    }
+
+    function getOperatorTheme(company) {
+      const slug = String(company.slug || "").toLowerCase();
+      if (slug.includes("sur-occidental")) return { color: "#d97706", soft: "#fffbeb" };
+      if (slug.includes("epmtpq")) return { color: "#0f766e", soft: "#f0fdfa" };
+      return { color: "#0b5cab", soft: "#eff6ff" };
+    }
+
+    function buildMetric(iconKey, label, value) {
+      return `
+        <div class="detail-metric">
+          <span class="detail-metric-icon">${ICONS[iconKey]}</span>
+          <span class="detail-metric-body">
+            <span class="detail-metric-label">${escapeHtml(label)}</span>
+            <span class="detail-metric-value" title="${escapeHtml(value)}">${escapeHtml(value)}</span>
+          </span>
+        </div>
+      `;
+    }
+
+    function displayCompany(data) {
+      const company = data.data.empresa;
+      const autobuses = data.data.autobuses || [];
+      const rutas = data.data.rutas || [];
+      const fotos = data.data.fotos || [];
+
+      const theme = getOperatorTheme(company);
+      companyHeroCard.style.setProperty("--accent-color", theme.color);
+      companyHeroCard.style.setProperty("--accent-soft", theme.soft);
+
+      const shortLabel = company.nombre_corto || (company.nombre || "EMP").slice(0, 6).toUpperCase();
+      document.title = `${company.nombre || "Empresa"} - Buspedia Ecuador`;
+      breadcrumbCurrent.textContent = company.nombre_corto || company.nombre || "Detalle";
+      companyShield.textContent = shortLabel;
+      companyTypePill.textContent = company.tipo || "Operador de transporte";
+      companyTitle.textContent = company.nombre || "Empresa";
+      companySubtitle.textContent = [company.ciudad, company.provincia].filter(Boolean).join(" · ") || "Operador registrado en Buspedia Ecuador";
+
+      companyStatus.classList.remove("is-error");
+      companyStatus.innerHTML = `
+        <span class="detail-status-dot"></span>
+        <span>${escapeHtml(company.estado || "activa")}</span>
+      `;
+
+      companyMetrics.innerHTML = [
+        buildMetric("rutas", "Rutas", `${rutas.length} ${rutas.length === 1 ? "ruta" : "rutas"}`),
+        buildMetric("flota", "Flota", `${autobuses.length} ${autobuses.length === 1 ? "unidad" : "unidades"}`),
+        buildMetric("ciudad", "Ciudad", company.ciudad || "No registrada"),
+        buildMetric("provincia", "Provincia", company.provincia || "No registrada"),
+        buildMetric("tipo", "Modalidad", company.tipo || "Transporte público")
+      ].join("");
+
+      const html = `
+        <div class="detail-grid">
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Operación</span>
+                  <h2 class="detail-card-title">Rutas operadas</h2>
+                </div>
+                <span class="detail-card-count">${rutas.length} ${rutas.length === 1 ? "línea" : "líneas"}</span>
+              </div>
+              ${
+                rutas.length > 0
+                  ? `
+                    <div class="detail-list">
+                      ${rutas.map((ruta) => {
+                        const pillColor = getRoutePillColor(ruta);
+                        return `
+                          <a class="detail-list-item" href="/rutas/${ruta.id}">
+                            <div class="detail-list-left">
+                              <span class="detail-code-pill" style="background: ${pillColor};">
+                                ${escapeHtml(ruta.nombre_corto || `#${ruta.id}`)}
+                              </span>
+                              <div class="detail-list-body">
+                                <h3 class="detail-list-title">${escapeHtml(ruta.nombre || "Ruta")}</h3>
+                                <p class="detail-list-meta">
+                                  ${ruta.origen && ruta.destino
+                                    ? `${escapeHtml(ruta.origen)} ⇄ ${escapeHtml(ruta.destino)}`
+                                    : escapeHtml(ruta.tipo_ruta || "Ruta registrada")}
+                                </p>
+                              </div>
+                            </div>
+                            <span class="detail-list-arrow">→</span>
+                          </a>
+                        `;
+                      }).join("")}
+                    </div>
+                  `
+                  : `<div class="detail-empty">No hay rutas registradas para esta empresa todavía.</div>`
+              }
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Flota</span>
+                  <h2 class="detail-card-title">Autobuses registrados</h2>
+                </div>
+                <span class="detail-card-count">${autobuses.length} ${autobuses.length === 1 ? "unidad" : "unidades"}</span>
+              </div>
+              ${
+                autobuses.length > 0
+                  ? `
+                    <div class="detail-list">
+                      ${autobuses.map((bus) => `
+                        <a class="detail-list-item" href="/autobuses/${bus.id}">
+                          <div class="detail-list-left">
+                            <span class="detail-code-pill is-soft">
+                              #${escapeHtml(bus.numero_flota || bus.id)}
+                            </span>
+                            <div class="detail-list-body">
+                              <h3 class="detail-list-title">
+                                Unidad ${escapeHtml(bus.numero_flota || "Autobús")}
+                                ${bus.matricula ? ` · ${escapeHtml(bus.matricula)}` : ""}
+                              </h3>
+                              <p class="detail-list-meta">
+                                ${[bus.marca, bus.modelo, bus.ano_fabricacion].filter(Boolean).map(escapeHtml).join(" · ") || "Vehículo registrado"}
+                              </p>
+                            </div>
+                          </div>
+                          <span class="detail-list-arrow">→</span>
+                        </a>
+                      `).join("")}
+                    </div>
+                  `
+                  : `<div class="detail-empty">No hay autobuses registrados para esta empresa todavía.</div>`
+              }
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Ficha Institucional</span>
+                  <h2 class="detail-card-title">Datos de la empresa</h2>
+                </div>
+              </div>
+              <div class="detail-info-grid">
+                ${createInfoItem("Nombre oficial", company.nombre)}
+                ${createInfoItem("Nombre corto", company.nombre_corto)}
+                ${createInfoItem("Tipo", company.tipo)}
+                ${createInfoItem("Estado", company.estado)}
+                ${createInfoItem("Ciudad", company.ciudad)}
+                ${createInfoItem("Provincia", company.provincia)}
+                ${createInfoItem("Dirección", company.direccion)}
+                ${createInfoItem("Teléfono", company.telefono)}
+                ${createInfoItem("Correo electrónico", company.correo_electronico)}
+                ${createInfoItem("Sitio web", company.sitio_web, true)}
+              </div>
+            </article>
+          </div>
+
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Descripción</span>
+                  <h2 class="detail-card-title">Sobre la empresa</h2>
+                </div>
+              </div>
+              <p class="detail-description">
+                ${escapeHtml(valueOrDash(company.descripcion))}
+              </p>
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Galería</span>
+                  <h2 class="detail-card-title">Fotografías</h2>
+                </div>
+              </div>
+              ${
+                fotos.length > 0
+                  ? `<p class="detail-description">Esta empresa tiene <strong>${fotos.length}</strong> fotografía(s) registrada(s).</p>`
+                  : `<div class="detail-empty">📷<br><br>No hay fotografías registradas para esta empresa.</div>`
+              }
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Navegación rápida</span>
+                  <h2 class="detail-card-title">Seguir explorando</h2>
+                </div>
+              </div>
+              <div class="detail-actions">
+                <a href="/explorar?tipo=empresas" class="detail-action-link">
+                  <span>🏢 Ver todas las empresas</span>
+                  <span>→</span>
+                </a>
+                <a href="/explorar?tipo=rutas" class="detail-action-link">
+                  <span>🗺️ Explorar todas las rutas</span>
+                  <span>→</span>
+                </a>
+                <a href="/search" class="detail-action-link">
+                  <span>🔍 Buscar paradas o líneas</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      `;
+
+      companyContent.innerHTML = html;
+    }
+
+    function displayError() {
+      document.title = "Empresa no encontrada - Buspedia Ecuador";
+      companyShield.textContent = "!";
+      companyTitle.textContent = "Empresa no encontrada";
+      companySubtitle.textContent = "No se pudo cargar la información de la empresa.";
+      companyMetrics.innerHTML = "";
+      companyStatus.classList.add("is-error");
+      companyStatus.innerHTML = `<span class="detail-status-dot"></span><span>Error</span>`;
+      companyContent.innerHTML = `
+        <div class="detail-state">
+          <h2>No se pudo encontrar la empresa.</h2>
+          <p>Verifica que el enlace sea correcto o consulta el listado de operadores.</p>
+          <a href="/explorar?tipo=empresas" class="detail-back">← Volver a empresas</a>
+        </div>
+      `;
+    }
+
+    async function loadCompany() {
+      const id = getCompanyId();
+      if (!id) {
+        displayError();
+        return;
+      }
+      try {
+        const data = await apiFetch(`/empresas/${encodeURIComponent(id)}`);
+        displayCompany(data);
+      } catch (error) {
+        console.error(error);
+        displayError();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadCompany);
+  </script>
+</body>
+</html>

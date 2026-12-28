@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Información detallada del autobús, especificaciones técnicas y rutas asignadas - Buspedia Ecuador.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Autobús - Buspedia Ecuador</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/detail.css">
+</head>
+
+<body class="detail-page">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/#mapa">Mapa</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail-container">
+      <div class="detail-breadcrumb">
+        <a href="/">Inicio</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <a href="/explorar?tipo=autobuses">Autobuses</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <span id="breadcrumb-current">Detalle</span>
+      </div>
+
+      <section class="detail-hero">
+        <div id="bus-hero-card" class="detail-hero-card" style="--accent-color: #0f766e; --accent-soft: #f0fdfa;">
+          <div class="detail-hero-main">
+            <div class="detail-hero-identity">
+              <div id="bus-shield" class="detail-shield">#--</div>
+              <div class="detail-hero-text">
+                <div class="detail-kicker-row">
+                  <span id="bus-type-pill" class="detail-type-pill">Vehículo registrado</span>
+                  <span id="bus-status" class="detail-status">
+                    <span class="detail-status-dot"></span>
+                    <span>---</span>
+                  </span>
+                </div>
+                <h2 id="bus-title" class="detail-title">Cargando...</h2>
+                <p id="bus-subtitle" class="detail-subtitle">Consultando información del vehículo...</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="bus-metrics" class="detail-metrics"></div>
+        </div>
+      </section>
+
+      <section class="detail-main">
+        <div id="bus-content">
+          <div class="detail-state">
+            <h2>Cargando información...</h2>
+            <p>Estamos consultando los datos técnicos y rutas del vehículo.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const API_BASE = "/api";
+    const busShield = document.getElementById("bus-shield");
+    const busTypePill = document.getElementById("bus-type-pill");
+    const busStatus = document.getElementById("bus-status");
+    const busTitle = document.getElementById("bus-title");
+    const busSubtitle = document.getElementById("bus-subtitle");
+    const busMetrics = document.getElementById("bus-metrics");
+    const breadcrumbCurrent = document.getElementById("breadcrumb-current");
+    const busContent = document.getElementById("bus-content");
+
+    const ICONS = {
+      matricula: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M6 12h4"/><path d="M14 12h4"/></svg>',
+      operador: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
+      modelo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>',
+      anio: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>',
+      ciudad: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'
+    };
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function apiFetch(endpoint) {
+      const response = await fetch(`${API_BASE}${endpoint}`);
+      if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data.success) throw new Error(data.error || "Error desconocido");
+      return data;
+    }
+
+    function getBusId() {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      return parts[parts.length - 1];
+    }
+
+    function valueOrDash(value) {
+      if (value === null || value === undefined || value === "") return "No registrado";
+      return value;
+    }
+
+    function createInfoItem(label, value, href = null) {
+      const displayVal = escapeHtml(valueOrDash(value));
+      return `
+        <div class="detail-info-item">
+          <span class="detail-info-label">${escapeHtml(label)}</span>
+          <span class="detail-info-value">
+            ${href ? `<a href="${href}" class="detail-link">${displayVal}</a>` : displayVal}
+          </span>
+        </div>
+      `;
+    }
+
+    function buildMetric(iconKey, label, value, href = null) {
+      const inner = `
+        <span class="detail-metric-icon">${ICONS[iconKey]}</span>
+        <span class="detail-metric-body">
+          <span class="detail-metric-label">${escapeHtml(label)}</span>
+          <span class="detail-metric-value" title="${escapeHtml(value)}">${escapeHtml(value)}</span>
+        </span>
+      `;
+      return href
+        ? `<a href="${href}" class="detail-metric">${inner}</a>`
+        : `<div class="detail-metric">${inner}</div>`;
+    }
+
+    function getRoutePillColor(ruta) {
+      const slug = String(ruta.slug || "").toLowerCase();
+      const name = String(ruta.nombre || "").toLowerCase();
+      if (slug.startsWith("trolebus") || name.includes("troleb")) return "#0f766e";
+      if (slug.startsWith("ecovia") || name.includes("ecov")) return "#dc2626";
+      if (slug.startsWith("central-norte") || name.includes("central norte")) return "#0b5cab";
+      if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) return "#d97706";
+      return "#334155";
+    }
+
+    function displayBus(data) {
+      const bus = data.data.autobus;
+      const rutas = data.data.rutas || [];
+      const fotos = data.data.fotos || [];
+
+      const fleetNumber = bus.numero_flota || `#${bus.id}`;
+      document.title = `Autobús ${fleetNumber} - Buspedia Ecuador`;
+      breadcrumbCurrent.textContent = `Unidad ${fleetNumber}`;
+      busShield.textContent = `#${fleetNumber}`;
+      busTypePill.textContent = bus.tipo_vehiculo || "Vehículo registrado";
+      busTitle.textContent = `Autobús ${fleetNumber}`;
+      busSubtitle.textContent = [bus.marca, bus.modelo].filter(Boolean).join(" ") || "Unidad registrada en Buspedia Ecuador";
+
+      busStatus.classList.remove("is-error");
+      busStatus.innerHTML = `
+        <span class="detail-status-dot"></span>
+        <span>${escapeHtml(bus.estado || "activo")}</span>
+      `;
+
+      busMetrics.innerHTML = [
+        buildMetric("matricula", "Matrícula", bus.matricula || "No registrada"),
+        buildMetric(
+          "operador",
+          "Operador",
+          bus.empresa_nombre_corto || bus.empresa || "No registrado",
+          bus.empresa_id ? `/empresas/${bus.empresa_id}` : null
+        ),
+        buildMetric(
+          "modelo",
+          "Modelo",
+          bus.modelo || "No registrado",
+          bus.modelo_id ? `/modelos/${bus.modelo_id}` : null
+        ),
+        buildMetric("anio", "Año", bus.ano_fabricacion ? String(bus.ano_fabricacion) : "No registrado"),
+        buildMetric("ciudad", "Ciudad", bus.ciudad || "No registrada")
+      ].join("");
+
+      const html = `
+        <div class="detail-grid">
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Operación</span>
+                  <h2 class="detail-card-title">Rutas asociadas</h2>
+                </div>
+                <span class="detail-card-count">${rutas.length} ${rutas.length === 1 ? "ruta" : "rutas"}</span>
+              </div>
+              ${
+                rutas.length > 0
+                  ? `
+                    <div class="detail-list">
+                      ${rutas.map((ruta) => {
+                        const pillColor = getRoutePillColor(ruta);
+                        return `
+                          <a class="detail-list-item" href="/rutas/${ruta.id}">
+                            <div class="detail-list-left">
+                              <span class="detail-code-pill" style="background: ${pillColor};">
+                                ${escapeHtml(ruta.nombre_corto || `#${ruta.id}`)}
+                              </span>
+                              <div class="detail-list-body">
+                                <h3 class="detail-list-title">${escapeHtml(ruta.nombre || "Ruta")}</h3>
+                                <p class="detail-list-meta">
+                                  ${ruta.origen && ruta.destino
+                                    ? `${escapeHtml(ruta.origen)} ⇄ ${escapeHtml(ruta.destino)}`
+                                    : escapeHtml(ruta.tipo_ruta || "Ruta asignada")}
+                                </p>
+                              </div>
+                            </div>
+                            <span class="detail-list-arrow">→</span>
+                          </a>
+                        `;
+                      }).join("")}
+                    </div>
+                  `
+                  : `<div class="detail-empty">Este vehículo todavía no tiene rutas asociadas.</div>`
+              }
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Especificaciones</span>
+                  <h2 class="detail-card-title">Ficha técnica del vehículo</h2>
+                </div>
+              </div>
+              <div class="detail-info-grid">
+                ${createInfoItem("Número de flota", bus.numero_flota)}
+                ${createInfoItem("Matrícula", bus.matricula)}
+                ${createInfoItem("Marca", bus.marca, bus.marca_id ? `/marcas/${bus.marca_id}` : null)}
+                ${createInfoItem("Modelo", bus.modelo, bus.modelo_id ? `/modelos/${bus.modelo_id}` : null)}
+                ${createInfoItem("Empresa operadora", bus.empresa, bus.empresa_id ? `/empresas/${bus.empresa_id}` : null)}
+                ${createInfoItem("Ciudad / Provincia", [bus.ciudad, bus.provincia].filter(Boolean).join(", ") || null)}
+                ${createInfoItem("Tipo de vehículo", bus.tipo_vehiculo)}
+                ${createInfoItem("Carrocería", bus.tipo_carroceria)}
+                ${createInfoItem("Año de fabricación", bus.ano_fabricacion)}
+                ${createInfoItem("Inicio de servicio", bus.fecha_inicio_servicio)}
+                ${createInfoItem("Combustible", bus.tipo_combustible || bus.modelo_tipo_combustible)}
+                ${createInfoItem("Norma de emisiones", bus.norma_emisiones)}
+                ${createInfoItem("Longitud", bus.longitud_metros ? `${bus.longitud_metros} m` : null)}
+                ${createInfoItem("Ancho", bus.ancho_metros ? `${bus.ancho_metros} m` : null)}
+                ${createInfoItem("Altura", bus.altura_metros ? `${bus.altura_metros} m` : null)}
+                ${createInfoItem("Capacidad", bus.capacidad_pasajeros ? `${bus.capacidad_pasajeros} pasajeros` : null)}
+                ${createInfoItem("Puertas", bus.configuracion_puertas)}
+                ${createInfoItem("Color", bus.color)}
+                ${createInfoItem("VIN", bus.vin)}
+                ${createInfoItem("Número anterior", bus.numero_anterior)}
+              </div>
+            </article>
+          </div>
+
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Galería</span>
+                  <h2 class="detail-card-title">Fotografías</h2>
+                </div>
+              </div>
+              ${
+                fotos.length > 0
+                  ? `<p class="detail-description">Este autobús tiene <strong>${fotos.length}</strong> fotografía(s) registrada(s).</p>`
+                  : `<div class="detail-empty">📷<br><br>Todavía no hay fotografías registradas para este vehículo.</div>`
+              }
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Registro</span>
+                  <h2 class="detail-card-title">Descripción</h2>
+                </div>
+              </div>
+              <p class="detail-description">
+                ${escapeHtml(valueOrDash(bus.descripcion))}
+              </p>
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Navegación rápida</span>
+                  <h2 class="detail-card-title">Seguir explorando</h2>
+                </div>
+              </div>
+              <div class="detail-actions">
+                ${bus.empresa_id ? `
+                  <a href="/empresas/${bus.empresa_id}" class="detail-action-link">
+                    <span>🏢 Ver operador ${escapeHtml(bus.empresa_nombre_corto || bus.empresa)}</span>
+                    <span>→</span>
+                  </a>
+                ` : ""}
+                ${bus.modelo_id ? `
+                  <a href="/modelos/${bus.modelo_id}" class="detail-action-link">
+                    <span>🚍 Ver ficha del modelo</span>
+                    <span>→</span>
+                  </a>
+                ` : ""}
+                <a href="/explorar?tipo=autobuses" class="detail-action-link">
+                  <span>🚌 Ver todos los autobuses</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      `;
+
+      busContent.innerHTML = html;
+    }
+
+    function displayError() {
+      document.title = "Autobús no encontrado - Buspedia Ecuador";
+      busShield.textContent = "!";
+      busTitle.textContent = "Autobús no encontrado";
+      busSubtitle.textContent = "No se pudo cargar la información del vehículo.";
+      busMetrics.innerHTML = "";
+      busStatus.classList.add("is-error");
+      busStatus.innerHTML = `<span class="detail-status-dot"></span><span>Error</span>`;
+      busContent.innerHTML = `
+        <div class="detail-state">
+          <h2>No se pudo encontrar el autobús.</h2>
+          <p>Verifica que el enlace sea correcto o consulta el listado de vehículos.</p>
+          <a href="/explorar?tipo=autobuses" class="detail-back">← Volver a autobuses</a>
+        </div>
+      `;
+    }
+
+    async function loadBus() {
+      const id = getBusId();
+      if (!id) {
+        displayError();
+        return;
+      }
+      try {
+        const data = await apiFetch(`/autobuses/${encodeURIComponent(id)}`);
+        displayBus(data);
+      } catch (error) {
+        console.error(error);
+        displayError();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadBus);
+  </script>
+</body>
+</html>

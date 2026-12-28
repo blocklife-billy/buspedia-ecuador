@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="Resultados de búsqueda de Buspedia Ecuador."
+  >
+
+  <meta
+    name="theme-color"
+    content="#0b5cab"
+  >
+
+  <title>Buscar - Buspedia Ecuador</title>
+
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .stop-result-card {
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .stop-result-card:hover {
+      background: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .stop-result-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stop-result-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stop-result-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stop-badge-terminal {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .stop-badge-metro {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .stop-result-title {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      color: #0f172a;
+    }
+
+    .stop-result-meta {
+      margin: 0 0 6px;
+      color: #64748b;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .stop-result-routes-label {
+      margin-top: 10px;
+      margin-bottom: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stop-result-routes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .stop-route-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #0b5cab;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .stop-route-pill:hover {
+      background: #0b5cab;
+      border-color: #0b5cab;
+      color: #ffffff;
+    }
+
+    .search-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .search-suggestion-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0b5cab;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .search-suggestion-btn:hover {
+      background: #0b5cab;
+      border-color: #0b5cab;
+      color: #ffffff;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================================
+       HEADER
+       ================================ -->
+
+  <header class="site-header">
+
+    <div class="container header-inner">
+
+      <div class="brand">
+
+        <a href="/" class="brand-link">
+
+          <div class="brand-logo">
+            <img
+              src="/logo_buspediaec.png"
+              alt="Buspedia Ecuador"
+            >
+          </div>
+
+          <div class="brand-text">
+
+            <h1>Buspedia Ecuador</h1>
+
+            <p>
+              Enciclopedia del transporte público del Ecuador
+            </p>
+
+          </div>
+
+        </a>
+
+      </div>
+
+      <nav
+        class="main-nav"
+        aria-label="Navegación principal"
+      >
+
+        <a href="/">
+          Inicio
+        </a>
+
+        <a href="/explorar">
+          Explorar
+        </a>
+
+        <a href="/#mapa">
+          Mapa
+        </a>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+
+  <!-- ================================
+       SEARCH
+       ================================ -->
+
+  <main>
+
+    <section class="hero-section search-page-hero">
+
+      <div class="container">
+
+        <div class="hero-content">
+
+          <span class="hero-kicker">
+            BUSPEDIA ECUADOR
+          </span>
+
+          <h2>
+            Buscar en Buspedia Ecuador
+          </h2>
+
+          <p>
+            Encuentra paradas, estaciones, rutas, autobuses,
+            empresas, marcas y modelos.
+          </p>
+
+
+          <form
+            id="search-form"
+            class="search-form"
+          >
+
+            <label
+              for="search-input"
+              class="visually-hidden"
+            >
+              Buscar
+            </label>
+
+            <input
+              type="search"
+              id="search-input"
+              name="name"
+              placeholder="Ej. Quitumbe, Seminario Mayor, Trolebús, E2, 162..."
+              autocomplete="off"
+            >
+
+            <button
+              type="submit"
+              id="search-button"
+            >
+              Buscar
+            </button>
+
+          </form>
+
+          <div class="search-suggestions">
+            <span>Prueba buscar:</span>
+            <button type="button" class="search-suggestion-btn" onclick="quickSearch('Quitumbe')">Quitumbe</button>
+            <button type="button" class="search-suggestion-btn" onclick="quickSearch('Seminario Mayor')">Seminario Mayor</button>
+            <button type="button" class="search-suggestion-btn" onclick="quickSearch('Playón de la Marín')">Playón de la Marín</button>
+            <button type="button" class="search-suggestion-btn" onclick="quickSearch('El Labrador')">El Labrador</button>
+            <button type="button" class="search-suggestion-btn" onclick="quickSearch('Ecovía')">Ecovía</button>
+          </div>
+
+          <div
+            id="search-message"
+            class="search-message"
+            aria-live="polite"
+          ></div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================================
+         RESULTADOS
+         ================================ -->
+
+    <section class="results-section">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="section-kicker">
+            Resultados de búsqueda
+          </span>
+
+          <h2 id="results-title">
+            Buscar
+          </h2>
+
+        </div>
+
+        <div
+          id="results"
+          class="results-grid"
+        ></div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ================================
+       FOOTER
+       ================================ -->
+
+  <footer class="site-footer">
+
+    <div class="container footer-inner">
+
+      <div>
+
+        <strong>
+          Buspedia Ecuador
+        </strong>
+
+        <p>
+          Enciclopedia del transporte público del Ecuador.
+        </p>
+
+      </div>
+
+      <div>
+
+        <p>
+          Proyecto independiente
+        </p>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+
+  <!-- ================================
+       JAVASCRIPT
+       ================================ -->
+
+  <script>
+
+    const API_BASE = "/api";
+
+    const searchForm =
+      document.getElementById(
+        "search-form"
+      );
+
+    const searchInput =
+      document.getElementById(
+        "search-input"
+      );
+
+    const searchButton =
+      document.getElementById(
+        "search-button"
+      );
+
+    const searchMessage =
+      document.getElementById(
+        "search-message"
+      );
+
+    const resultsTitle =
+      document.getElementById(
+        "results-title"
+      );
+
+    const results =
+      document.getElementById(
+        "results"
+      );
+
+
+    /*
+     * ==========================================
+     * API
+     * ==========================================
+     */
+
+    async function apiFetch(
+      endpoint
+    ) {
+
+      const response =
+        await fetch(
+          `${API_BASE}${endpoint}`
+        );
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          `Error HTTP ${response.status}`
+        );
+
+      }
+
+
+      const data =
+        await response.json();
+
+
+      if (!data.success) {
+
+        throw new Error(
+          data.error ||
+          "Error desconocido"
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    /*
+     * ==========================================
+     * HTML SEGURO
+     * ==========================================
+     */
+
+    function escapeHtml(
+      value
+    ) {
+
+      if (
+        value === null ||
+        value === undefined
+      ) {
+
+        return "";
+
+      }
+
+
+      return String(value)
+        .replaceAll(
+          "&",
+          "&amp;"
+        )
+        .replaceAll(
+          "<",
+          "&lt;"
+        )
+        .replaceAll(
+          ">",
+          "&gt;"
+        )
+        .replaceAll(
+          '"',
+          "&quot;"
+        )
+        .replaceAll(
+          "'",
+          "&#039;"
+        );
+
+    }
+
+
+    /*
+     * ==========================================
+     * CREAR TARJETA
+     * ==========================================
+     */
+
+    function createCard(
+      icon,
+      title,
+      lines,
+      href = null
+    ) {
+
+      const card =
+        document.createElement(
+          href ? "a" : "article"
+        );
+
+      card.className =
+        "explore-card";
+
+      if (href) {
+        card.href = href;
+      }
+
+      let content = `
+        <span class="explore-icon">
+          ${icon}
+        </span>
+
+        <h3>
+          ${escapeHtml(title)}
+        </h3>
+      `;
+
+
+      lines.forEach(
+        (line) => {
+
+          if (
+            line === null ||
+            line === undefined ||
+            line === ""
+          ) {
+
+            return;
+
+          }
+
+          content += `
+            <p>
+              ${escapeHtml(line)}
+            </p>
+          `;
+
+        }
+      );
+
+
+      card.innerHTML = content;
+
+
+      return card;
+
+    }
+
+
+    function createStopCard(stop) {
+      const card = document.createElement("article");
+      card.className = "stop-result-card";
+
+      const isTerminal = stop.tipo_parada === "terminal";
+      const rutas = Array.isArray(stop.rutas) ? stop.rutas : [];
+
+      card.innerHTML = `
+        <div class="stop-result-top">
+          <span class="explore-icon" style="margin-bottom: 0;">🚏</span>
+          <div class="stop-result-badges">
+            ${isTerminal ? '<span class="stop-result-badge stop-badge-terminal">Terminal</span>' : ''}
+            ${stop.conexion_metro ? '<span class="stop-result-badge stop-badge-metro">Metro</span>' : ''}
+          </div>
+        </div>
+        <h3 class="stop-result-title">${escapeHtml(stop.nombre || "Parada")}</h3>
+        ${stop.ciudad ? `<p class="stop-result-meta">📍 ${escapeHtml(stop.ciudad)}</p>` : ''}
+        ${stop.transferencia ? `<p class="stop-result-meta">🔄 ${escapeHtml(stop.transferencia)}</p>` : ''}
+        ${stop.descripcion ? `<p class="stop-result-meta">${escapeHtml(stop.descripcion)}</p>` : ''}
+        ${rutas.length > 0 ? `
+          <div class="stop-result-routes-label">Rutas que pasan por esta parada (${rutas.length})</div>
+          <div class="stop-result-routes">
+            ${rutas.map((r) => `
+              <a
+                class="stop-route-pill"
+                href="/rutas/${r.id}?parada=${encodeURIComponent(r.parada_id || stop.id)}"
+                title="${escapeHtml(r.nombre || '')}"
+              >
+                <span>${escapeHtml(r.nombre_corto || r.nombre || "Ruta")}</span>
+                <span>→</span>
+              </a>
+            `).join("")}
+          </div>
+        ` : ''}
+      `;
+
+      return card;
+    }
+
+
+    /*
+     * ==========================================
+     * MOSTRAR RESULTADOS
+     * ==========================================
+     */
+
+    function displayResults(
+      data
+    ) {
+
+      results.innerHTML = "";
+
+
+      const groups = [
+
+        {
+          key: "paradas",
+          title: "Paradas y Estaciones",
+          icon: "🚏"
+        },
+
+        {
+          key: "rutas",
+          title: "Rutas",
+          icon: "🗺️"
+        },
+
+        {
+          key: "autobuses",
+          title: "Autobuses",
+          icon: "🚌"
+        },
+
+        {
+          key: "empresas",
+          title: "Empresas",
+          icon: "🏢"
+        },
+
+        {
+          key: "marcas",
+          title: "Marcas",
+          icon: "🏷️"
+        },
+
+        {
+          key: "modelos",
+          title: "Modelos",
+          icon: "🚍"
+        }
+
+      ];
+
+
+      let total =
+        0;
+
+
+      groups.forEach(
+        (group) => {
+
+          const items =
+            data.data[group.key] ||
+            [];
+
+
+          if (
+            items.length === 0
+          ) {
+
+            return;
+
+          }
+
+
+          total +=
+            items.length;
+
+
+          const groupHeading =
+            document.createElement(
+              "div"
+            );
+
+          groupHeading.style.gridColumn =
+            "1 / -1";
+
+
+          const heading =
+            document.createElement(
+              "h3"
+            );
+
+          heading.textContent =
+            `${group.icon} ${group.title}`;
+
+
+          groupHeading.appendChild(
+            heading
+          );
+
+          results.appendChild(
+            groupHeading
+          );
+
+
+          items.forEach(
+            (item) => {
+
+              let card;
+
+
+              if (
+                group.key ===
+                "paradas"
+              ) {
+
+                card = createStopCard(item);
+
+              }
+
+
+              else if (
+                group.key ===
+                "autobuses"
+              ) {
+
+                card = createCard(
+                "🚌",
+                item.numero_flota ||
+                  "Autobús",
+                [
+                  item.matricula
+                    ? `Matrícula: ${item.matricula}`
+                    : "",
+                  item.empresa,
+                  item.modelo,
+                  item.marca,
+                  item.ciudad
+                ],
+                `/autobuses/${item.id}`
+              );
+
+              }
+
+
+              else if (
+                group.key ===
+                "rutas"
+              ) {
+
+                card = createCard(
+                  "🗺️",
+                  item.nombre ||
+                    "Ruta",
+                  [
+                    item.origen &&
+                    item.destino
+                      ? `${item.origen} → ${item.destino}`
+                      : "",
+                    item.ciudad,
+                    item.empresa
+                  ],
+                  `/rutas/${item.id}`
+                );
+
+              }
+
+
+              else if (
+                group.key ===
+                "empresas"
+              ) {
+
+                card = createCard(
+                  "🏢",
+                  item.nombre ||
+                    "Empresa",
+                  [
+                    item.nombre_corto,
+                    item.tipo,
+                    item.ciudad
+                  ],
+                  `/empresas/${item.id}`
+                );
+
+              }
+
+              
+              else if (
+                group.key ===
+                "marcas"
+              ) {
+
+                card = createCard(
+                  "🏷️",
+                  item.nombre ||
+                    "Marca",
+                  [
+                    item.pais_origen,
+                    item.descripcion
+                  ],
+                  `/marcas/${item.id}`
+                );
+
+              }
+
+
+              else if (
+                group.key ===
+                "modelos"
+              ) {
+
+                card = createCard(
+                  "🚍",
+                  item.nombre ||
+                    "Modelo",
+                  [
+                    item.marca
+                      ? `Marca: ${item.marca}`
+                      : "",
+                    item.tipo_vehiculo,
+                    item.tipo_carroceria
+                  ],
+                  `/modelos/${item.id}`
+                );
+
+              }
+
+
+              if (card) {
+
+                results.appendChild(
+                  card
+                );
+
+              }
+
+            }
+          );
+
+        }
+      );
+
+
+      resultsTitle.textContent =
+        `Resultados para "${data.query}"`;
+
+
+      if (
+        total === 0
+      ) {
+
+        results.innerHTML = `
+          <div style="
+            grid-column: 1 / -1;
+            padding: 40px;
+            text-align: center;
+          ">
+            <h3>
+              No se encontraron resultados
+            </h3>
+
+            <p>
+              Intenta con otro término de búsqueda.
+            </p>
+          </div>
+        `;
+
+        searchMessage.textContent =
+          "No se encontraron resultados.";
+
+      } else {
+
+        searchMessage.textContent =
+          `${total} resultado(s) encontrado(s).`;
+
+      }
+
+    }
+
+
+    /*
+     * ==========================================
+     * REALIZAR BÚSQUEDA
+     * ==========================================
+     */
+
+    async function performSearch(
+      query
+    ) {
+
+      if (
+        query.length < 2
+      ) {
+
+        searchMessage.textContent =
+          "Escribe al menos 2 caracteres.";
+
+        return;
+
+      }
+
+
+      searchButton.disabled =
+        true;
+
+      searchButton.textContent =
+        "Buscando...";
+
+      searchMessage.textContent =
+        "Buscando en Buspedia Ecuador...";
+
+
+      try {
+
+        const data =
+          await apiFetch(
+            `/search?q=${encodeURIComponent(query)}`
+          );
+
+
+        displayResults(
+          data
+        );
+
+
+        const newUrl =
+          `${window.location.pathname}?name=${encodeURIComponent(query)}`;
+
+        window.history.replaceState(
+          {},
+          "",
+          newUrl
+        );
+
+
+      } catch (error) {
+
+        console.error(
+          error
+        );
+
+        searchMessage.textContent =
+          "Ocurrió un error al realizar la búsqueda.";
+
+      } finally {
+
+        searchButton.disabled =
+          false;
+
+        searchButton.textContent =
+          "Buscar";
+
+      }
+
+    }
+
+
+    /*
+     * ==========================================
+     * FORMULARIO
+     * ==========================================
+     */
+
+    searchForm.addEventListener(
+      "submit",
+      (event) => {
+
+        event.preventDefault();
+
+
+        const query =
+          searchInput.value.trim();
+
+
+        if (!query) {
+
+          searchMessage.textContent =
+            "Escribe algo para buscar.";
+
+          return;
+
+        }
+
+
+        performSearch(
+          query
+        );
+
+      }
+    );
+
+
+    window.quickSearch = function(term) {
+      searchInput.value = term;
+      performSearch(term);
+    };
+
+    /*
+     * ==========================================
+     * CARGAR LA BÚSQUEDA DESDE LA URL
+     * ==========================================
+     */
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      () => {
+
+        const params =
+          new URLSearchParams(
+            window.location.search
+          );
+
+
+        const query =
+          params.get("name") || params.get("q");
+
+
+        if (!query) {
+
+          searchInput.focus();
+
+          return;
+
+        }
+
+
+        searchInput.value =
+          query;
+
+
+        performSearch(
+          query
+        );
+
+      }
+    );
+
+  </script>
+
+</body>
+</html>

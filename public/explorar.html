@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explora autobuses, rutas, empresas, marcas y modelos en Buspedia Ecuador.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Explorar - Buspedia Ecuador</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    /* 分类标签切换栏样式 */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0 30px;
+      justify-content: flex-start;
+    }
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--card-bg, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      color: var(--text-color, #1e293b);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .filter-tab:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+    }
+    .filter-tab.active {
+      background: #0b5cab;
+      color: #ffffff;
+      border-color: #0b5cab;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 50px 20px;
+      text-align: center;
+      background: var(--card-bg, #ffffff);
+      border-radius: 12px;
+      border: 1px dashed var(--border-color, #cbd5e1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================================ HEADER ================================ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/explorar" class="active">Explorar</a>
+        <a href="/#mapa">Mapa</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================================ MAIN ================================ -->
+  <main>
+    <section class="hero-section search-page-hero">
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-kicker">BUSPEDIA ECUADOR</span>
+          <h2>Explorar la Enciclopedia</h2>
+          <p>Navega a través de las empresas, flotas, líneas y fabricantes del país.</p>
+
+          <!-- 分类切换标签 -->
+          <div class="filter-tabs" id="filter-tabs">
+            <a href="/explorar?tipo=autobuses" class="filter-tab" data-tipo="autobuses">🚌 Autobuses</a>
+            <a href="/explorar?tipo=rutas" class="filter-tab" data-tipo="rutas">🗺️ Rutas</a>
+            <a href="/explorar?tipo=empresas" class="filter-tab" data-tipo="empresas">🏢 Empresas</a>
+            <a href="/explorar?tipo=marcas" class="filter-tab" data-tipo="marcas">🏷️ Marcas</a>
+            <a href="/explorar?tipo=modelos" class="filter-tab" data-tipo="modelos">🚍 Modelos</a>
+            <a href="/explorar?tipo=ciudades" class="filter-tab" data-tipo="ciudades">📍 Ciudades</a>
+            <a href="/explorar?tipo=provincias" class="filter-tab" data-tipo="provincias">🇪🇨 Provincias</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ 列表区域 ================================ -->
+    <section class="results-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker" id="section-kicker">Listado</span>
+          <h2 id="section-title">Cargando...</h2>
+        </div>
+        <div id="results-message" class="search-message" aria-live="polite"></div>
+        <div id="results-grid" class="results-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================ FOOTER ================================ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================ JAVASCRIPT ================================ -->
+  <script>
+    const API_BASE = "/api";
+    const sectionTitle = document.getElementById("section-title");
+    const sectionKicker = document.getElementById("section-kicker");
+    const resultsMessage = document.getElementById("results-message");
+    const resultsGrid = document.getElementById("results-grid");
+    const filterTabs = document.querySelectorAll(".filter-tab");
+
+    // 各实体类型的配置定义
+    const TYPE_CONFIG = {
+      autobuses: {
+        title: "Autobuses",
+        kicker: "Flota registrada",
+        icon: "🚌",
+        endpoint: "/autobuses",
+        getUrl: (item) => `/autobuses/${item.id}`,
+        getTitle: (item) => item.numero_flota || "Autobús",
+        getLines: (item) => [
+          item.matricula ? `Matrícula: ${item.matricula}` : "",
+          item.empresa,
+          item.modelo,
+          item.marca,
+          item.ciudad
+        ]
+      },
+      rutas: {
+        title: "Rutas y Líneas",
+        kicker: "Líneas de transporte",
+        icon: "🗺️",
+        endpoint: "/rutas",
+        getUrl: (item) => `/rutas/${item.id}`,
+        getTitle: (item) => item.nombre || "Ruta",
+        getLines: (item) => [
+          (item.origen && item.destino) ? `${item.origen} → ${item.destino}` : "",
+          item.ciudad,
+          item.empresa
+        ]
+      },
+      empresas: {
+        title: "Empresas y Cooperativas",
+        kicker: "Operadores de transporte",
+        icon: "🏢",
+        endpoint: "/empresas",
+        getUrl: (item) => `/empresas/${item.id}`,
+        getTitle: (item) => item.nombre || "Empresa",
+        getLines: (item) => [
+          item.nombre_corto,
+          item.tipo,
+          item.ciudad
+        ]
+      },
+      marcas: {
+        title: "Marcas y Fabricantes",
+        kicker: "Chasis y Carrocerías",
+        icon: "🏷️",
+        endpoint: "/marcas",
+        getUrl: (item) => `/marcas/${item.id}`,
+        getTitle: (item) => item.nombre || "Marca",
+        getLines: (item) => [
+          item.pais_origen ? `Origen: ${item.pais_origen}` : "",
+          item.descripcion
+        ]
+      },
+      modelos: {
+        title: "Modelos de Autobuses",
+        kicker: "Modelos registrados",
+        icon: "🚍",
+        endpoint: "/modelos",
+        getUrl: (item) => `/modelos/${item.id}`,
+        getTitle: (item) => item.nombre || "Modelo",
+        getLines: (item) => [
+          item.marca ? `Marca: ${item.marca}` : "",
+          item.tipo_vehiculo,
+          item.tipo_carroceria
+        ]
+      },
+      ciudades: {
+        title: "Ciudades",
+        kicker: "Cobertura geográfica",
+        icon: "📍",
+        endpoint: "/ciudades",
+        getUrl: (item) => `/search?name=${encodeURIComponent(item.nombre || "")}`,
+        getTitle: (item) => item.nombre || "Ciudad",
+        getLines: (item) => [
+          item.provincia ? `Provincia: ${item.provincia}` : ""
+        ]
+      },
+      provincias: {
+        title: "Provincias",
+        kicker: "División territorial",
+        icon: "🇪🇨",
+        endpoint: "/provincias",
+        getUrl: (item) => `/search?name=${encodeURIComponent(item.nombre || "")}`,
+        getTitle: (item) => item.nombre || "Provincia",
+        getLines: (item) => [
+          item.codigo ? `Código: ${item.codigo}` : ""
+        ]
+      }
+    };
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function createCard(icon, title, lines, href) {
+      const card = document.createElement(href ? "a" : "article");
+      card.className = "explore-card";
+      if (href) {
+        card.href = href;
+      }
+
+      let content = `
+        <span class="explore-icon">${icon}</span>
+        <h3>${escapeHtml(title)}</h3>
+      `;
+
+      lines.forEach((line) => {
+        if (!line) return;
+        content += `<p>${escapeHtml(line)}</p>`;
+      });
+
+      card.innerHTML = content;
+      return card;
+    }
+
+    async function loadType(tipo) {
+      const config = TYPE_CONFIG[tipo] || TYPE_CONFIG.autobuses;
+
+      // 更新 Tab 选中状态
+      filterTabs.forEach((tab) => {
+        if (tab.dataset.tipo === tipo) {
+          tab.classList.add("active");
+        } else {
+          tab.classList.remove("active");
+        }
+      });
+
+      sectionTitle.textContent = config.title;
+      sectionKicker.textContent = config.kicker;
+      resultsGrid.innerHTML = "";
+      resultsMessage.textContent = "Cargando datos...";
+
+      try {
+        const response = await fetch(`${API_BASE}${config.endpoint}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const resData = await response.json();
+        if (!resData.success) {
+          throw new Error(resData.error || "Error al consultar la API");
+        }
+
+        // 兼容返回列表为数组或包含键的对象结构
+        let items = [];
+        if (Array.isArray(resData.data)) {
+          items = resData.data;
+        } else if (resData.data && Array.isArray(resData.data[tipo])) {
+          items = resData.data[tipo];
+        } else if (resData.data && typeof resData.data === "object") {
+          items = Object.values(resData.data);
+        }
+
+        if (items.length === 0) {
+          resultsMessage.textContent = "";
+          resultsGrid.innerHTML = `
+            <div class="empty-state">
+              <h3>No se encontraron registros</h3>
+              <p>No hay elementos disponibles en esta sección actualmente.</p>
+            </div>
+          `;
+          return;
+        }
+
+        resultsMessage.textContent = `${items.length} elemento(s) encontrado(s).`;
+        items.forEach((item) => {
+          const card = createCard(
+            config.icon,
+            config.getTitle(item),
+            config.getLines(item),
+            config.getUrl(item)
+          );
+          resultsGrid.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error("Error al cargar datos:", error);
+        resultsMessage.textContent = "No se pudieron cargar los datos de esta sección.";
+        resultsGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>Error al cargar</h3>
+            <p>Ocurrió un problema al obtener los datos. Intenta nuevamente más tarde.</p>
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const currentTipo = params.get("tipo") || "autobuses";
+      loadType(currentTipo);
+    });
+  </script>
+</body>
+</html>

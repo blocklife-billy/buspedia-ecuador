@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Información detallada, mapa interactivo y paradas oficiales de la ruta - Buspedia Ecuador.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Ruta - Buspedia Ecuador</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  >
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .route-page {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    .route-container {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* Breadcrumb */
+    .route-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 18px 0 12px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .route-breadcrumb a {
+      color: #0b5cab;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .route-breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    .route-breadcrumb-sep {
+      color: #cbd5e1;
+    }
+
+    /* Compact Modern Transit Header */
+    .route-hero {
+      padding-bottom: 18px;
+    }
+
+    .route-hero-card {
+      --corridor-color: #0b5cab;
+      --corridor-soft: #eff6ff;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .route-hero-card::before {
+      content: "";
+      display: block;
+      height: 4px;
+      width: 100%;
+      background: var(--corridor-color);
+    }
+
+    .route-hero-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 24px 18px;
+    }
+
+    .route-hero-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .route-code-shield {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      height: 54px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: var(--corridor-color);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+
+    .route-hero-text {
+      min-width: 0;
+    }
+
+    .route-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .route-type-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: var(--corridor-soft);
+      color: var(--corridor-color);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .route-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #15803d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .route-status.is-error {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .route-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .route-title {
+      margin: 0;
+      font-size: clamp(20px, 2.5vw, 27px);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    .route-endpoints {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .endpoint-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--corridor-color);
+      flex-shrink: 0;
+    }
+
+    .endpoint-dot.dest {
+      background: #ffffff;
+      border: 2px solid var(--corridor-color);
+    }
+
+    .route-endpoints-arrow {
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Clean Horizontal Metadata Strip */
+    .route-hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: 1px solid #f1f5f9;
+      background: #f8fafc;
+    }
+
+    .hero-metric {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-right: 1px solid #e2e8f0;
+      color: #0f172a;
+      text-decoration: none;
+      min-width: 0;
+      transition: background 0.15s ease;
+    }
+
+    .hero-metric:last-child {
+      border-right: 0;
+    }
+
+    a.hero-metric:hover {
+      background: #eff6ff;
+    }
+
+    .hero-metric-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    a.hero-metric:hover .hero-metric-icon {
+      border-color: #bfdbfe;
+      color: #0b5cab;
+    }
+
+    .hero-metric-body {
+      min-width: 0;
+    }
+
+    .hero-metric-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+    }
+
+    .hero-metric-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 13.5px;
+      font-weight: 750;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    a.hero-metric .hero-metric-value {
+      color: #0b5cab;
+    }
+
+    /* Main Content */
+    .route-main {
+      padding-bottom: 56px;
+    }
+
+    /* Split-Screen Interactive Transit Workbench */
+    .route-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 24px;
+    }
+
+    .route-workbench.map-only {
+      grid-template-columns: 1fr;
+    }
+
+    .workbench-map-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #e2e8f0;
+      min-height: 580px;
+    }
+
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .route-map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-line {
+      width: 20px;
+      height: 4px;
+      border-radius: 999px;
+    }
+
+    .legend-line-sur { background: #e11d48; }
+    .legend-line-norte { background: #0284c7; }
+
+    .legend-dot-marker {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #0b5cab;
+    }
+
+    .map-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .map-reset-btn:hover {
+      background: #0b5cab;
+      border-color: #0b5cab;
+      color: #ffffff;
+    }
+
+    .route-map-wrapper {
+      flex: 1;
+      width: 100%;
+      min-height: 530px;
+      z-index: 1;
+    }
+
+    /* Stops Sidebar Panel */
+    .workbench-stops-pane {
+      display: flex;
+      flex-direction: column;
+      height: 580px;
+      border-left: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    .stops-pane-header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .stops-pane-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stops-pane-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .stops-pane-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .stops-direction-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stops-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stops-tab-btn:hover:not(.active) {
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+
+    .stops-tab-btn.active {
+      background: #0b5cab;
+      border-color: #0b5cab;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 92, 171, 0.22);
+    }
+
+    .stops-tab-btn.active[data-direction="sur"] {
+      background: #e11d48;
+      border-color: #e11d48;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24);
+    }
+
+    .stops-tab-btn.active[data-direction="norte"] {
+      background: #0284c7;
+      border-color: #0284c7;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    }
+
+    .stops-filter-wrap {
+      position: relative;
+    }
+
+    .stops-filter-input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 13px;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .stops-filter-input:focus {
+      border-color: #0b5cab;
+      box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12);
+    }
+
+    .stops-filter-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .stops-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+    }
+
+    .stops-scroll-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .stops-scroll-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .stops-scroll-body::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .stops-timeline {
+      position: relative;
+      display: grid;
+      gap: 2px;
+    }
+
+    .stops-timeline::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      bottom: 20px;
+      left: 20px;
+      width: 2.5px;
+      background: #e2e8f0;
+      z-index: 0;
+    }
+
+    .stops-timeline[data-direction="sur"]::before {
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.35), rgba(225, 29, 72, 0.15));
+    }
+
+    .stops-timeline[data-direction="norte"]::before {
+      background: linear-gradient(180deg, rgba(2, 132, 199, 0.35), rgba(2, 132, 199, 0.15));
+    }
+
+    .stop-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stop-item:hover {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+
+    .stop-item.selected {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .stop-node {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #0b5cab;
+      color: #0b5cab;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px #ffffff;
+      transition: transform 0.15s ease;
+    }
+
+    .stops-timeline[data-direction="sur"] .stop-node {
+      border-color: #e11d48;
+      color: #e11d48;
+    }
+
+    .stops-timeline[data-direction="norte"] .stop-node {
+      border-color: #0284c7;
+      color: #0284c7;
+    }
+
+    .stop-node.terminal {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #ffffff;
+    }
+
+    .stops-timeline[data-direction="norte"] .stop-node.terminal {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .stop-item:hover .stop-node,
+    .stop-item.selected .stop-node {
+      transform: scale(1.12);
+    }
+
+    .stop-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stop-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stop-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .stop-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-terminal {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-metro {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-sentido {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .stop-detail {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    .stops-empty-filter {
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    /* Secondary Details Grid */
+    .route-details-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .route-column {
+      display: grid;
+      gap: 24px;
+    }
+
+    .route-card {
+      padding: 24px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .route-card-header {
+      margin-bottom: 16px;
+    }
+
+    .route-card-label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .route-card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .route-description {
+      margin: 0 0 18px;
+      color: #475569;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .route-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .route-info-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .route-info-item:nth-child(even) {
+      padding-left: 18px;
+      border-left: 1px solid #f1f5f9;
+    }
+
+    .route-info-label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .route-info-value {
+      display: block;
+      color: #0f172a;
+      font-size: 14.5px;
+      font-weight: 650;
+    }
+
+    .route-info-link {
+      color: #0b5cab;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .route-info-link:hover {
+      text-decoration: underline;
+    }
+
+    .route-buses {
+      display: grid;
+      gap: 10px;
+    }
+
+    .route-bus {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      color: inherit;
+      text-decoration: none;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      transition: all 0.16s ease;
+    }
+
+    .route-bus:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .route-bus-name {
+      margin: 0;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .route-bus-meta {
+      margin: 4px 0 0;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .route-bus-arrow {
+      color: #0b5cab;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .route-empty {
+      padding: 26px 18px;
+      text-align: center;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 13.5px;
+    }
+
+    .route-quick-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .route-action-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .route-action-link:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #0b5cab;
+    }
+
+    .route-state {
+      padding: 64px 24px;
+      text-align: center;
+      color: #64748b;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+    }
+
+    .route-state h2 {
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .route-back {
+      display: inline-flex;
+      margin-top: 18px;
+      color: #0b5cab;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 980px) {
+      .route-hero-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .hero-metric {
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .route-workbench {
+        grid-template-columns: 1fr;
+      }
+
+      .workbench-map-pane {
+        min-height: 400px;
+      }
+
+      .route-map-wrapper {
+        min-height: 360px;
+        height: 360px;
+      }
+
+      .workbench-stops-pane {
+        height: auto;
+        max-height: 520px;
+        border-left: 0;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .route-details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .route-container {
+        width: min(calc(100% - 20px), 1240px);
+      }
+
+      .route-hero-main {
+        padding: 16px;
+      }
+
+      .route-hero-identity {
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .route-hero-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .route-code-shield {
+        min-width: 56px;
+        height: 44px;
+        font-size: 16px;
+      }
+
+      .route-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .route-info-item:nth-child(even) {
+        padding-left: 0;
+        border-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body class="route-page">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/#mapa">Mapa</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="route-container">
+      <div class="route-breadcrumb">
+        <a href="/">Inicio</a>
+        <span class="route-breadcrumb-sep">/</span>
+        <a href="/explorar?tipo=rutas">Rutas</a>
+        <span class="route-breadcrumb-sep">/</span>
+        <span id="breadcrumb-current">Detalle</span>
+      </div>
+
+      <section class="route-hero">
+        <div id="route-hero-card" class="route-hero-card">
+          <div class="route-hero-main">
+            <div class="route-hero-identity">
+              <div id="route-code-shield" class="route-code-shield">---</div>
+              <div class="route-hero-text">
+                <div class="route-kicker-row">
+                  <span id="route-type-pill" class="route-type-pill">Ruta registrada</span>
+                  <span id="route-status" class="route-status">
+                    <span class="route-status-dot"></span>
+                    <span>---</span>
+                  </span>
+                </div>
+                <h2 id="route-title" class="route-title">Cargando...</h2>
+                <div id="route-endpoints" class="route-endpoints"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="route-hero-metrics" class="route-hero-metrics"></div>
+        </div>
+      </section>
+
+      <section class="route-main">
+        <div id="route-content">
+          <div class="route-state">
+            <h2>Cargando información...</h2>
+            <p>Estamos consultando los datos, mapa y paradas oficiales de la ruta.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <!-- Leaflet PolylineOffset Plugin -->
+  <script src="https://unpkg.com/leaflet-polylineoffset@1.1.1/leaflet.polylineoffset.js"></script>
+
+  <script>
+    const API_BASE = "/api";
+    const routeHeroCard = document.getElementById("route-hero-card");
+    const routeCodeShield = document.getElementById("route-code-shield");
+    const routeTypePill = document.getElementById("route-type-pill");
+    const routeTitle = document.getElementById("route-title");
+    const routeEndpoints = document.getElementById("route-endpoints");
+    const routeStatus = document.getElementById("route-status");
+    const routeHeroMetrics = document.getElementById("route-hero-metrics");
+    const breadcrumbCurrent = document.getElementById("breadcrumb-current");
+    const routeContent = document.getElementById("route-content");
+
+    const METRIC_ICONS = {
+      operador: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>',
+      ciudad: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      horario: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      paradas: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>',
+      flota: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>'
+    };
+
+    function getCorridorTheme(route) {
+      const slug = String(route.slug || "").toLowerCase();
+      const name = String(route.nombre || "").toLowerCase();
+      if (slug.startsWith("trolebus") || name.includes("troleb")) {
+        return { color: "#0f766e", soft: "#f0fdfa" }; // Trolebús verde/teal
+      }
+      if (slug.startsWith("ecovia") || name.includes("ecov")) {
+        return { color: "#dc2626", soft: "#fef2f2" }; // Ecovía rojo
+      }
+      if (slug.startsWith("central-norte") || name.includes("central norte")) {
+        return { color: "#0b5cab", soft: "#eff6ff" }; // Central Norte azul
+      }
+      if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) {
+        return { color: "#d97706", soft: "#fffbeb" }; // Sur Occidental ámbar/naranja
+      }
+      return { color: "#334155", soft: "#f1f5f9" }; // Convencional pizarra
+    }
+
+    let routeMapInstance = null;
+    let routeFitBoundsTarget = null;
+    let stopsMarkersLayer = null;
+    let stopMarkersMap = {};
+
+    const DIRECTION_META = {
+      sur: { label: "Sentido Norte-Sur", shortLabel: "Norte-Sur", icon: "🔴", color: "#e11d48" },
+      norte: { label: "Sentido Sur-Norte", shortLabel: "Sur-Norte", icon: "🔵", color: "#0284c7" },
+      ida: { label: "Sentido Ida", shortLabel: "Ida", icon: "🔴", color: "#e11d48" },
+      retorno: { label: "Sentido Retorno", shortLabel: "Retorno", icon: "🔵", color: "#0284c7" },
+      este: { label: "Sentido Oeste-Este", shortLabel: "Oeste-Este", icon: "🔴", color: "#e11d48" },
+      oeste: { label: "Sentido Este-Oeste", shortLabel: "Este-Oeste", icon: "🔵", color: "#0284c7" },
+      circular: { label: "Recorrido Circular", shortLabel: "Circular", icon: "🟣", color: "#7c3aed" }
+    };
+
+    function getDirectionMeta(sentido) {
+      const key = String(sentido || "").toLowerCase();
+      return DIRECTION_META[key] || {
+        label: `Sentido ${sentido || "único"}`,
+        shortLabel: sentido || "Único",
+        icon: "📍",
+        color: "#0b5cab"
+      };
+    }
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function normalizeText(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    }
+
+    async function apiFetch(endpoint) {
+      const response = await fetch(`${API_BASE}${endpoint}`);
+      if (!response.ok) {
+        throw new Error(`Error HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      if (!data.success) {
+        throw new Error(data.error || "Error desconocido");
+      }
+      return data;
+    }
+
+    function getRouteId() {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      return parts[parts.length - 1];
+    }
+
+    function valueOrDash(value) {
+      if (value === null || value === undefined || value === "") {
+        return "No registrado";
+      }
+      return value;
+    }
+
+    function createInfoItem(label, value, href = null) {
+      const displayVal = escapeHtml(valueOrDash(value));
+      return `
+        <div class="route-info-item">
+          <span class="route-info-label">${escapeHtml(label)}</span>
+          <span class="route-info-value">
+            ${href ? `<a href="${href}" class="route-info-link">${displayVal}</a>` : displayVal}
+          </span>
+        </div>
+      `;
+    }
+
+    function normalizeRouteStops(paradas) {
+      if (!Array.isArray(paradas) || paradas.length === 0) {
+        return null;
+      }
+
+      const byDirection = {};
+      const directions = [];
+
+      paradas.forEach((p) => {
+        const dir = String(p.sentido || "unico").toLowerCase();
+        if (!byDirection[dir]) {
+          byDirection[dir] = [];
+          directions.push(dir);
+        }
+
+        const lat = Number(p.latitud);
+        const lon = Number(p.longitud);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+        byDirection[dir].push({
+          markerKey: String(p.ruta_parada_id ?? `${dir}_${p.orden}_${p.id}`),
+          id: p.id,
+          codigo: p.codigo || "",
+          name: p.nombre,
+          lat,
+          lon,
+          orden: p.orden,
+          isTerminal: Boolean(p.es_terminal),
+          metro: Boolean(p.conexion_metro),
+          transfer: p.transferencia || "",
+          sentidoUnico: p.sentido_unico || "",
+          note: p.observaciones || p.descripcion || ""
+        });
+      });
+
+      const validDirections = directions.filter((dir) => byDirection[dir].length > 0);
+      if (validDirections.length === 0) {
+        return null;
+      }
+
+      return {
+        directions: validDirections,
+        byDirection
+      };
+    }
+
+    function updateMapStopsLayer(activeDirection) {
+      if (!routeMapInstance || !window.currentRouteStops) return;
+
+      if (stopsMarkersLayer) {
+        routeMapInstance.removeLayer(stopsMarkersLayer);
+      }
+      stopsMarkersLayer = L.layerGroup().addTo(routeMapInstance);
+      stopMarkersMap = {};
+
+      const { directions, byDirection } = window.currentRouteStops;
+      const resolvedActive = byDirection[activeDirection]
+        ? activeDirection
+        : directions[0];
+
+      const renderStopMarker = (stop, sentido, idx) => {
+        const isTerm = stop.isTerminal;
+        const isActive = (sentido === resolvedActive);
+        const meta = getDirectionMeta(sentido);
+        const themeColor = meta.color;
+
+        const marker = L.circleMarker([stop.lat, stop.lon], {
+          radius: isTerm ? (isActive ? 7.5 : 5.5) : (isActive ? 5 : 4),
+          fillColor: isTerm ? themeColor : "#ffffff",
+          color: isActive ? (isTerm ? "#ffffff" : themeColor) : "#94a3b8",
+          weight: isActive ? (isTerm ? 3 : 2.5) : 1.5,
+          opacity: isActive ? 1 : 0.55,
+          fillOpacity: isActive ? 1 : 0.55
+        }).addTo(stopsMarkersLayer);
+
+        marker.bindTooltip(`${idx + 1}. ${stop.name} (${meta.shortLabel})`, {
+          direction: "top",
+          offset: [0, -6]
+        });
+
+        marker.bindPopup(`
+          <div style="font-family: inherit; min-width: 175px;">
+            <span style="font-size: 10.5px; font-weight: 800; color: #64748b; text-transform: uppercase;">
+              ${isTerm ? "Terminal de Transferencia" : `Parada Oficial (${escapeHtml(meta.label)})`}
+            </span>
+            <h4 style="margin: 4px 0 6px; font-size: 15px; color: ${themeColor}; line-height: 1.3;">
+              ${escapeHtml(stop.name)}
+            </h4>
+            ${stop.metro ? '<div style="font-size: 12px; color: #1d4ed8; font-weight: 700; margin-bottom: 3px;">🚇 Conexión Metro de Quito</div>' : ''}
+            ${stop.transfer ? `<div style="font-size: 12px; color: #166534; font-weight: 600;">🔄 ${escapeHtml(stop.transfer)}</div>` : ''}
+            ${stop.sentidoUnico ? `<div style="font-size: 11px; color: #92400e; font-weight: 700; margin-top: 4px;">⚠️ ${escapeHtml(stop.sentidoUnico)}</div>` : ''}
+            ${stop.note ? `<div style="font-size: 11px; color: #64748b; margin-top: 4px;">ℹ️ ${escapeHtml(stop.note)}</div>` : ''}
+          </div>
+        `);
+
+        stopMarkersMap[stop.markerKey] = marker;
+      };
+
+      directions
+        .filter((dir) => dir !== resolvedActive)
+        .forEach((dir) => {
+          (byDirection[dir] || []).forEach((st, idx) => renderStopMarker(st, dir, idx));
+        });
+
+      (byDirection[resolvedActive] || []).forEach((st, idx) => renderStopMarker(st, resolvedActive, idx));
+    }
+
+    function renderRouteMap(geometriaGeojson, routeStops, initialDirection) {
+      const container = document.getElementById("route-map");
+      if (!container || (!geometriaGeojson && !routeStops)) return;
+
+      if (routeMapInstance) {
+        routeMapInstance.remove();
+        routeMapInstance = null;
+      }
+
+      let geojsonData = null;
+      if (geometriaGeojson) {
+        try {
+          geojsonData = typeof geometriaGeojson === "string"
+            ? JSON.parse(geometriaGeojson)
+            : geometriaGeojson;
+        } catch (err) {
+          console.error("Error al procesar GeoJSON:", err);
+        }
+      }
+
+      routeMapInstance = L.map("route-map").setView([-0.1807, -78.4852], 13);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(routeMapInstance);
+
+      routeFitBoundsTarget = null;
+
+      if (geojsonData) {
+        const routeLayer = L.geoJSON(geojsonData, {
+          style: (feature) => {
+            let color = "#0b5cab";
+            if (feature && feature.properties) {
+              if (feature.properties.color) color = feature.properties.color;
+              else if (feature.properties.sentido === "sur") color = "#e11d48";
+              else if (feature.properties.sentido === "norte") color = "#0284c7";
+            }
+            return {
+              color: color,
+              weight: 4.5,
+              opacity: 0.9,
+              offset: 2.5,
+              lineJoin: "round"
+            };
+          },
+          onEachFeature: (feature, layer) => {
+            if (feature.properties && feature.properties.nombre) {
+              const sentidoColor = feature.properties.color || "#0b5cab";
+              layer.bindPopup(`
+                <div style="font-family: inherit; font-size: 13px; font-weight: 700; color: ${sentidoColor};">
+                  ${escapeHtml(feature.properties.nombre)}
+                </div>
+              `);
+            }
+          }
+        }).addTo(routeMapInstance);
+
+        if (routeLayer.getBounds().isValid()) {
+          routeFitBoundsTarget = routeLayer.getBounds();
+          routeMapInstance.fitBounds(routeFitBoundsTarget, { padding: [32, 32] });
+        }
+      }
+
+      window.currentRouteStops = routeStops;
+      if (routeStops && routeStops.directions.length > 0) {
+        const dirToActivate = initialDirection || routeStops.directions[0];
+        updateMapStopsLayer(dirToActivate);
+
+        if (!routeFitBoundsTarget) {
+          const allLatLngs = routeStops.directions.flatMap((dir) =>
+            (routeStops.byDirection[dir] || []).map((st) => [st.lat, st.lon])
+          );
+          if (allLatLngs.length > 0) {
+            routeFitBoundsTarget = L.latLngBounds(allLatLngs);
+            routeMapInstance.fitBounds(routeFitBoundsTarget, { padding: [32, 32] });
+          }
+        }
+      }
+    }
+
+    window.resetRouteMapView = function() {
+      if (!routeMapInstance || !routeFitBoundsTarget) return;
+      routeMapInstance.fitBounds(routeFitBoundsTarget, { padding: [32, 32] });
+    };
+
+    window.focusStopOnMap = function(stopMarkerKey, lat, lon) {
+      document.querySelectorAll(".stop-item.selected").forEach((el) => {
+        el.classList.remove("selected");
+      });
+      const itemEl = document.querySelector(`.stop-item[data-marker-key="${CSS.escape(stopMarkerKey)}"]`);
+      if (itemEl) {
+        itemEl.classList.add("selected");
+      }
+
+      if (!routeMapInstance) return;
+      routeMapInstance.flyTo([lat, lon], 16, {
+        animate: true,
+        duration: 0.65
+      });
+      const marker = stopMarkersMap[stopMarkerKey];
+      if (marker) {
+        setTimeout(() => marker.openPopup(), 320);
+      }
+    };
+
+    window.switchStopsDirection = function(direction) {
+      document.querySelectorAll(".stops-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.direction === direction);
+      });
+      document.querySelectorAll(".stops-timeline-group").forEach((group) => {
+        group.style.display = group.dataset.direction === direction ? "grid" : "none";
+      });
+      updateMapStopsLayer(direction);
+      applyStopsFilter();
+    };
+
+    function applyStopsFilter() {
+      const input = document.getElementById("stops-filter-input");
+      const query = normalizeText(input ? input.value.trim() : "");
+      const activeGroup = document.querySelector('.stops-timeline-group:not([style*="display: none"])');
+      if (!activeGroup) return;
+
+      const items = activeGroup.querySelectorAll(".stop-item");
+      let visibleCount = 0;
+      items.forEach((item) => {
+        const haystack = item.dataset.search || "";
+        const match = !query || haystack.includes(query);
+        item.style.display = match ? "flex" : "none";
+        if (match) visibleCount++;
+      });
+
+      const emptyEl = document.getElementById("stops-empty-filter");
+      if (emptyEl) {
+        emptyEl.style.display = visibleCount === 0 ? "block" : "none";
+      }
+    }
+
+    function renderStopsPaneHtml(stopsData) {
+      if (!stopsData || !stopsData.directions || stopsData.directions.length === 0) return "";
+
+      const renderList = (stops) => stops.map((st, idx) => {
+        const searchIndex = normalizeText(`${st.name} ${st.transfer} ${st.note} ${st.sentidoUnico}`);
+        return `
+          <div
+            class="stop-item"
+            data-marker-key="${escapeHtml(st.markerKey)}"
+            data-stop-id="${escapeHtml(st.id)}"
+            data-search="${escapeHtml(searchIndex)}"
+            onclick="focusStopOnMap('${escapeHtml(st.markerKey)}', ${st.lat}, ${st.lon})"
+          >
+            <div class="stop-node ${st.isTerminal ? 'terminal' : ''}">${idx + 1}</div>
+            <div class="stop-info">
+              <div class="stop-name-row">
+                <h4 class="stop-name">${escapeHtml(st.name)}</h4>
+                ${st.isTerminal ? '<span class="stop-badge badge-terminal">Terminal</span>' : ''}
+                ${st.metro ? '<span class="stop-badge badge-metro">Metro</span>' : ''}
+                ${st.sentidoUnico ? '<span class="stop-badge badge-sentido">Vía única</span>' : ''}
+              </div>
+              ${st.sentidoUnico || st.note || st.transfer ? `
+                <div class="stop-detail">
+                  ${st.sentidoUnico ? `<span>📍 ${escapeHtml(st.sentidoUnico)}</span>` : ''}
+                  ${st.transfer ? `<span>${st.sentidoUnico ? ' · ' : ''}🔄 ${escapeHtml(st.transfer)}</span>` : ''}
+                  ${st.note ? `<span>${(st.sentidoUnico || st.transfer) ? ' · ' : ''}${escapeHtml(st.note)}</span>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const defaultDir = stopsData.directions[0];
+      const totalUniqueCount = new Set(
+        stopsData.directions.flatMap((d) => (stopsData.byDirection[d] || []).map((s) => s.name))
+      ).size;
+
+      return `
+        <aside class="workbench-stops-pane" id="route-stops-card">
+          <div class="stops-pane-header">
+            <div class="stops-pane-title-row">
+              <h2 class="stops-pane-title">Paradas oficiales</h2>
+              <span class="stops-pane-count">${totalUniqueCount} estaciones</span>
+            </div>
+
+            <div class="stops-direction-tabs">
+              ${stopsData.directions.map((dir) => {
+                const meta = getDirectionMeta(dir);
+                const count = (stopsData.byDirection[dir] || []).length;
+                const isActive = dir === defaultDir;
+                return `
+                  <button
+                    type="button"
+                    class="stops-tab-btn ${isActive ? 'active' : ''}"
+                    data-direction="${escapeHtml(dir)}"
+                    onclick="switchStopsDirection('${escapeHtml(dir)}')"
+                  >
+                    ${meta.icon} ${escapeHtml(meta.shortLabel)} (${count})
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="stops-filter-wrap">
+              <span class="stops-filter-icon">🔍</span>
+              <input
+                type="search"
+                id="stops-filter-input"
+                class="stops-filter-input"
+                placeholder="Filtrar parada en esta ruta..."
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <div class="stops-scroll-body">
+            ${stopsData.directions.map((dir) => {
+              const isActive = dir === defaultDir;
+              return `
+                <div class="stops-timeline stops-timeline-group" data-direction="${escapeHtml(dir)}" ${isActive ? '' : 'style="display: none;"'}>
+                  ${renderList(stopsData.byDirection[dir] || [])}
+                </div>
+              `;
+            }).join("")}
+            <div id="stops-empty-filter" class="stops-empty-filter" style="display: none;">
+              No se encontraron paradas con ese nombre.
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    function findDeepLinkedStop(routeStops) {
+      if (!routeStops) return null;
+      const params = new URLSearchParams(window.location.search);
+      const targetParadaId = params.get("parada");
+      if (!targetParadaId) return null;
+
+      for (const dir of routeStops.directions) {
+        const found = (routeStops.byDirection[dir] || []).find(
+          (st) => String(st.id) === String(targetParadaId)
+        );
+        if (found) {
+          return { direction: dir, stop: found };
+        }
+      }
+      return null;
+    }
+
+    function displayRoute(data) {
+      const route = data.data.ruta;
+      const autobuses = data.data.autobuses || [];
+      const fotos = data.data.fotos || [];
+      const paradas = data.data.paradas || [];
+      const routeStops = normalizeRouteStops(paradas);
+
+      const codeText = route.nombre_corto || `#${route.id}`;
+      const theme = getCorridorTheme(route);
+      routeHeroCard.style.setProperty("--corridor-color", theme.color);
+      routeHeroCard.style.setProperty("--corridor-soft", theme.soft);
+
+      document.title = `${route.nombre || "Ruta"} (${codeText}) - Buspedia Ecuador`;
+      breadcrumbCurrent.textContent = codeText;
+      routeCodeShield.textContent = codeText;
+      routeTypePill.textContent = route.tipo_ruta || "Ruta registrada";
+      routeTitle.textContent = route.nombre || "Ruta";
+
+      if (route.origen || route.destino) {
+        routeEndpoints.innerHTML = `
+          <span class="endpoint-dot"></span>
+          <span>${escapeHtml(valueOrDash(route.origen))}</span>
+          <span class="route-endpoints-arrow">⇄</span>
+          <span class="endpoint-dot dest"></span>
+          <span>${escapeHtml(valueOrDash(route.destino))}</span>
+        `;
+      } else {
+        routeEndpoints.innerHTML = "";
+      }
+
+      const estado = route.estado || "sin estado";
+      routeStatus.classList.remove("is-error");
+      routeStatus.innerHTML = `
+        <span class="route-status-dot"></span>
+        <span>${escapeHtml(estado)}</span>
+      `;
+
+      const horarioText = (route.primera_salida && route.ultima_salida)
+        ? `${route.primera_salida} – ${route.ultima_salida}`
+        : "No registrado";
+
+      let stopsSummary = "Sin paradas";
+      if (routeStops) {
+        const surCount = routeStops.byDirection.sur?.length;
+        const norteCount = routeStops.byDirection.norte?.length;
+        if (surCount && norteCount) {
+          stopsSummary = `${surCount} ida · ${norteCount} retorno`;
+        } else {
+          const total = routeStops.directions.reduce((acc, d) => acc + (routeStops.byDirection[d]?.length || 0), 0);
+          stopsSummary = `${total} registradas`;
+        }
+      }
+
+      const buildMetric = (iconKey, label, value, href = null) => {
+        const inner = `
+          <span class="hero-metric-icon">${METRIC_ICONS[iconKey]}</span>
+          <span class="hero-metric-body">
+            <span class="hero-metric-label">${escapeHtml(label)}</span>
+            <span class="hero-metric-value" title="${escapeHtml(value)}">${escapeHtml(value)}</span>
+          </span>
+        `;
+        return href
+          ? `<a href="${href}" class="hero-metric">${inner}</a>`
+          : `<div class="hero-metric">${inner}</div>`;
+      };
+
+      const metricsHtml = [
+        buildMetric(
+          "operador",
+          "Operador",
+          route.empresa_nombre_corto || route.empresa || "No registrado",
+          route.empresa_id ? `/empresas/${route.empresa_id}` : null
+        ),
+        buildMetric("ciudad", "Ciudad", route.ciudad || "No registrada"),
+        buildMetric("horario", "Horario", horarioText),
+        buildMetric("paradas", "Paradas", stopsSummary),
+        buildMetric("flota", "Flota", `${autobuses.length} ${autobuses.length === 1 ? "unidad" : "unidades"}`)
+      ];
+      routeHeroMetrics.innerHTML = metricsHtml.join("");
+
+      const hasMap = Boolean(route.geometria_geojson || routeStops);
+      const hasStops = Boolean(routeStops);
+
+      let html = "";
+
+      if (hasMap || hasStops) {
+        html += `
+          <section class="route-workbench ${hasStops ? '' : 'map-only'}" id="route-workbench">
+            ${hasMap ? `
+              <div class="workbench-map-pane">
+                <div class="map-toolbar">
+                  <div class="route-map-legend">
+                    <span class="legend-item">
+                      <span class="legend-line legend-line-sur"></span> Norte-Sur (Ida)
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-line legend-line-norte"></span> Sur-Norte (Retorno)
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-dot-marker"></span> Parada oficial
+                    </span>
+                  </div>
+                  <button type="button" class="map-reset-btn" onclick="resetRouteMapView()">
+                    ↺ Centrar mapa
+                  </button>
+                </div>
+                <div id="route-map" class="route-map-wrapper"></div>
+              </div>
+            ` : ''}
+            ${renderStopsPaneHtml(routeStops)}
+          </section>
+        `;
+      }
+
+      html += `
+        <section class="route-details-grid">
+          <div class="route-column">
+            <article class="route-card">
+              <div class="route-card-header">
+                <span class="route-card-label">Ficha Técnica</span>
+                <h2 class="route-card-title">Sobre esta ruta</h2>
+              </div>
+              <p class="route-description">
+                ${escapeHtml(valueOrDash(route.descripcion))}
+              </p>
+              <div class="route-info-grid">
+                ${createInfoItem("Código", route.nombre_corto)}
+                ${createInfoItem("Tipo de ruta", route.tipo_ruta)}
+                ${createInfoItem("Primera salida", route.primera_salida)}
+                ${createInfoItem("Última salida", route.ultima_salida)}
+                ${createInfoItem("Empresa operadora", route.empresa, route.empresa_id ? `/empresas/${route.empresa_id}` : null)}
+                ${createInfoItem("Ciudad", route.ciudad)}
+                ${createInfoItem("Origen", route.origen)}
+                ${createInfoItem("Destino", route.destino)}
+              </div>
+            </article>
+
+            <article class="route-card">
+              <div class="route-card-header">
+                <span class="route-card-label">Operación</span>
+                <h2 class="route-card-title">Autobuses asociados (${autobuses.length})</h2>
+              </div>
+              ${
+                autobuses.length > 0
+                  ? `
+                    <div class="route-buses">
+                      ${autobuses.map((bus) => `
+                        <a class="route-bus" href="/autobuses/${bus.id}">
+                          <div>
+                            <h3 class="route-bus-name">
+                              Unidad ${escapeHtml(bus.numero_flota || "Autobús")}
+                            </h3>
+                            <p class="route-bus-meta">
+                              ${bus.matricula ? `Matrícula: ${escapeHtml(bus.matricula)}` : ""}
+                              ${bus.modelo ? ` · ${escapeHtml(bus.modelo)}` : ""}
+                              ${bus.empresa ? ` · ${escapeHtml(bus.empresa)}` : ""}
+                            </p>
+                          </div>
+                          <span class="route-bus-arrow">→</span>
+                        </a>
+                      `).join("")}
+                    </div>
+                  `
+                  : `
+                    <div class="route-empty">
+                      No hay autobuses registrados aún en esta ruta.
+                    </div>
+                  `
+              }
+            </article>
+          </div>
+
+          <div class="route-column">
+            <article class="route-card">
+              <div class="route-card-header">
+                <span class="route-card-label">Galería</span>
+                <h2 class="route-card-title">Fotografías</h2>
+              </div>
+              ${
+                fotos.length > 0
+                  ? `
+                    <p style="margin: 0; color: #475569; font-size: 14px;">
+                      Esta ruta tiene <strong>${fotos.length}</strong> fotografía(s) registrada(s).
+                    </p>
+                  `
+                  : `
+                    <div class="route-empty">
+                      📷<br><br>
+                      No hay fotografías registradas para esta ruta.
+                    </div>
+                  `
+              }
+            </article>
+
+            <article class="route-card">
+              <div class="route-card-header">
+                <span class="route-card-label">Navegación rápida</span>
+                <h2 class="route-card-title">Seguir explorando</h2>
+              </div>
+              <div class="route-quick-actions">
+                <a href="/explorar?tipo=rutas" class="route-action-link">
+                  <span>🗺️ Ver todas las rutas</span>
+                  <span>→</span>
+                </a>
+                ${route.empresa_id ? `
+                  <a href="/empresas/${route.empresa_id}" class="route-action-link">
+                    <span>🏢 Más rutas de ${escapeHtml(route.empresa_nombre_corto || route.empresa)}</span>
+                    <span>→</span>
+                  </a>
+                ` : ''}
+                <a href="/search" class="route-action-link">
+                  <span>🔍 Buscar paradas o líneas</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </section>
+      `;
+
+      routeContent.innerHTML = html;
+
+      const filterInput = document.getElementById("stops-filter-input");
+      if (filterInput) {
+        filterInput.addEventListener("input", applyStopsFilter);
+      }
+
+      const deepLink = findDeepLinkedStop(routeStops);
+
+      if (hasMap) {
+        renderRouteMap(
+          route.geometria_geojson,
+          routeStops,
+          deepLink ? deepLink.direction : null
+        );
+      }
+
+      if (deepLink) {
+        window.switchStopsDirection(deepLink.direction);
+        setTimeout(() => {
+          window.focusStopOnMap(deepLink.stop.markerKey, deepLink.stop.lat, deepLink.stop.lon);
+          const itemEl = document.querySelector(`.stop-item[data-marker-key="${CSS.escape(deepLink.stop.markerKey)}"]`);
+          if (itemEl) {
+            itemEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 250);
+      }
+    }
+
+    function displayError() {
+      document.title = "Ruta no encontrada - Buspedia Ecuador";
+      routeCodeShield.textContent = "!";
+      routeTitle.textContent = "Ruta no encontrada";
+      routeEndpoints.innerHTML = "";
+      routeHeroMetrics.innerHTML = "";
+      routeStatus.classList.add("is-error");
+      routeStatus.innerHTML = `
+        <span class="route-status-dot"></span>
+        <span>Error</span>
+      `;
+      routeContent.innerHTML = `
+        <div class="route-state">
+          <h2>No se pudo encontrar la ruta.</h2>
+          <p>Verifica que el enlace sea correcto o explora las rutas disponibles.</p>
+          <a href="/explorar?tipo=rutas" class="route-back">← Volver al listado de rutas</a>
+        </div>
+      `;
+    }
+
+    async function loadRoute() {
+      const id = getRouteId();
+      if (!id) {
+        displayError();
+        return;
+      }
+      try {
+        const data = await apiFetch(`/rutas/${encodeURIComponent(id)}`);
+        displayRoute(data);
+      } catch (error) {
+        console.error(error);
+        displayError();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadRoute);
+  </script>
+</body>
+</html>

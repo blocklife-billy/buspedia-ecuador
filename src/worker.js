@@ -1,0 +1,2034 @@
+export default {
+  async fetch(request, env) {
+
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400"
+    };
+
+    // CORS 预检请求
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders
+      });
+    }
+
+    // 统一 JSON 响应
+    const jsonResponse = (data, status = 200) => {
+      return new Response(JSON.stringify(data), {
+        status,
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+          ...corsHeaders
+        }
+      });
+    };
+
+    const url = new URL(request.url);
+
+    // API 基础入口
+    if (url.pathname === "/api") {
+      return jsonResponse({
+        success: true,
+        message: "Buspedia Ecuador API",
+        version: "1.0.0"
+      });
+    }
+
+    // 数据库健康检查
+    if (url.pathname === "/api/health") {
+      try {
+        await env.DB.prepare("SELECT 1").first();
+
+        return jsonResponse({
+          success: true,
+          database: "connected"
+        });
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            database: "error",
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取省份列表
+    if (url.pathname === "/api/provincias") {
+      try {
+        const result = await env.DB.prepare(`
+          SELECT
+            id,
+            nombre,
+            codigo,
+            slug,
+            descripcion,
+            creado_en
+          FROM provincias
+          ORDER BY nombre ASC
+        `).all();
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取城市列表
+    if (url.pathname === "/api/ciudades") {
+      try {
+        const provinciaId = url.searchParams.get("provincia_id");
+
+        let result;
+
+        if (provinciaId) {
+          result = await env.DB.prepare(`
+            SELECT
+              ciudades.id,
+              ciudades.nombre,
+              ciudades.slug,
+              ciudades.descripcion,
+              ciudades.latitud,
+              ciudades.longitud,
+              ciudades.provincia_id,
+              provincias.nombre AS provincia
+            FROM ciudades
+            JOIN provincias
+              ON ciudades.provincia_id = provincias.id
+            WHERE ciudades.provincia_id = ?
+            ORDER BY ciudades.nombre ASC
+          `)
+            .bind(provinciaId)
+            .all();
+        } else {
+          result = await env.DB.prepare(`
+            SELECT
+              ciudades.id,
+              ciudades.nombre,
+              ciudades.slug,
+              ciudades.descripcion,
+              ciudades.latitud,
+              ciudades.longitud,
+              ciudades.provincia_id,
+              provincias.nombre AS provincia
+            FROM ciudades
+            JOIN provincias
+              ON ciudades.provincia_id = provincias.id
+            ORDER BY ciudades.nombre ASC
+          `).all();
+        }
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+    
+    // 获取企业列表
+    if (url.pathname === "/api/empresas") {
+      try {
+        const ciudadId = url.searchParams.get("ciudad_id");
+
+        let result;
+
+        if (ciudadId) {
+          result = await env.DB.prepare(`
+            SELECT
+              empresas.id,
+              empresas.nombre,
+              empresas.nombre_corto,
+              empresas.slug,
+              empresas.tipo,
+              empresas.sitio_web,
+              empresas.telefono,
+              empresas.correo_electronico,
+              empresas.direccion,
+              empresas.logo_url,
+              empresas.descripcion,
+              empresas.estado,
+              empresas.ciudad_id,
+              ciudades.nombre AS ciudad
+            FROM empresas
+            LEFT JOIN ciudades
+              ON empresas.ciudad_id = ciudades.id
+            WHERE empresas.ciudad_id = ?
+            ORDER BY empresas.nombre ASC
+          `)
+            .bind(ciudadId)
+            .all();
+        } else {
+          result = await env.DB.prepare(`
+            SELECT
+              empresas.id,
+              empresas.nombre,
+              empresas.nombre_corto,
+              empresas.slug,
+              empresas.tipo,
+              empresas.sitio_web,
+              empresas.telefono,
+              empresas.correo_electronico,
+              empresas.direccion,
+              empresas.logo_url,
+              empresas.descripcion,
+              empresas.estado,
+              empresas.ciudad_id,
+              ciudades.nombre AS ciudad
+            FROM empresas
+            LEFT JOIN ciudades
+              ON empresas.ciudad_id = ciudades.id
+            ORDER BY empresas.nombre ASC
+          `).all();
+        }
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取品牌列表
+    if (url.pathname === "/api/marcas") {
+      try {
+        const result = await env.DB.prepare(`
+          SELECT
+            id,
+            nombre,
+            slug,
+            pais_origen,
+            sitio_web,
+            logo_url,
+            descripcion,
+            creado_en
+          FROM marcas
+          ORDER BY nombre ASC
+        `).all();
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取单个品牌详情
+    if (
+      request.method === "GET" &&
+      /^\/api\/marcas\/\d+$/.test(url.pathname)
+    ) {
+      try {
+        const id = Number(
+          url.pathname.split("/").pop()
+        );
+
+        const marcaResult =
+          await env.DB.prepare(`
+            SELECT
+              id,
+              nombre,
+              slug,
+              pais_origen,
+              sitio_web,
+              logo_url,
+              descripcion,
+              creado_en
+            FROM marcas
+            WHERE id = ?
+            LIMIT 1
+          `)
+          .bind(id)
+          .first();
+
+        if (!marcaResult) {
+          return jsonResponse(
+            {
+              success: false,
+              error: "Marca no encontrada"
+            },
+            404
+          );
+        }
+
+        const modelosResult =
+          await env.DB.prepare(`
+            SELECT
+              modelos.id,
+              modelos.nombre,
+              modelos.slug,
+              modelos.tipo_vehiculo,
+              modelos.tipo_carroceria,
+              modelos.longitud_metros,
+              modelos.ancho_metros,
+              modelos.altura_metros,
+              modelos.capacidad_pasajeros,
+              modelos.tipo_combustible,
+              modelos.norma_emisiones,
+              modelos.descripcion,
+              modelos.marca_id
+            FROM modelos
+            WHERE modelos.marca_id = ?
+            ORDER BY modelos.nombre ASC
+          `)
+          .bind(id)
+          .all();
+
+        const autobusesResult =
+          await env.DB.prepare(`
+            SELECT
+              autobuses.id,
+              autobuses.numero_flota,
+              autobuses.matricula,
+              autobuses.ano_fabricacion,
+              autobuses.estado,
+
+              autobuses.empresa_id,
+              empresas.nombre AS empresa,
+
+              autobuses.modelo_id,
+              modelos.nombre AS modelo,
+
+              autobuses.ciudad_id,
+              ciudades.nombre AS ciudad
+
+            FROM autobuses
+
+            LEFT JOIN modelos
+              ON autobuses.modelo_id = modelos.id
+
+            LEFT JOIN empresas
+              ON autobuses.empresa_id = empresas.id
+
+            LEFT JOIN ciudades
+              ON autobuses.ciudad_id = ciudades.id
+
+            WHERE modelos.marca_id = ?
+
+            ORDER BY
+              autobuses.numero_flota ASC,
+              autobuses.id ASC
+          `)
+          .bind(id)
+          .all();
+
+        return jsonResponse({
+          success: true,
+          data: {
+            marca: marcaResult,
+            modelos: modelosResult.results,
+            autobuses: autobusesResult.results
+          }
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取车型列表
+    if (url.pathname === "/api/modelos") {
+      try {
+        const marcaId = url.searchParams.get("marca_id");
+
+        let result;
+
+        if (marcaId) {
+          result = await env.DB.prepare(`
+            SELECT
+              modelos.id,
+              modelos.nombre,
+              modelos.slug,
+              modelos.tipo_vehiculo,
+              modelos.tipo_carroceria,
+              modelos.longitud_metros,
+              modelos.ancho_metros,
+              modelos.altura_metros,
+              modelos.capacidad_pasajeros,
+              modelos.tipo_combustible,
+              modelos.norma_emisiones,
+              modelos.descripcion,
+              modelos.marca_id,
+              marcas.nombre AS marca
+            FROM modelos
+            JOIN marcas
+              ON modelos.marca_id = marcas.id
+            WHERE modelos.marca_id = ?
+            ORDER BY modelos.nombre ASC
+          `)
+            .bind(marcaId)
+            .all();
+        } else {
+          result = await env.DB.prepare(`
+            SELECT
+              modelos.id,
+              modelos.nombre,
+              modelos.slug,
+              modelos.tipo_vehiculo,
+              modelos.tipo_carroceria,
+              modelos.longitud_metros,
+              modelos.ancho_metros,
+              modelos.altura_metros,
+              modelos.capacidad_pasajeros,
+              modelos.tipo_combustible,
+              modelos.norma_emisiones,
+              modelos.descripcion,
+              modelos.marca_id,
+              marcas.nombre AS marca
+            FROM modelos
+            JOIN marcas
+              ON modelos.marca_id = marcas.id
+            ORDER BY modelos.nombre ASC
+          `).all();
+        }
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+        // 获取单个车型详情
+      if (
+        request.method === "GET" &&
+        /^\/api\/modelos\/\d+$/.test(url.pathname)
+      ) {
+      try {
+        const id = Number(
+          url.pathname.split("/").pop()
+        );
+
+        // 查询车型基本资料
+        const modeloResult =
+          await env.DB.prepare(`
+            SELECT
+              modelos.id,
+              modelos.nombre,
+              modelos.slug,
+              modelos.tipo_vehiculo,
+              modelos.tipo_carroceria,
+              modelos.longitud_metros,
+              modelos.ancho_metros,
+              modelos.altura_metros,
+              modelos.capacidad_pasajeros,
+              modelos.tipo_combustible,
+              modelos.norma_emisiones,
+              modelos.descripcion,
+              modelos.marca_id,
+              marcas.nombre AS marca,
+              marcas.pais_origen AS marca_pais_origen
+            FROM modelos
+            JOIN marcas
+              ON modelos.marca_id = marcas.id
+            WHERE modelos.id = ?
+            LIMIT 1
+          `)
+          .bind(id)
+          .first();
+
+        if (!modeloResult) {
+          return jsonResponse(
+            {
+              success: false,
+              error: "Modelo no encontrado"
+            },
+            404
+          );
+        }
+
+        // 查询使用该车型的公交车辆
+        const autobusesResult =
+          await env.DB.prepare(`
+            SELECT
+              autobuses.id,
+              autobuses.numero_flota,
+              autobuses.matricula,
+              autobuses.ano_fabricacion,
+              autobuses.estado,
+
+              autobuses.empresa_id,
+              empresas.nombre AS empresa,
+
+              autobuses.ciudad_id,
+              ciudades.nombre AS ciudad
+
+            FROM autobuses
+
+            LEFT JOIN empresas
+              ON autobuses.empresa_id = empresas.id
+
+            LEFT JOIN ciudades
+              ON autobuses.ciudad_id = ciudades.id
+
+            WHERE autobuses.modelo_id = ?
+
+            ORDER BY
+              autobuses.numero_flota ASC,
+              autobuses.id ASC
+          `)
+          .bind(id)
+          .all();
+
+        // 查询该车型的照片
+        const fotosResult =
+          await env.DB.prepare(`
+            SELECT
+              fotos.id,
+              fotos.clave_r2,
+              fotos.nombre_archivo,
+              fotos.fotografo,
+              fotos.fecha_toma,
+              fotos.descripcion,
+              fotos.licencia,
+              fotos.ancho,
+              fotos.alto,
+              fotos.estado,
+              fotos.creado_en,
+
+              fotos.autobus_id,
+              fotos.empresa_id,
+              fotos.ciudad_id
+
+            FROM fotos
+
+            WHERE fotos.modelo_id = ?
+
+            ORDER BY fotos.creado_en DESC
+          `)
+          .bind(id)
+          .all();
+
+        return jsonResponse({
+          success: true,
+          data: {
+            modelo: modeloResult,
+            autobuses: autobusesResult.results,
+            fotos: fotosResult.results
+          }
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取单辆公交车详情
+  if (
+    url.pathname.startsWith("/api/autobuses/") &&
+    url.pathname !== "/api/autobuses"
+  ) {
+    try {
+      const id = url.pathname.split("/")[3];
+
+      if (!id || !/^\d+$/.test(id)) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "ID de autobús no válido"
+          },
+          400
+        );
+      }
+
+      // 查询公交车基本资料
+      const autobus = await env.DB.prepare(`
+        SELECT
+          autobuses.id,
+          autobuses.numero_flota,
+          autobuses.matricula,
+          autobuses.vin,
+          autobuses.numero_anterior,
+          autobuses.ano_fabricacion,
+          autobuses.fecha_fabricacion,
+          autobuses.fecha_inicio_servicio,
+          autobuses.tipo_combustible,
+          autobuses.configuracion_puertas,
+          autobuses.color,
+          autobuses.estado,
+          autobuses.descripcion,
+
+          autobuses.empresa_id,
+          empresas.nombre AS empresa,
+          empresas.nombre_corto AS empresa_nombre_corto,
+
+          autobuses.modelo_id,
+          modelos.nombre AS modelo,
+          modelos.tipo_vehiculo,
+          modelos.tipo_carroceria,
+          modelos.longitud_metros,
+          modelos.ancho_metros,
+          modelos.altura_metros,
+          modelos.capacidad_pasajeros,
+          modelos.tipo_combustible AS modelo_tipo_combustible,
+          modelos.norma_emisiones,
+
+          modelos.marca_id,
+          marcas.nombre AS marca,
+          marcas.pais_origen AS marca_pais_origen,
+
+          autobuses.ciudad_id,
+          ciudades.nombre AS ciudad,
+
+          ciudades.provincia_id,
+          provincias.nombre AS provincia
+
+        FROM autobuses
+
+        LEFT JOIN empresas
+          ON autobuses.empresa_id = empresas.id
+
+        LEFT JOIN modelos
+          ON autobuses.modelo_id = modelos.id
+
+        LEFT JOIN marcas
+          ON modelos.marca_id = marcas.id
+
+        LEFT JOIN ciudades
+          ON autobuses.ciudad_id = ciudades.id
+
+        LEFT JOIN provincias
+          ON ciudades.provincia_id = provincias.id
+
+        WHERE autobuses.id = ?
+        LIMIT 1
+      `)
+        .bind(id)
+        .first();
+
+      if (!autobus) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "Autobús no encontrado"
+          },
+          404
+        );
+      }
+
+      // 查询该公交车所属路线
+      const rutas = await env.DB.prepare(`
+        SELECT
+          rutas.id,
+          rutas.nombre,
+          rutas.nombre_corto,
+          rutas.slug,
+          rutas.origen,
+          rutas.destino,
+          rutas.tipo_ruta,
+          rutas.primera_salida,
+          rutas.ultima_salida,
+          rutas.estado,
+          rutas.descripcion,
+          rutas.geometria_geojson,
+
+          autobus_ruta.fecha_inicio,
+          autobus_ruta.fecha_fin,
+          autobus_ruta.observaciones
+
+        FROM autobus_ruta
+
+        JOIN rutas
+          ON autobus_ruta.ruta_id = rutas.id
+
+        WHERE autobus_ruta.autobus_id = ?
+
+        ORDER BY rutas.nombre ASC
+      `)
+        .bind(id)
+        .all();
+
+      // 查询该公交车的照片
+      const fotos = await env.DB.prepare(`
+        SELECT
+          fotos.id,
+          fotos.clave_r2,
+          fotos.nombre_archivo,
+          fotos.fotografo,
+          fotos.fecha_toma,
+          fotos.descripcion,
+          fotos.licencia,
+          fotos.ancho,
+          fotos.alto,
+          fotos.estado,
+          fotos.creado_en
+
+        FROM fotos
+
+        WHERE fotos.autobus_id = ?
+
+        ORDER BY fotos.creado_en DESC
+      `)
+        .bind(id)
+        .all();
+
+      return jsonResponse({
+        success: true,
+        data: {
+          autobus,
+          rutas: rutas.results,
+          fotos: fotos.results
+        }
+      });
+
+    } catch (error) {
+      return jsonResponse(
+        {
+          success: false,
+          error: error.message
+        },
+        500
+      );
+    }
+  }
+
+    // 获取公交车辆列表（去重，避免多路线绑定导致重复行）
+    if (url.pathname === "/api/autobuses") {
+      try {
+        const ciudadId = url.searchParams.get("ciudad_id");
+        const empresaId = url.searchParams.get("empresa_id");
+        const modeloId = url.searchParams.get("modelo_id");
+        const rutaId = url.searchParams.get("ruta_id");
+
+        let query = `
+          SELECT
+            autobuses.id,
+            autobuses.numero_flota,
+            autobuses.matricula,
+            autobuses.vin,
+            autobuses.numero_anterior,
+            autobuses.ano_fabricacion,
+            autobuses.fecha_fabricacion,
+            autobuses.fecha_inicio_servicio,
+            autobuses.tipo_combustible,
+            autobuses.configuracion_puertas,
+            autobuses.color,
+            autobuses.estado,
+            autobuses.descripcion,
+
+            autobuses.empresa_id,
+            empresas.nombre AS empresa,
+
+            autobuses.modelo_id,
+            modelos.nombre AS modelo,
+
+            modelos.marca_id,
+            marcas.nombre AS marca,
+
+            autobuses.ciudad_id,
+            ciudades.nombre AS ciudad,
+
+            (
+              SELECT COUNT(DISTINCT autobus_ruta.ruta_id)
+              FROM autobus_ruta
+              WHERE autobus_ruta.autobus_id = autobuses.id
+            ) AS total_rutas
+
+          FROM autobuses
+
+          LEFT JOIN empresas
+            ON autobuses.empresa_id = empresas.id
+
+          LEFT JOIN modelos
+            ON autobuses.modelo_id = modelos.id
+
+          LEFT JOIN marcas
+            ON modelos.marca_id = marcas.id
+
+          LEFT JOIN ciudades
+            ON autobuses.ciudad_id = ciudades.id
+
+          WHERE 1 = 1
+        `;
+
+        const params = [];
+
+        if (ciudadId) {
+          query += ` AND autobuses.ciudad_id = ?`;
+          params.push(ciudadId);
+        }
+
+        if (empresaId) {
+          query += ` AND autobuses.empresa_id = ?`;
+          params.push(empresaId);
+        }
+
+        if (modeloId) {
+          query += ` AND autobuses.modelo_id = ?`;
+          params.push(modeloId);
+        }
+
+        if (rutaId) {
+          query += `
+            AND EXISTS (
+              SELECT 1
+              FROM autobus_ruta
+              WHERE autobus_ruta.autobus_id = autobuses.id
+                AND autobus_ruta.ruta_id = ?
+            )
+          `;
+          params.push(rutaId);
+        }
+
+        query += `
+          ORDER BY
+            autobuses.numero_flota ASC,
+            autobuses.id ASC
+        `;
+
+        const result = await env.DB
+          .prepare(query)
+          .bind(...params)
+          .all();
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+    
+    // 获取单条路线详情
+    if (
+      url.pathname.startsWith("/api/rutas/") &&
+      url.pathname !== "/api/rutas"
+    ) {
+      try {
+        const id = url.pathname.split("/")[3];
+
+        if (!id || !/^\d+$/.test(id)) {
+          return jsonResponse(
+            {
+              success: false,
+              error: "ID de ruta no válido"
+            },
+            400
+          );
+        }
+
+        // 查询路线基本资料
+        const ruta = await env.DB.prepare(`
+          SELECT
+            rutas.id,
+            rutas.nombre,
+            rutas.nombre_corto,
+            rutas.slug,
+            rutas.origen,
+            rutas.destino,
+            rutas.tipo_ruta,
+            rutas.primera_salida,
+            rutas.ultima_salida,
+            rutas.estado,
+            rutas.descripcion,
+            rutas.geometria_geojson,
+
+            rutas.ciudad_id,
+            ciudades.nombre AS ciudad,
+
+            ciudades.provincia_id,
+            provincias.nombre AS provincia,
+
+            rutas.empresa_id,
+            empresas.nombre AS empresa,
+            empresas.nombre_corto AS empresa_nombre_corto
+
+          FROM rutas
+
+          LEFT JOIN ciudades
+            ON rutas.ciudad_id = ciudades.id
+
+          LEFT JOIN provincias
+            ON ciudades.provincia_id = provincias.id
+
+          LEFT JOIN empresas
+            ON rutas.empresa_id = empresas.id
+
+          WHERE rutas.id = ?
+          LIMIT 1
+        `)
+          .bind(id)
+          .first();
+
+        if (!ruta) {
+          return jsonResponse(
+            {
+              success: false,
+              error: "Ruta no encontrada"
+            },
+            404
+          );
+        }
+
+        // 并行查询该路线关联的公交车辆、照片与官方站点
+        const [autobuses, fotos, paradas] = await Promise.all([
+          env.DB.prepare(`
+            SELECT
+              autobuses.id,
+              autobuses.numero_flota,
+              autobuses.matricula,
+              autobuses.ano_fabricacion,
+              autobuses.estado,
+
+              autobuses.empresa_id,
+              empresas.nombre AS empresa,
+
+              autobuses.modelo_id,
+              modelos.nombre AS modelo,
+
+              modelos.marca_id,
+              marcas.nombre AS marca,
+
+              autobus_ruta.fecha_inicio,
+              autobus_ruta.fecha_fin,
+              autobus_ruta.observaciones
+
+            FROM autobus_ruta
+
+            JOIN autobuses
+              ON autobus_ruta.autobus_id = autobuses.id
+
+            LEFT JOIN empresas
+              ON autobuses.empresa_id = empresas.id
+
+            LEFT JOIN modelos
+              ON autobuses.modelo_id = modelos.id
+
+            LEFT JOIN marcas
+              ON modelos.marca_id = marcas.id
+
+            WHERE autobus_ruta.ruta_id = ?
+
+            ORDER BY autobuses.numero_flota ASC
+          `)
+            .bind(id)
+            .all(),
+
+          env.DB.prepare(`
+            SELECT
+              fotos.id,
+              fotos.clave_r2,
+              fotos.nombre_archivo,
+              fotos.fotografo,
+              fotos.fecha_toma,
+              fotos.descripcion,
+              fotos.licencia,
+              fotos.ancho,
+              fotos.alto,
+              fotos.estado,
+              fotos.creado_en,
+
+              fotos.autobus_id,
+              fotos.empresa_id,
+              fotos.modelo_id,
+              fotos.ciudad_id
+
+            FROM fotos
+
+            WHERE fotos.ruta_id = ?
+
+            ORDER BY fotos.creado_en DESC
+          `)
+            .bind(id)
+            .all(),
+
+          env.DB.prepare(`
+            SELECT
+              ruta_parada.id AS ruta_parada_id,
+              ruta_parada.sentido,
+              ruta_parada.orden,
+              ruta_parada.es_terminal,
+              ruta_parada.sentido_unico,
+              ruta_parada.observaciones,
+
+              paradas.id,
+              paradas.ciudad_id,
+              paradas.codigo,
+              paradas.nombre,
+              paradas.slug,
+              paradas.tipo_parada,
+              paradas.latitud,
+              paradas.longitud,
+              paradas.direccion,
+              paradas.conexion_metro,
+              paradas.transferencia,
+              paradas.descripcion,
+              paradas.estado
+
+            FROM ruta_parada
+
+            JOIN paradas
+              ON ruta_parada.parada_id = paradas.id
+
+            WHERE ruta_parada.ruta_id = ?
+
+            ORDER BY
+              CASE ruta_parada.sentido
+                WHEN 'sur' THEN 1
+                WHEN 'norte' THEN 2
+                WHEN 'ida' THEN 3
+                WHEN 'retorno' THEN 4
+                ELSE 5
+              END,
+              ruta_parada.sentido ASC,
+              ruta_parada.orden ASC
+          `)
+            .bind(id)
+            .all()
+        ]);
+
+        return jsonResponse({
+          success: true,
+          data: {
+            ruta,
+            autobuses: autobuses.results,
+            fotos: fotos.results,
+            paradas: paradas.results
+          }
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取路线列表（去重；geometria_geojson 需传 ?include_geojson=1 按需返回）
+    if (url.pathname === "/api/rutas") {
+      try {
+        const ciudadId = url.searchParams.get("ciudad_id");
+        const empresaId = url.searchParams.get("empresa_id");
+        const autobusId = url.searchParams.get("autobus_id");
+        const includeGeojsonParam = (url.searchParams.get("include_geojson") || "").toLowerCase();
+        const includeGeojson = includeGeojsonParam === "1" || includeGeojsonParam === "true";
+
+        let query = `
+          SELECT
+            rutas.id,
+            rutas.nombre,
+            rutas.nombre_corto,
+            rutas.slug,
+            rutas.origen,
+            rutas.destino,
+            rutas.tipo_ruta,
+            rutas.primera_salida,
+            rutas.ultima_salida,
+            rutas.estado,
+            rutas.descripcion,
+            ${includeGeojson ? "rutas.geometria_geojson," : ""}
+
+            rutas.ciudad_id,
+            ciudades.nombre AS ciudad,
+
+            rutas.empresa_id,
+            empresas.nombre AS empresa,
+
+            (
+              SELECT COUNT(DISTINCT autobus_ruta.autobus_id)
+              FROM autobus_ruta
+              WHERE autobus_ruta.ruta_id = rutas.id
+            ) AS total_autobuses,
+
+            (
+              SELECT COUNT(DISTINCT ruta_parada.parada_id)
+              FROM ruta_parada
+              WHERE ruta_parada.ruta_id = rutas.id
+            ) AS total_paradas
+
+          FROM rutas
+
+          LEFT JOIN ciudades
+            ON rutas.ciudad_id = ciudades.id
+
+          LEFT JOIN empresas
+            ON rutas.empresa_id = empresas.id
+
+          WHERE 1 = 1
+        `;
+
+        const params = [];
+
+        if (ciudadId) {
+          query += ` AND rutas.ciudad_id = ?`;
+          params.push(ciudadId);
+        }
+
+        if (empresaId) {
+          query += ` AND rutas.empresa_id = ?`;
+          params.push(empresaId);
+        }
+
+        if (autobusId) {
+          query += `
+            AND EXISTS (
+              SELECT 1
+              FROM autobus_ruta
+              WHERE autobus_ruta.ruta_id = rutas.id
+                AND autobus_ruta.autobus_id = ?
+            )
+          `;
+          params.push(autobusId);
+        }
+
+        query += `
+          ORDER BY
+            rutas.nombre ASC,
+            rutas.id ASC
+        `;
+
+        const result = await env.DB
+          .prepare(query)
+          .bind(...params)
+          .all();
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取站点列表（支持按 ciudad_id / ruta_id / sentido 筛选）
+    if (url.pathname === "/api/paradas") {
+      try {
+        const ciudadId = url.searchParams.get("ciudad_id");
+        const rutaId = url.searchParams.get("ruta_id");
+        const sentido = url.searchParams.get("sentido");
+
+        let query;
+        const params = [];
+
+        if (rutaId) {
+          query = `
+            SELECT
+              ruta_parada.id AS ruta_parada_id,
+              ruta_parada.ruta_id,
+              ruta_parada.sentido,
+              ruta_parada.orden,
+              ruta_parada.es_terminal,
+              ruta_parada.sentido_unico,
+              ruta_parada.observaciones,
+
+              paradas.id,
+              paradas.ciudad_id,
+              ciudades.nombre AS ciudad,
+              paradas.codigo,
+              paradas.nombre,
+              paradas.slug,
+              paradas.tipo_parada,
+              paradas.latitud,
+              paradas.longitud,
+              paradas.direccion,
+              paradas.conexion_metro,
+              paradas.transferencia,
+              paradas.descripcion,
+              paradas.estado
+
+            FROM ruta_parada
+
+            JOIN paradas
+              ON ruta_parada.parada_id = paradas.id
+
+            LEFT JOIN ciudades
+              ON paradas.ciudad_id = ciudades.id
+
+            WHERE ruta_parada.ruta_id = ?
+          `;
+          params.push(rutaId);
+
+          if (sentido) {
+            query += ` AND ruta_parada.sentido = ?`;
+            params.push(sentido);
+          }
+
+          if (ciudadId) {
+            query += ` AND paradas.ciudad_id = ?`;
+            params.push(ciudadId);
+          }
+
+          query += `
+            ORDER BY
+              CASE ruta_parada.sentido
+                WHEN 'sur' THEN 1
+                WHEN 'norte' THEN 2
+                WHEN 'ida' THEN 3
+                WHEN 'retorno' THEN 4
+                ELSE 5
+              END,
+              ruta_parada.sentido ASC,
+              ruta_parada.orden ASC
+          `;
+        } else {
+          query = `
+            SELECT
+              paradas.id,
+              paradas.ciudad_id,
+              ciudades.nombre AS ciudad,
+              paradas.codigo,
+              paradas.nombre,
+              paradas.slug,
+              paradas.tipo_parada,
+              paradas.latitud,
+              paradas.longitud,
+              paradas.direccion,
+              paradas.conexion_metro,
+              paradas.transferencia,
+              paradas.descripcion,
+              paradas.estado
+
+            FROM paradas
+
+            LEFT JOIN ciudades
+              ON paradas.ciudad_id = ciudades.id
+
+            WHERE 1 = 1
+          `;
+
+          if (ciudadId) {
+            query += ` AND paradas.ciudad_id = ?`;
+            params.push(ciudadId);
+          }
+
+          query += ` ORDER BY paradas.nombre ASC`;
+        }
+
+        const result = await env.DB
+          .prepare(query)
+          .bind(...params)
+          .all();
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取主要数据
+    if (url.pathname === "/api/estadisticas") {
+      try {
+        const [
+          provincias,
+          ciudades,
+          empresas,
+          autobuses,
+          rutas,
+          paradas,
+          marcas,
+          modelos,
+          fotos
+        ] = await Promise.all([
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM provincias")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM ciudades")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM empresas")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM autobuses")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM rutas")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM paradas")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM marcas")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM modelos")
+            .first(),
+
+          env.DB
+            .prepare("SELECT COUNT(*) AS total FROM fotos")
+            .first()
+        ]);
+
+        return jsonResponse({
+          success: true,
+          data: {
+            provincias: provincias.total,
+            ciudades: ciudades.total,
+            empresas: empresas.total,
+            autobuses: autobuses.total,
+            rutas: rutas.total,
+            paradas: paradas.total,
+            marcas: marcas.total,
+            modelos: modelos.total,
+            fotos: fotos.total
+          }
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 搜索功能
+    if (url.pathname === "/api/search") {
+      try {
+        const q = url.searchParams.get("q");
+
+        if (!q || q.trim().length < 2) {
+          return jsonResponse(
+            {
+              success: false,
+              error: "La búsqueda requiere al menos 2 caracteres."
+            },
+            400
+          );
+        }
+
+        const rawQuery = q.trim();
+        const search = `%${rawQuery}%`;
+        const searchNorm = `%${rawQuery
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()}%`;
+
+        const normSql = (col) =>
+          `REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LOWER(COALESCE(${col}, '')),'á','a'),'é','e'),'í','i'),'ó','o'),'ú','u'),'ñ','n')`;
+
+        const [autobuses, rutas, paradasRows, empresas, marcas, modelos] =
+          await Promise.all([
+            env.DB.prepare(`
+              SELECT
+                autobuses.id,
+                autobuses.numero_flota,
+                autobuses.matricula,
+                empresas.nombre AS empresa,
+                modelos.nombre AS modelo,
+                marcas.nombre AS marca,
+                ciudades.nombre AS ciudad
+              FROM autobuses
+              LEFT JOIN empresas
+                ON autobuses.empresa_id = empresas.id
+              LEFT JOIN modelos
+                ON autobuses.modelo_id = modelos.id
+              LEFT JOIN marcas
+                ON modelos.marca_id = marcas.id
+              LEFT JOIN ciudades
+                ON autobuses.ciudad_id = ciudades.id
+              WHERE
+                autobuses.numero_flota LIKE ?
+                OR autobuses.matricula LIKE ?
+                OR ${normSql("empresas.nombre")} LIKE ?
+                OR ${normSql("modelos.nombre")} LIKE ?
+                OR ${normSql("marcas.nombre")} LIKE ?
+                OR ${normSql("ciudades.nombre")} LIKE ?
+              ORDER BY autobuses.numero_flota ASC
+              LIMIT 20
+            `)
+              .bind(
+                search,
+                search,
+                searchNorm,
+                searchNorm,
+                searchNorm,
+                searchNorm
+              )
+              .all(),
+
+            env.DB.prepare(`
+              SELECT
+                rutas.id,
+                rutas.nombre,
+                rutas.nombre_corto,
+                rutas.origen,
+                rutas.destino,
+                rutas.tipo_ruta,
+                ciudades.nombre AS ciudad,
+                empresas.nombre AS empresa
+              FROM rutas
+              LEFT JOIN ciudades
+                ON rutas.ciudad_id = ciudades.id
+              LEFT JOIN empresas
+                ON rutas.empresa_id = empresas.id
+              WHERE
+                ${normSql("rutas.nombre")} LIKE ?
+                OR ${normSql("rutas.nombre_corto")} LIKE ?
+                OR ${normSql("rutas.origen")} LIKE ?
+                OR ${normSql("rutas.destino")} LIKE ?
+                OR ${normSql("ciudades.nombre")} LIKE ?
+                OR ${normSql("empresas.nombre")} LIKE ?
+              ORDER BY rutas.nombre ASC
+              LIMIT 20
+            `)
+              .bind(
+                searchNorm,
+                searchNorm,
+                searchNorm,
+                searchNorm,
+                searchNorm,
+                searchNorm
+              )
+              .all(),
+
+            env.DB.prepare(`
+              SELECT
+                paradas.id,
+                paradas.ciudad_id,
+                ciudades.nombre AS ciudad,
+                paradas.codigo,
+                paradas.nombre,
+                paradas.tipo_parada,
+                paradas.latitud,
+                paradas.longitud,
+                paradas.conexion_metro,
+                paradas.transferencia,
+                paradas.descripcion,
+
+                rutas.id AS ruta_id,
+                rutas.nombre AS ruta_nombre,
+                rutas.nombre_corto AS ruta_nombre_corto,
+                rutas.tipo_ruta AS ruta_tipo
+              FROM paradas
+              LEFT JOIN ciudades
+                ON paradas.ciudad_id = ciudades.id
+              LEFT JOIN ruta_parada
+                ON ruta_parada.parada_id = paradas.id
+              LEFT JOIN rutas
+                ON rutas.id = ruta_parada.ruta_id
+              WHERE
+                ${normSql("paradas.nombre")} LIKE ?
+                OR ${normSql("paradas.codigo")} LIKE ?
+                OR ${normSql("paradas.transferencia")} LIKE ?
+                OR ${normSql("paradas.descripcion")} LIKE ?
+              ORDER BY
+                CASE paradas.tipo_parada
+                  WHEN 'terminal' THEN 1
+                  WHEN 'estacion' THEN 2
+                  ELSE 3
+                END,
+                paradas.nombre ASC,
+                rutas.nombre_corto ASC
+              LIMIT 240
+            `)
+              .bind(
+                searchNorm,
+                searchNorm,
+                searchNorm,
+                searchNorm
+              )
+              .all(),
+
+            env.DB.prepare(`
+              SELECT
+                empresas.id,
+                empresas.nombre,
+                empresas.nombre_corto,
+                empresas.slug,
+                empresas.tipo,
+                ciudades.nombre AS ciudad
+              FROM empresas
+              LEFT JOIN ciudades
+                ON empresas.ciudad_id = ciudades.id
+              WHERE
+                ${normSql("empresas.nombre")} LIKE ?
+                OR ${normSql("empresas.nombre_corto")} LIKE ?
+                OR ${normSql("empresas.tipo")} LIKE ?
+                OR ${normSql("ciudades.nombre")} LIKE ?
+              ORDER BY empresas.nombre ASC
+              LIMIT 20
+            `)
+              .bind(
+                searchNorm,
+                searchNorm,
+                searchNorm,
+                searchNorm
+              )
+              .all(),
+
+            env.DB.prepare(`
+              SELECT
+                id,
+                nombre,
+                slug,
+                pais_origen,
+                descripcion
+              FROM marcas
+              WHERE
+                ${normSql("nombre")} LIKE ?
+                OR ${normSql("pais_origen")} LIKE ?
+                OR ${normSql("descripcion")} LIKE ?
+              ORDER BY nombre ASC
+              LIMIT 20
+            `)
+              .bind(
+                searchNorm,
+                searchNorm,
+                searchNorm
+              )
+              .all(),
+
+            env.DB.prepare(`
+              SELECT
+                modelos.id,
+                modelos.nombre,
+                modelos.slug,
+                modelos.tipo_vehiculo,
+                modelos.tipo_carroceria,
+                marcas.nombre AS marca
+              FROM modelos
+              LEFT JOIN marcas
+                ON modelos.marca_id = marcas.id
+              WHERE
+                ${normSql("modelos.nombre")} LIKE ?
+                OR ${normSql("modelos.tipo_vehiculo")} LIKE ?
+                OR ${normSql("modelos.tipo_carroceria")} LIKE ?
+                OR ${normSql("marcas.nombre")} LIKE ?
+              ORDER BY modelos.nombre ASC
+              LIMIT 20
+            `)
+              .bind(
+                searchNorm,
+                searchNorm,
+                searchNorm,
+                searchNorm
+              )
+              .all()
+          ]);
+
+        // 将同一物理站点（如南北双侧站台）聚合为逻辑站点，并去重挂载途径路线列表
+        const paradasGroupedMap = new Map();
+        for (const row of paradasRows.results) {
+          const groupKey = `${row.ciudad_id || 0}|${String(row.nombre || "").trim().toLowerCase()}`;
+          let entry = paradasGroupedMap.get(groupKey);
+          if (!entry) {
+            if (paradasGroupedMap.size >= 24) continue;
+            entry = {
+              id: row.id,
+              nombre: row.nombre,
+              ciudad: row.ciudad,
+              tipo_parada: row.tipo_parada,
+              latitud: row.latitud,
+              longitud: row.longitud,
+              conexion_metro: Boolean(row.conexion_metro),
+              transferencia: row.transferencia || null,
+              descripcion: row.descripcion || null,
+              rutas: []
+            };
+            paradasGroupedMap.set(groupKey, entry);
+          } else {
+            if (row.tipo_parada === "terminal") entry.tipo_parada = "terminal";
+            if (row.conexion_metro) entry.conexion_metro = true;
+            if (!entry.transferencia && row.transferencia) entry.transferencia = row.transferencia;
+            if (!entry.descripcion && row.descripcion) entry.descripcion = row.descripcion;
+          }
+
+          if (row.ruta_id && !entry.rutas.some((r) => r.id === row.ruta_id)) {
+            entry.rutas.push({
+              id: row.ruta_id,
+              nombre: row.ruta_nombre,
+              nombre_corto: row.ruta_nombre_corto,
+              tipo_ruta: row.ruta_tipo,
+              parada_id: row.id
+            });
+          }
+        }
+
+        return jsonResponse({
+          success: true,
+          query: rawQuery,
+          data: {
+            paradas: Array.from(paradasGroupedMap.values()),
+            rutas: rutas.results,
+            autobuses: autobuses.results,
+            empresas: empresas.results,
+            marcas: marcas.results,
+            modelos: modelos.results
+          }
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+    
+    // 获取照片列表
+    if (url.pathname === "/api/fotos") {
+      try {
+        const autobusId = url.searchParams.get("autobus_id");
+        const rutaId = url.searchParams.get("ruta_id");
+        const empresaId = url.searchParams.get("empresa_id");
+        const modeloId = url.searchParams.get("modelo_id");
+        const ciudadId = url.searchParams.get("ciudad_id");
+        const estado = url.searchParams.get("estado");
+
+        let query = `
+          SELECT
+            fotos.id,
+
+            fotos.clave_r2,
+            fotos.nombre_archivo,
+            fotos.fotografo,
+            fotos.fecha_toma,
+            fotos.descripcion,
+            fotos.licencia,
+            fotos.ancho,
+            fotos.alto,
+            fotos.estado,
+            fotos.creado_en,
+
+            fotos.autobus_id,
+            autobuses.numero_flota,
+            autobuses.matricula,
+
+            fotos.ruta_id,
+            rutas.nombre AS ruta,
+
+            fotos.empresa_id,
+            empresas.nombre AS empresa,
+
+            fotos.modelo_id,
+            modelos.nombre AS modelo,
+
+            fotos.ciudad_id,
+            ciudades.nombre AS ciudad
+
+          FROM fotos
+
+          LEFT JOIN autobuses
+            ON fotos.autobus_id = autobuses.id
+
+          LEFT JOIN rutas
+            ON fotos.ruta_id = rutas.id
+
+          LEFT JOIN empresas
+            ON fotos.empresa_id = empresas.id
+
+          LEFT JOIN modelos
+            ON fotos.modelo_id = modelos.id
+
+          LEFT JOIN ciudades
+            ON fotos.ciudad_id = ciudades.id
+
+          WHERE 1 = 1
+        `;
+
+        const params = [];
+
+        if (autobusId) {
+          query += ` AND fotos.autobus_id = ?`;
+          params.push(autobusId);
+        }
+
+        if (rutaId) {
+          query += ` AND fotos.ruta_id = ?`;
+          params.push(rutaId);
+        }
+
+        if (empresaId) {
+          query += ` AND fotos.empresa_id = ?`;
+          params.push(empresaId);
+        }
+
+        if (modeloId) {
+          query += ` AND fotos.modelo_id = ?`;
+          params.push(modeloId);
+        }
+
+        if (ciudadId) {
+          query += ` AND fotos.ciudad_id = ?`;
+          params.push(ciudadId);
+        }
+
+        if (estado) {
+          query += ` AND fotos.estado = ?`;
+          params.push(estado);
+        }
+
+        query += ` ORDER BY fotos.creado_en DESC`;
+
+        const result = await env.DB
+          .prepare(query)
+          .bind(...params)
+          .all();
+
+        return jsonResponse({
+          success: true,
+          data: result.results
+        });
+
+      } catch (error) {
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+      }
+    }
+
+    // 获取企业详情
+    const empresaDetailMatch =
+      url.pathname.match(/^\/api\/empresas\/(\d+)$/);
+
+    if (
+      request.method === "GET" &&
+      empresaDetailMatch
+    ) {
+
+      const empresaId =
+        empresaDetailMatch[1];
+
+      try {
+
+        const empresaResult =
+          await env.DB
+            .prepare(`
+              SELECT
+                empresas.id,
+                empresas.ciudad_id,
+                empresas.nombre,
+                empresas.nombre_corto,
+                empresas.slug,
+                empresas.tipo,
+                empresas.sitio_web,
+                empresas.telefono,
+                empresas.correo_electronico,
+                empresas.direccion,
+                empresas.logo_url,
+                empresas.descripcion,
+                empresas.estado,
+                empresas.creado_en,
+                empresas.actualizado_en,
+                ciudades.nombre AS ciudad,
+                provincias.id AS provincia_id,
+                provincias.nombre AS provincia
+
+              FROM empresas
+
+              LEFT JOIN ciudades
+                ON empresas.ciudad_id = ciudades.id
+
+              LEFT JOIN provincias
+                ON ciudades.provincia_id = provincias.id
+
+              WHERE empresas.id = ?
+              LIMIT 1
+            `)
+            .bind(empresaId)
+            .first();
+
+
+        if (!empresaResult) {
+
+          return jsonResponse(
+            {
+              success: false,
+              error: "Empresa no encontrada."
+            },
+            404
+          );
+
+        }
+
+
+        const autobusesResult =
+          await env.DB
+            .prepare(`
+              SELECT
+                autobuses.id,
+                autobuses.numero_flota,
+                autobuses.matricula,
+                autobuses.ano_fabricacion,
+                autobuses.estado,
+                autobuses.empresa_id,
+                modelos.nombre AS modelo,
+                marcas.nombre AS marca,
+                ciudades.nombre AS ciudad
+
+              FROM autobuses
+
+              LEFT JOIN modelos
+                ON autobuses.modelo_id = modelos.id
+
+              LEFT JOIN marcas
+                ON modelos.marca_id = marcas.id
+
+              LEFT JOIN ciudades
+                ON autobuses.ciudad_id = ciudades.id
+
+              WHERE autobuses.empresa_id = ?
+
+              ORDER BY autobuses.numero_flota
+            `)
+            .bind(empresaId)
+            .all();
+
+
+        const rutasResult =
+          await env.DB
+            .prepare(`
+              SELECT
+                rutas.id,
+                rutas.nombre,
+                rutas.nombre_corto,
+                rutas.slug,
+                rutas.origen,
+                rutas.destino,
+                rutas.tipo_ruta,
+                rutas.primera_salida,
+                rutas.ultima_salida,
+                rutas.estado,
+                rutas.descripcion,
+                rutas.ciudad_id
+
+              FROM rutas
+
+              WHERE rutas.empresa_id = ?
+
+              ORDER BY rutas.nombre
+            `)
+            .bind(empresaId)
+            .all();
+
+
+        const fotosResult =
+          await env.DB
+            .prepare(`
+              SELECT
+                fotos.id,
+                fotos.clave_r2,
+                fotos.nombre_archivo,
+                fotos.fotografo,
+                fotos.fecha_toma,
+                fotos.descripcion,
+                fotos.licencia,
+                fotos.ancho,
+                fotos.alto,
+                fotos.estado,
+                fotos.creado_en,
+                fotos.autobus_id,
+                fotos.ruta_id,
+                fotos.empresa_id
+
+              FROM fotos
+
+              WHERE fotos.empresa_id = ?
+
+              ORDER BY fotos.creado_en DESC
+            `)
+            .bind(empresaId)
+            .all();
+
+
+        return jsonResponse({
+          success: true,
+          data: {
+            empresa: empresaResult,
+            autobuses: autobusesResult.results,
+            rutas: rutasResult.results,
+            fotos: fotosResult.results
+          }
+        });
+
+
+      } catch (error) {
+
+        return jsonResponse(
+          {
+            success: false,
+            error: error.message
+          },
+          500
+        );
+
+      }
+
+    }
+
+    // 前端：Autobús详情页
+    if (
+      request.method === "GET" &&
+      /^\/autobuses\/\d+$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/autobus", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：Ruta详情页
+    if (
+      request.method === "GET" &&
+      /^\/rutas\/\d+$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/ruta", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：Empresa详情页
+    if (
+      request.method === "GET" &&
+      /^\/empresas\/\d+$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/empresa", request.url),
+          request
+        )
+      );
+    }
+    
+    // 前端：Modelo详情页
+    if (
+      request.method === "GET" &&
+      /^\/modelos\/\d+$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/modelo", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：Marca详情页
+    if (
+      request.method === "GET" &&
+      /^\/marcas\/\d+$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/marca", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：Explorar页面
+    if (
+      request.method === "GET" &&
+      url.pathname === "/explorar"
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/explorar", request.url),
+          request
+        )
+      );
+    }
+    
+    return new Response("Buspedia Ecuador");
+  }
+};
