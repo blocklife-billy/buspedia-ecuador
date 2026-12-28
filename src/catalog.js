@@ -22,6 +22,14 @@ const SYSTEM_LABELS = {
   urbano: "Urbano convencional"
 };
 
+const REGIONS = [
+  { value: "costa", label: "Costa" },
+  { value: "sierra", label: "Sierra" },
+  { value: "amazonia", label: "Amazonía" }
+];
+
+const VALID_REGIONS = new Set(REGIONS.map((r) => r.value));
+
 function normSql(col) {
   return `REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LOWER(COALESCE(${col}, '')),'á','a'),'é','e'),'í','i'),'ó','o'),'ú','u'),'ñ','n')`;
 }
@@ -67,53 +75,44 @@ function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
-async function getGeoAndCounts(env, provinciaId, ciudadId) {
-  const busGeoWhere = [];
-  const busGeoParams = [];
-  if (ciudadId) {
-    busGeoWhere.push("autobuses.ciudad_id = ?");
-    busGeoParams.push(ciudadId);
-  } else if (provinciaId) {
-    busGeoWhere.push("ciudades.provincia_id = ?");
-    busGeoParams.push(provinciaId);
-  }
-  const busWhereSql = busGeoWhere.length ? `WHERE ${busGeoWhere.join(" AND ")}` : "";
+async function getGeoAndCounts(env, region, provinciaId, ciudadId) {
+  const buildGeo = (tableAlias) => {
+    const conds = [];
+    const params = [];
+    if (ciudadId) {
+      conds.push(`${tableAlias}.ciudad_id = ?`);
+      params.push(ciudadId);
+    } else if (provinciaId) {
+      conds.push("ciudades.provincia_id = ?");
+      params.push(provinciaId);
+    } else if (region) {
+      conds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+      params.push(region);
+    }
+    return {
+      whereSql: conds.length ? `WHERE ${conds.join(" AND ")}` : "",
+      params
+    };
+  };
 
-  const rutaGeoWhere = [];
-  const rutaGeoParams = [];
-  if (ciudadId) {
-    rutaGeoWhere.push("rutas.ciudad_id = ?");
-    rutaGeoParams.push(ciudadId);
-  } else if (provinciaId) {
-    rutaGeoWhere.push("ciudades.provincia_id = ?");
-    rutaGeoParams.push(provinciaId);
-  }
-  const rutaWhereSql = rutaGeoWhere.length ? `WHERE ${rutaGeoWhere.join(" AND ")}` : "";
+  const busGeo = buildGeo("autobuses");
+  const rutaGeo = buildGeo("rutas");
+  const paradaGeo = buildGeo("paradas");
+  const empGeo = buildGeo("empresas");
 
-  const paradaGeoWhere = [];
-  const paradaGeoParams = [];
-  if (ciudadId) {
-    paradaGeoWhere.push("paradas.ciudad_id = ?");
-    paradaGeoParams.push(ciudadId);
-  } else if (provinciaId) {
-    paradaGeoWhere.push("ciudades.provincia_id = ?");
-    paradaGeoParams.push(provinciaId);
+  const ciudadConds = [];
+  const ciudadParams = [];
+  if (provinciaId) {
+    ciudadConds.push("ciudades.provincia_id = ?");
+    ciudadParams.push(provinciaId);
+  } else if (region) {
+    ciudadConds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+    ciudadParams.push(region);
   }
-  const paradaWhereSql = paradaGeoWhere.length ? `WHERE ${paradaGeoWhere.join(" AND ")}` : "";
+  const ciudadWhereSql = ciudadConds.length ? `WHERE ${ciudadConds.join(" AND ")}` : "";
 
-  const empGeoWhere = [];
-  const empGeoParams = [];
-  if (ciudadId) {
-    empGeoWhere.push("empresas.ciudad_id = ?");
-    empGeoParams.push(ciudadId);
-  } else if (provinciaId) {
-    empGeoWhere.push("ciudades.provincia_id = ?");
-    empGeoParams.push(provinciaId);
-  }
-  const empWhereSql = empGeoWhere.length ? `WHERE ${empGeoWhere.join(" AND ")}` : "";
-
-  const ciudadWhereSql = provinciaId ? "WHERE ciudades.provincia_id = ?" : "";
-  const ciudadParams = provinciaId ? [provinciaId] : [];
+  const provWhereSql = region ? "WHERE LOWER(COALESCE(provincias.region, '')) = ?" : "";
+  const provParams = region ? [region] : [];
 
   const [
     provinciasGeo,
@@ -128,7 +127,7 @@ async function getGeoAndCounts(env, provinciaId, ciudadId) {
     cProvincias
   ] = await Promise.all([
     env.DB.prepare(`
-      SELECT id, nombre, codigo
+      SELECT id, nombre, codigo, region
       FROM provincias
       ORDER BY nombre ASC
     `).all(),
@@ -138,7 +137,8 @@ async function getGeoAndCounts(env, provinciaId, ciudadId) {
         ciudades.id,
         ciudades.nombre,
         ciudades.provincia_id,
-        provincias.nombre AS provincia
+        provincias.nombre AS provincia,
+        provincias.region AS region
       FROM ciudades
       LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
       ORDER BY ciudades.nombre ASC
@@ -148,15 +148,17 @@ async function getGeoAndCounts(env, provinciaId, ciudadId) {
       SELECT COUNT(*) AS total
       FROM autobuses
       LEFT JOIN ciudades ON autobuses.ciudad_id = ciudades.id
-      ${busWhereSql}
-    `).bind(...busGeoParams).first(),
+      LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
+      ${busGeo.whereSql}
+    `).bind(...busGeo.params).first(),
 
     env.DB.prepare(`
       SELECT COUNT(*) AS total
       FROM rutas
       LEFT JOIN ciudades ON rutas.ciudad_id = ciudades.id
-      ${rutaWhereSql}
-    `).bind(...rutaGeoParams).first(),
+      LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
+      ${rutaGeo.whereSql}
+    `).bind(...rutaGeo.params).first(),
 
     env.DB.prepare(`
       SELECT COUNT(*) AS total
@@ -164,17 +166,19 @@ async function getGeoAndCounts(env, provinciaId, ciudadId) {
         SELECT 1
         FROM paradas
         LEFT JOIN ciudades ON paradas.ciudad_id = ciudades.id
-        ${paradaWhereSql}
+        LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
+        ${paradaGeo.whereSql}
         GROUP BY paradas.ciudad_id, LOWER(TRIM(paradas.nombre))
       )
-    `).bind(...paradaGeoParams).first(),
+    `).bind(...paradaGeo.params).first(),
 
     env.DB.prepare(`
       SELECT COUNT(*) AS total
       FROM empresas
       LEFT JOIN ciudades ON empresas.ciudad_id = ciudades.id
-      ${empWhereSql}
-    `).bind(...empGeoParams).first(),
+      LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
+      ${empGeo.whereSql}
+    `).bind(...empGeo.params).first(),
 
     env.DB.prepare("SELECT COUNT(*) AS total FROM modelos").first(),
     env.DB.prepare("SELECT COUNT(*) AS total FROM marcas").first(),
@@ -182,14 +186,20 @@ async function getGeoAndCounts(env, provinciaId, ciudadId) {
     env.DB.prepare(`
       SELECT COUNT(*) AS total
       FROM ciudades
+      LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
       ${ciudadWhereSql}
     `).bind(...ciudadParams).first(),
 
-    env.DB.prepare("SELECT COUNT(*) AS total FROM provincias").first()
+    env.DB.prepare(`
+      SELECT COUNT(*) AS total
+      FROM provincias
+      ${provWhereSql}
+    `).bind(...provParams).first()
   ]);
 
   return {
     geo: {
+      regiones: REGIONS,
       provincias: provinciasGeo.results,
       ciudades: ciudadesGeo.results
     },
@@ -206,7 +216,7 @@ async function getGeoAndCounts(env, provinciaId, ciudadId) {
   };
 }
 
-async function queryAutobuses(env, sp, { provinciaId, ciudadId, q, limit, offset }) {
+async function queryAutobuses(env, sp, { region, provinciaId, ciudadId, q, limit, offset }) {
   const empresaId = parseIntParam(sp.get("empresa_id"));
   const modeloId = parseIntParam(sp.get("modelo_id"));
   const marcaId = parseIntParam(sp.get("marca_id"));
@@ -221,6 +231,7 @@ async function queryAutobuses(env, sp, { provinciaId, ciudadId, q, limit, offset
     LEFT JOIN modelos ON autobuses.modelo_id = modelos.id
     LEFT JOIN marcas ON modelos.marca_id = marcas.id
     LEFT JOIN ciudades ON autobuses.ciudad_id = ciudades.id
+    LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
   `;
 
   // Scope + search (used for facet counts so users can switch values freely within scope)
@@ -232,6 +243,9 @@ async function queryAutobuses(env, sp, { provinciaId, ciudadId, q, limit, offset
   } else if (provinciaId) {
     scopeConds.push("ciudades.provincia_id = ?");
     scopeParams.push(provinciaId);
+  } else if (region) {
+    scopeConds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+    scopeParams.push(region);
   }
   if (q) {
     const p = normQuery(q);
@@ -411,7 +425,7 @@ async function queryAutobuses(env, sp, { provinciaId, ciudadId, q, limit, offset
   };
 }
 
-async function queryRutas(env, sp, { provinciaId, ciudadId, q, limit, offset }) {
+async function queryRutas(env, sp, { region, provinciaId, ciudadId, q, limit, offset }) {
   const empresaId = parseIntParam(sp.get("empresa_id"));
   const sistema = (sp.get("sistema") || "").trim().toLowerCase();
   const tipoRuta = (sp.get("tipo_ruta") || "").trim();
@@ -422,6 +436,7 @@ async function queryRutas(env, sp, { provinciaId, ciudadId, q, limit, offset }) 
   const baseFrom = `
     FROM rutas
     LEFT JOIN ciudades ON rutas.ciudad_id = ciudades.id
+    LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
     LEFT JOIN empresas ON rutas.empresa_id = empresas.id
   `;
 
@@ -433,6 +448,9 @@ async function queryRutas(env, sp, { provinciaId, ciudadId, q, limit, offset }) 
   } else if (provinciaId) {
     scopeConds.push("ciudades.provincia_id = ?");
     scopeParams.push(provinciaId);
+  } else if (region) {
+    scopeConds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+    scopeParams.push(region);
   }
   if (q) {
     const p = normQuery(q);
@@ -576,7 +594,7 @@ async function queryRutas(env, sp, { provinciaId, ciudadId, q, limit, offset }) 
   };
 }
 
-async function queryParadas(env, sp, { provinciaId, ciudadId, q, limit, offset }) {
+async function queryParadas(env, sp, { region, provinciaId, ciudadId, q, limit, offset }) {
   const tipoParada = (sp.get("tipo_parada") || "").trim().toLowerCase();
   const conexionMetro = sp.get("conexion_metro") === "1";
   const rutaId = parseIntParam(sp.get("ruta_id"));
@@ -590,6 +608,9 @@ async function queryParadas(env, sp, { provinciaId, ciudadId, q, limit, offset }
   } else if (provinciaId) {
     scopeConds.push("ciudades.provincia_id = ?");
     scopeParams.push(provinciaId);
+  } else if (region) {
+    scopeConds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+    scopeParams.push(region);
   }
   if (q) {
     const p = normQuery(q);
@@ -623,6 +644,7 @@ async function queryParadas(env, sp, { provinciaId, ciudadId, q, limit, offset }
         GROUP_CONCAT(DISTINCT rutas.nombre_corto) AS rutas_codigos
       FROM paradas
       LEFT JOIN ciudades ON paradas.ciudad_id = ciudades.id
+      LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
       LEFT JOIN ruta_parada ON ruta_parada.parada_id = paradas.id
       LEFT JOIN rutas ON rutas.id = ruta_parada.ruta_id
       WHERE ${scopeWhere}
@@ -713,6 +735,7 @@ async function queryParadas(env, sp, { provinciaId, ciudadId, q, limit, offset }
         COUNT(DISTINCT paradas.ciudad_id || '|' || LOWER(TRIM(paradas.nombre))) AS count
       FROM paradas
       LEFT JOIN ciudades ON paradas.ciudad_id = ciudades.id
+      LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
       JOIN ruta_parada ON ruta_parada.parada_id = paradas.id
       JOIN rutas ON rutas.id = ruta_parada.ruta_id
       WHERE ${scopeWhere}
@@ -747,7 +770,7 @@ async function queryParadas(env, sp, { provinciaId, ciudadId, q, limit, offset }
   };
 }
 
-async function queryEmpresas(env, sp, { provinciaId, ciudadId, q, limit, offset }) {
+async function queryEmpresas(env, sp, { region, provinciaId, ciudadId, q, limit, offset }) {
   const tipo = (sp.get("empresa_tipo") || sp.get("tipo") || "").trim();
   const estado = (sp.get("estado") || "").trim();
   const sort = sp.get("sort") || "nombre_asc";
@@ -755,6 +778,7 @@ async function queryEmpresas(env, sp, { provinciaId, ciudadId, q, limit, offset 
   const baseFrom = `
     FROM empresas
     LEFT JOIN ciudades ON empresas.ciudad_id = ciudades.id
+    LEFT JOIN provincias ON ciudades.provincia_id = provincias.id
   `;
 
   const scopeConds = ["1 = 1"];
@@ -765,6 +789,9 @@ async function queryEmpresas(env, sp, { provinciaId, ciudadId, q, limit, offset 
   } else if (provinciaId) {
     scopeConds.push("ciudades.provincia_id = ?");
     scopeParams.push(provinciaId);
+  } else if (region) {
+    scopeConds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+    scopeParams.push(region);
   }
   if (q) {
     const p = normQuery(q);
@@ -1012,7 +1039,7 @@ async function queryMarcas(env, sp, { q, limit, offset }) {
   };
 }
 
-async function queryCiudades(env, sp, { provinciaId, q, limit, offset }) {
+async function queryCiudades(env, sp, { region, provinciaId, q, limit, offset }) {
   const sort = sp.get("sort") || "nombre_asc";
   const baseFrom = `
     FROM ciudades
@@ -1021,6 +1048,10 @@ async function queryCiudades(env, sp, { provinciaId, q, limit, offset }) {
 
   const scopeConds = ["1 = 1"];
   const scopeParams = [];
+  if (region && !provinciaId) {
+    scopeConds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+    scopeParams.push(region);
+  }
   if (q) {
     const p = normQuery(q);
     scopeConds.push(`(${normSql("ciudades.nombre")} LIKE ? OR ${normSql("provincias.nombre")} LIKE ?)`);
@@ -1076,10 +1107,14 @@ async function queryCiudades(env, sp, { provinciaId, q, limit, offset }) {
   };
 }
 
-async function queryProvincias(env, sp, { q, limit, offset }) {
+async function queryProvincias(env, sp, { region, q, limit, offset }) {
   const sort = sp.get("sort") || "nombre_asc";
   const conds = ["1 = 1"];
   const params = [];
+  if (region) {
+    conds.push("LOWER(COALESCE(provincias.region, '')) = ?");
+    params.push(region);
+  }
   if (q) {
     const p = normQuery(q);
     conds.push(`(${normSql("provincias.nombre")} LIKE ? OR ${normSql("provincias.codigo")} LIKE ?)`);
@@ -1098,6 +1133,7 @@ async function queryProvincias(env, sp, { q, limit, offset }) {
         provincias.nombre,
         provincias.codigo,
         provincias.slug,
+        provincias.region,
         provincias.descripcion,
         (SELECT COUNT(*) FROM ciudades WHERE ciudades.provincia_id = provincias.id) AS total_ciudades,
         (
@@ -1136,6 +1172,8 @@ export async function handleCatalogRequest(tipo, url, env, jsonResponse) {
 
   try {
     const sp = url.searchParams;
+    const rawRegion = (sp.get("region") || "").trim().toLowerCase();
+    const region = VALID_REGIONS.has(rawRegion) ? rawRegion : null;
     const provinciaId = parseIntParam(sp.get("provincia_id"));
     const ciudadId = parseIntParam(sp.get("ciudad_id"));
     const q = (sp.get("q") || "").trim();
@@ -1143,7 +1181,7 @@ export async function handleCatalogRequest(tipo, url, env, jsonResponse) {
     const requestedPage = clamp(parseIntParam(sp.get("page"), 1), 1, 10000);
     const offset = (requestedPage - 1) * limit;
 
-    const ctx = { provinciaId, ciudadId, q, limit, offset };
+    const ctx = { region, provinciaId, ciudadId, q, limit, offset };
 
     const runner = {
       autobuses: queryAutobuses,
@@ -1157,7 +1195,7 @@ export async function handleCatalogRequest(tipo, url, env, jsonResponse) {
     }[tipo];
 
     const [geoAndCounts, result] = await Promise.all([
-      getGeoAndCounts(env, provinciaId, ciudadId),
+      getGeoAndCounts(env, region, provinciaId, ciudadId),
       runner(env, sp, ctx)
     ]);
 

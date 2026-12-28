@@ -1472,6 +1472,7 @@
 
     let state = {
       tipo: "autobuses",
+      region: "",
       provincia_id: "",
       ciudad_id: "",
       q: "",
@@ -1480,6 +1481,12 @@
       page: 1,
       limit: 24,
       filters: {}
+    };
+
+    const REGION_LABELS = {
+      costa: "Costa",
+      sierra: "Sierra",
+      amazonia: "Amazonía"
     };
 
     let lastResponse = null;
@@ -1578,6 +1585,7 @@
 
       state = {
         tipo,
+        region: sp.get("region") || "",
         provincia_id: sp.get("provincia_id") || "",
         ciudad_id: sp.get("ciudad_id") || "",
         q: sp.get("q") || "",
@@ -1595,6 +1603,7 @@
       sp.set("tipo", state.tipo);
       if (state.ciudad_id) sp.set("ciudad_id", state.ciudad_id);
       else if (state.provincia_id) sp.set("provincia_id", state.provincia_id);
+      else if (state.region) sp.set("region", state.region);
       if (state.q.trim()) sp.set("q", state.q.trim());
       if (state.sort && state.sort !== cfg.defaultSort) sp.set("sort", state.sort);
       if (cfg.supportsTable && state.view !== cfg.defaultView) sp.set("view", state.view);
@@ -1616,6 +1625,7 @@
       const sp = new URLSearchParams();
       if (state.ciudad_id) sp.set("ciudad_id", state.ciudad_id);
       else if (state.provincia_id) sp.set("provincia_id", state.provincia_id);
+      else if (state.region) sp.set("region", state.region);
       if (state.q.trim()) sp.set("q", state.q.trim());
       if (state.sort) sp.set("sort", state.sort);
       sp.set("page", String(state.page));
@@ -1657,15 +1667,19 @@
 
     function populateGeoSelector(geo) {
       if (!geo) return;
+      const regiones = geo.regiones || [
+        { value: "costa", label: "Costa" },
+        { value: "sierra", label: "Sierra" },
+        { value: "amazonia", label: "Amazonía" }
+      ];
       const ciudades = geo.ciudades || [];
       const provincias = geo.provincias || [];
 
       let html = `<option value="">Todo el Ecuador</option>`;
-      if (ciudades.length > 0) {
-        html += `<optgroup label="Ciudades">`;
-        ciudades.forEach((c) => {
-          const label = c.provincia ? `${c.nombre} (${c.provincia})` : c.nombre;
-          html += `<option value="ciudad:${c.id}">${esc(label)}</option>`;
+      if (regiones.length > 0) {
+        html += `<optgroup label="Regiones">`;
+        regiones.forEach((r) => {
+          html += `<option value="region:${esc(r.value)}">${esc(r.label)}</option>`;
         });
         html += `</optgroup>`;
       }
@@ -1676,10 +1690,19 @@
         });
         html += `</optgroup>`;
       }
+      if (ciudades.length > 0) {
+        html += `<optgroup label="Ciudades">`;
+        ciudades.forEach((c) => {
+          const label = c.provincia ? `${c.nombre} (${c.provincia})` : c.nombre;
+          html += `<option value="ciudad:${c.id}">${esc(label)}</option>`;
+        });
+        html += `</optgroup>`;
+      }
       geoScopeSelect.innerHTML = html;
 
       if (state.ciudad_id) geoScopeSelect.value = `ciudad:${state.ciudad_id}`;
       else if (state.provincia_id) geoScopeSelect.value = `provincia:${state.provincia_id}`;
+      else if (state.region) geoScopeSelect.value = `region:${state.region}`;
       else geoScopeSelect.value = "";
     }
 
@@ -1830,6 +1853,8 @@
       } else if (state.provincia_id && lastResponse?.geo?.provincias) {
         const p = lastResponse.geo.provincias.find((x) => String(x.id) === String(state.provincia_id));
         pills.push({ kind: "geo", label: `Provincia: ${p ? p.nombre : state.provincia_id}` });
+      } else if (state.region) {
+        pills.push({ kind: "geo", label: `Región: ${REGION_LABELS[state.region] || state.region}` });
       }
 
       if (state.q.trim()) {
@@ -2082,6 +2107,7 @@
         `;
       }
 
+      const regionTag = item.region ? (REGION_LABELS[String(item.region).toLowerCase()] || item.region) : "";
       return `
         <a class="cat-card" href="/explorar?tipo=rutas&provincia_id=${item.id}">
           <div>
@@ -2089,6 +2115,7 @@
               <div class="cat-card-badges">
                 <span class="cat-shield" style="background: #334155;">${esc(item.codigo || "EC")}</span>
                 <span class="cat-type-tag">Provincia</span>
+                ${regionTag ? `<span class="cat-type-tag is-metro">${esc(regionTag)}</span>` : ""}
               </div>
             </div>
             <div style="margin-top: 11px;">
@@ -2407,12 +2434,19 @@
       if (val.startsWith("ciudad:")) {
         state.ciudad_id = val.slice(7);
         state.provincia_id = "";
+        state.region = "";
       } else if (val.startsWith("provincia:")) {
         state.provincia_id = val.slice(10);
         state.ciudad_id = "";
+        state.region = "";
+      } else if (val.startsWith("region:")) {
+        state.region = val.slice(7);
+        state.ciudad_id = "";
+        state.provincia_id = "";
       } else {
         state.ciudad_id = "";
         state.provincia_id = "";
+        state.region = "";
       }
       state.page = 1;
       fetchCatalog(true, false);
@@ -2486,6 +2520,7 @@
       if (key === "provincia_id") {
         state.provincia_id = state.provincia_id === val ? "" : val;
         state.ciudad_id = "";
+        state.region = "";
       } else {
         if (String(state.filters[key] || "") === val) {
           delete state.filters[key];
@@ -2507,6 +2542,7 @@
 
     activePills.addEventListener("click", (ev) => {
       if (ev.target.id === "clear-all-pills") {
+        state.region = "";
         state.ciudad_id = "";
         state.provincia_id = "";
         state.q = "";
@@ -2520,6 +2556,7 @@
       const kind = btn.getAttribute("data-remove-kind");
       const key = btn.getAttribute("data-remove-key");
       if (kind === "geo") {
+        state.region = "";
         state.ciudad_id = "";
         state.provincia_id = "";
       } else if (kind === "q") {

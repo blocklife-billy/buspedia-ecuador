@@ -93,6 +93,7 @@ export default {
             nombre,
             codigo,
             slug,
+            region,
             descripcion,
             creado_en
           FROM provincias
