@@ -1186,7 +1186,8 @@
       metrovia: { label: "Metrovía", color: "#7c3aed", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
       alimentadores: { label: "Alimentadores", color: "#0284c7", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.58 },
       urbano: { label: "Urbano", color: "#475569", tier: "secondary", defaultOn: false, weight: 2.1, opacity: 0.55 },
-      "valles-rural": { label: "Valles y Rural", color: "#65a30d", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.62 }
+      "valles-rural": { label: "Valles y Rural", color: "#65a30d", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.62 },
+      planificadas: { label: "Planificadas", color: "#b45309", tier: "secondary", defaultOn: false, weight: 2.6, opacity: 0.78, dashArray: "6 6" }
     };
 
     const CORRIDOR_ORDER = [
@@ -1197,7 +1198,8 @@
       "metrovia",
       "alimentadores",
       "urbano",
-      "valles-rural"
+      "valles-rural",
+      "planificadas"
     ];
 
     let map = null;
@@ -1238,6 +1240,9 @@
     }
 
     function classifyCorridor(ruta) {
+      const estado = normalizeSearch(ruta.estado || "");
+      if (estado.includes("planific") || estado.includes("proyect")) return "planificadas";
+
       const tipo = normalizeSearch(ruta.tipo_ruta || "");
       const slug = normalizeSearch(ruta.slug || "");
       const name = normalizeSearch(ruta.nombre || "");
@@ -1271,13 +1276,14 @@
 
     function getBaseStyle(entry) {
       const meta = CORRIDOR_META[entry.corridor] || CORRIDOR_META.urbano;
+      const dashArray = meta.dashArray || null;
       if (spotlightEntry) {
         if (entry === spotlightEntry) {
-          return { color: meta.color, weight: 5.5, opacity: 1 };
+          return { color: meta.color, weight: 5.5, opacity: 1, dashArray };
         }
-        return { color: meta.color, weight: Math.max(1.5, meta.weight * 0.65), opacity: 0.14 };
+        return { color: meta.color, weight: Math.max(1.5, meta.weight * 0.65), opacity: 0.14, dashArray };
       }
-      return { color: meta.color, weight: meta.weight, opacity: meta.opacity };
+      return { color: meta.color, weight: meta.weight, opacity: meta.opacity, dashArray };
     }
 
     function ensureLayer(entry) {
