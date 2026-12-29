@@ -2091,6 +2091,88 @@ export default {
 
     }
 
+    // API：社区数据核实与纠错提交（POST /api/reportes）
+    if (request.method === "POST" && url.pathname === "/api/reportes") {
+      try {
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== "object") {
+          return jsonResponse({ success: false, error: "Cuerpo JSON inválido" }, 400);
+        }
+
+        // Silent honeypot for spam bots
+        if (String(body.website || "").trim().length > 0) {
+          return jsonResponse({ success: true, data: { id: 0, estado: "pendiente" } });
+        }
+
+        const allowedTipos = new Set(["ruta", "parada", "autobus", "empresa", "sugerencia"]);
+        const tipo = allowedTipos.has(String(body.tipo || "").trim())
+          ? String(body.tipo).trim()
+          : "ruta";
+        const ciudad = String(body.ciudad || "").trim().slice(0, 80) || null;
+        const referencia = String(body.referencia || "").trim().slice(0, 180) || null;
+        const rutaIdRaw = Number(body.ruta_id);
+        const rutaId = Number.isInteger(rutaIdRaw) && rutaIdRaw > 0 ? rutaIdRaw : null;
+        const urlPagina = String(body.url_pagina || "").trim().slice(0, 300) || null;
+        const descripcion = String(body.descripcion || "").trim().slice(0, 2000);
+        const fuente = String(body.fuente || "").trim().slice(0, 260) || null;
+        const autor = String(body.autor || "").trim().slice(0, 80) || null;
+
+        if (descripcion.length < 8) {
+          return jsonResponse(
+            { success: false, error: "Describe el error o dato correcto con al menos 8 caracteres." },
+            400
+          );
+        }
+
+        const insertRes = await env.DB.prepare(`
+          INSERT INTO reportes_comunidad
+            (tipo, ciudad, referencia, ruta_id, url_pagina, descripcion, fuente, autor, estado)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pendiente')
+        `)
+          .bind(tipo, ciudad, referencia, rutaId, urlPagina, descripcion, fuente, autor)
+          .run();
+
+        return jsonResponse(
+          {
+            success: true,
+            data: {
+              id: insertRes.meta?.last_row_id || null,
+              estado: "pendiente"
+            }
+          },
+          201
+        );
+      } catch (error) {
+        return jsonResponse({ success: false, error: error.message }, 500);
+      }
+    }
+
+    // API：查看近期社区纠错列表（GET /api/reportes）
+    if (request.method === "GET" && url.pathname === "/api/reportes") {
+      try {
+        const estado = (url.searchParams.get("estado") || "").trim();
+        const limitRaw = Number(url.searchParams.get("limit") || 30);
+        const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(1, Math.trunc(limitRaw)), 100) : 30;
+
+        let sql = `
+          SELECT id, tipo, ciudad, referencia, ruta_id, url_pagina, descripcion, fuente, autor, estado, creado_en
+          FROM reportes_comunidad
+        `;
+        const params = [];
+        if (estado) {
+          sql += ` WHERE estado = ?`;
+          params.push(estado);
+        }
+        sql += ` ORDER BY id DESC LIMIT ?`;
+        params.push(limit);
+
+        const res = await env.DB.prepare(sql).bind(...params).all();
+        return jsonResponse({ success: true, data: res.results || [] });
+      } catch (error) {
+        return jsonResponse({ success: false, error: error.message }, 500);
+      }
+    }
+
     // 前端：Autobús详情页
     if (
       request.method === "GET" &&
