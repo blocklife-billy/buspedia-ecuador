@@ -15,6 +15,7 @@
   >
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/gallery.css">
+  <link rel="stylesheet" href="/feedback.css">
 
   <style>
     .route-page {
@@ -970,6 +971,9 @@
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
+        <button type="button" id="route-nav-report-btn" class="bp-nav-report-btn">
+          Reportar error
+        </button>
       </nav>
     </div>
   </header>
@@ -996,6 +1000,13 @@
                     <span class="route-status-dot"></span>
                     <span>---</span>
                   </span>
+                  <button
+                    type="button"
+                    id="route-hero-report-btn"
+                    style="margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11.5px; font-weight:750; cursor:pointer;"
+                  >
+                    📝 Reportar error en esta ruta
+                  </button>
                 </div>
                 <h2 id="route-title" class="route-title">Cargando...</h2>
                 <div id="route-endpoints" class="route-endpoints"></div>
@@ -1035,6 +1046,7 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
+  <script src="/feedback.js"></script>
 
   <!-- Leaflet PolylineOffset Plugin -->
   <script src="https://unpkg.com/leaflet-polylineoffset@1.1.1/leaflet.polylineoffset.js"></script>
@@ -1545,6 +1557,20 @@
       }
 
       const estado = route.estado || "sin estado";
+      const openRouteReport = () => {
+        if (!window.BuspediaFeedback) return;
+        const code = route.nombre_corto || `#${route.id}`;
+        window.BuspediaFeedback.open({
+          tipo: "ruta",
+          ruta_id: route.id,
+          ciudad: route.ciudad || "Quito",
+          referencia: `${code} · ${route.nombre || ""}`.trim()
+        });
+      };
+      const heroReportBtn = document.getElementById("route-hero-report-btn");
+      const navReportBtn = document.getElementById("route-nav-report-btn");
+      if (heroReportBtn) heroReportBtn.onclick = openRouteReport;
+      if (navReportBtn) navReportBtn.onclick = openRouteReport;
       const estadoNorm = estado.toLowerCase();
       routeStatus.classList.remove("is-error", "is-planned", "is-retired");
       if (estadoNorm.includes("planific") || estadoNorm.includes("proyect")) {
