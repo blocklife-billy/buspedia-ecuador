@@ -149,9 +149,34 @@
       text-transform: uppercase;
     }
 
+    .route-status.is-planned {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .route-status.is-retired {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
     .route-status.is-error {
       background: #fef2f2;
       color: #b91c1c;
+    }
+
+    .route-planned-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 13px;
+      line-height: 1.5;
     }
 
     .route-status-dot {
@@ -1520,7 +1545,13 @@
       }
 
       const estado = route.estado || "sin estado";
-      routeStatus.classList.remove("is-error");
+      const estadoNorm = estado.toLowerCase();
+      routeStatus.classList.remove("is-error", "is-planned", "is-retired");
+      if (estadoNorm.includes("planific") || estadoNorm.includes("proyect")) {
+        routeStatus.classList.add("is-planned");
+      } else if (estadoNorm.includes("inactiv") || estadoNorm.includes("retir") || estadoNorm.includes("suspend")) {
+        routeStatus.classList.add("is-retired");
+      }
       routeStatus.innerHTML = `
         <span class="route-status-dot"></span>
         <span>${escapeHtml(estado)}</span>
@@ -1573,6 +1604,18 @@
       const hasStops = Boolean(routeStops);
 
       let html = "";
+
+      if (estadoNorm.includes("planific") || estadoNorm.includes("proyect")) {
+        html += `
+          <div class="route-planned-notice" role="status">
+            <span>📌</span>
+            <div>
+              <strong>Ruta en planificación (Reestructuración DMQ 2025):</strong>
+              esta línea proviene del plan de reestructuración del transporte público de Quito y su trazado o asignación operativa puede estar sujeto a cambios antes de entrar en servicio regular.
+            </div>
+          </div>
+        `;
+      }
 
       if (hasMap || hasStops) {
         html += `
