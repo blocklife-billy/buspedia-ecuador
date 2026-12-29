@@ -793,9 +793,11 @@
       white-space: nowrap;
     }
 
-    .cat-status.is-preserved {
+    .cat-status.is-preserved,
+    .cat-status.is-planned {
       background: #fffbeb;
       color: #b45309;
+      border: 1px solid #fde68a;
     }
 
     .cat-status.is-retired {
@@ -1545,6 +1547,7 @@
 
     function getStatusClass(estado) {
       const e = norm(estado);
+      if (e.includes("planific") || e.includes("proyect")) return "is-planned";
       if (e.includes("preserv") || e.includes("museo")) return "is-preserved";
       if (e.includes("retir") || e.includes("inactiv") || e.includes("baja")) return "is-retired";
       return "";
