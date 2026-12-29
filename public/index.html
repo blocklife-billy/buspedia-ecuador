@@ -13,6 +13,7 @@
     crossorigin=""
   >
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/feedback.css">
 
   <style>
     .home-page {
@@ -818,6 +819,101 @@
       line-height: 1.45;
     }
 
+    /* Community Verification / Error Report Banner */
+    .home-feedback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(11, 92, 171, 0.06);
+    }
+
+    .home-feedback-copy {
+      max-width: 680px;
+    }
+
+    .home-feedback-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .home-feedback-title {
+      margin: 8px 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.015em;
+    }
+
+    .home-feedback-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .home-feedback-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .home-feedback-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      border: none;
+      background: #0b5cab;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(11, 92, 171, 0.22);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .home-feedback-btn-primary:hover {
+      background: #094a8a;
+      transform: translateY(-1px);
+    }
+
+    .home-feedback-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .home-feedback-btn-secondary:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+    }
+
     @media (max-width: 1020px) {
       .home-hero-body {
         grid-template-columns: 1fr;
@@ -893,6 +989,9 @@
         <a href="/" class="active">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="#mapa">Mapa</a>
+        <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
+          Reportar / Corregir
+        </button>
       </nav>
     </div>
   </header>
@@ -1035,9 +1134,6 @@
                   <button type="button" id="map-route-search-clear" class="map-route-search-clear" aria-label="Limpiar búsqueda">×</button>
                   <div id="map-route-dropdown" class="map-route-dropdown" role="listbox"></div>
                 </div>
-                <button type="button" id="map-basemap-btn" class="map-basemap-btn" title="Cambiar estilo del mapa base">
-                  🗺️ Mapa claro
-                </button>
               </div>
             </div>
             <div id="map-corridor-pills" class="map-corridor-pills" aria-label="Filtros de corredor en el mapa"></div>
@@ -1051,6 +1147,33 @@
               <button type="button" id="map-btn-all" class="map-mini-btn">Mostrar todo</button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- COMMUNITY VERIFICATION & ERROR REPORT BANNER -->
+      <section class="home-feedback-banner" aria-label="Verificación colaborativa de datos">
+        <div class="home-feedback-copy">
+          <span class="home-feedback-kicker">Verificación colaborativa</span>
+          <h2 class="home-feedback-title">¿Encontraste un trazado incorrecto, una parada faltante o un error en los datos?</h2>
+          <p class="home-feedback-desc">
+            Buspedia Ecuador está en verificación activa junto a la comunidad. Si detectas rutas mal trazadas, paradas desactualizadas, flotas o frecuencias que corregir, envíanos un reporte en segundos (no requiere registro).
+          </p>
+        </div>
+        <div class="home-feedback-actions">
+          <button
+            type="button"
+            class="home-feedback-btn-primary"
+            onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })"
+          >
+            📝 Reportar error o corregir datos
+          </button>
+          <button
+            type="button"
+            class="home-feedback-btn-secondary"
+            onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tab: 'list' })"
+          >
+            Ver reportes recientes
+          </button>
         </div>
       </section>
 
@@ -1174,6 +1297,7 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
+  <script src="/feedback.js"></script>
 
   <script>
     const API_BASE = "/api";
@@ -1204,9 +1328,6 @@
 
     let map = null;
     let canvasRenderer = null;
-    let lightTileLayer = null;
-    let osmTileLayer = null;
-    let activeBasemap = "light";
     const allRouteEntries = [];
     const corridorEnabled = {};
     const cityCoords = {};
@@ -1585,31 +1706,12 @@
       syncMapLayersAndPills();
     }
 
-    function toggleBasemap() {
-      if (!map || !lightTileLayer || !osmTileLayer) return;
-      const btn = document.getElementById("map-basemap-btn");
-      if (activeBasemap === "light") {
-        map.removeLayer(lightTileLayer);
-        osmTileLayer.addTo(map);
-        activeBasemap = "osm";
-        if (btn) btn.textContent = "🗺️ OSM estándar";
-      } else {
-        map.removeLayer(osmTileLayer);
-        lightTileLayer.addTo(map);
-        activeBasemap = "light";
-        if (btn) btn.textContent = "🗺️ Mapa claro";
-      }
-    }
-
     function setupMapSearchAndActions() {
       const input = document.getElementById("map-route-search-input");
       const clearBtn = document.getElementById("map-route-search-clear");
       const dropdown = document.getElementById("map-route-dropdown");
-      const basemapBtn = document.getElementById("map-basemap-btn");
       const btnTrunks = document.getElementById("map-btn-trunks");
       const btnAll = document.getElementById("map-btn-all");
-
-      if (basemapBtn) basemapBtn.addEventListener("click", toggleBasemap);
 
       if (btnTrunks) {
         btnTrunks.addEventListener("click", () => {
@@ -1737,18 +1839,11 @@
       canvasRenderer = L.canvas({ padding: 0.5, tolerance: 8 });
       map = L.map("map", { preferCanvas: true }).setView([-0.195, -78.495], 12);
 
-      lightTileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 19,
-        subdomains: "abcd",
-        attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
-      });
-
-      osmTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors"
-      });
+      }).addTo(map);
 
-      lightTileLayer.addTo(map);
       resetCorridorDefaults(false);
       setupMapSearchAndActions();
       loadCitiesOnMap();
