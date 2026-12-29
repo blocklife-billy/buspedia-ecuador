@@ -380,6 +380,17 @@
       padding: 12px 16px;
       background: #f8fafc;
       border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .map-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .map-city-pills,
@@ -388,6 +399,174 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
+    }
+
+    .map-toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+
+    .map-route-search {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+      min-width: 200px;
+    }
+
+    .map-route-search-input {
+      width: 100%;
+      padding: 7px 30px 7px 32px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .map-route-search-input:focus {
+      border-color: #0b5cab;
+      box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12);
+    }
+
+    .map-route-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .map-route-search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-route-search-clear.visible {
+      display: inline-flex;
+    }
+
+    .map-route-dropdown {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      max-height: 280px;
+      overflow-y: auto;
+      z-index: 1200;
+      display: none;
+    }
+
+    .map-route-dropdown.open {
+      display: block;
+    }
+
+    .map-route-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .map-route-option:last-child {
+      border-bottom: none;
+    }
+
+    .map-route-option:hover {
+      background: #f1f5f9;
+    }
+
+    .map-route-option-code {
+      flex-shrink: 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 42px;
+      text-align: center;
+    }
+
+    .map-route-option-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .map-route-option-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-route-option-meta {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .map-route-empty {
+      padding: 12px;
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .map-basemap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .map-basemap-btn:hover {
+      border-color: #94a3b8;
+      color: #0f172a;
     }
 
     .map-city-btn {
@@ -416,13 +595,29 @@
       color: #ffffff;
     }
 
+    .map-tier-divider {
+      width: 1px;
+      height: 18px;
+      background: #cbd5e1;
+      margin: 0 2px;
+    }
+
+    .map-tier-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-right: 2px;
+    }
+
     .corridor-toggle-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       padding: 5px 10px;
       border-radius: 999px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
       font-size: 12px;
@@ -431,15 +626,20 @@
       transition: all 0.14s ease;
     }
 
+    .corridor-toggle-btn:hover {
+      border-color: #94a3b8;
+    }
+
     .corridor-toggle-btn.is-off {
-      opacity: 0.45;
+      opacity: 0.56;
       background: #f1f5f9;
-      text-decoration: line-through;
+      border-style: dashed;
+      color: #475569;
     }
 
     .corridor-swatch {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       flex-shrink: 0;
     }
@@ -450,9 +650,103 @@
       font-weight: 750;
     }
 
+    .map-spotlight-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+
+    .map-spotlight-bar.active {
+      display: flex;
+    }
+
+    .map-spotlight-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .map-spotlight-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .map-spotlight-link {
+      color: #0b5cab;
+      font-weight: 750;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .map-spotlight-link:hover {
+      text-decoration: underline;
+    }
+
+    .map-spotlight-exit {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      color: #1e3a8a;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-spotlight-exit:hover {
+      background: #dbeafe;
+    }
+
+    .map-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 16px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .map-status-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-mini-btn {
+      padding: 3px 9px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-mini-btn:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+    }
+
     #map {
       width: 100%;
-      height: 520px;
+      height: 540px;
       z-index: 1;
     }
 
@@ -723,12 +1017,40 @@
 
         <div class="home-map-card">
           <div class="home-map-toolbar">
-            <div id="map-city-pills" class="map-city-pills">
-              <button type="button" class="map-city-btn" data-city-focus="ecuador">Todo Ecuador</button>
+            <div class="map-toolbar-top">
+              <div id="map-city-pills" class="map-city-pills">
+                <button type="button" class="map-city-btn" data-city-focus="ecuador">Todo Ecuador</button>
+              </div>
+              <div class="map-toolbar-controls">
+                <div class="map-route-search">
+                  <svg class="map-route-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input
+                    type="text"
+                    id="map-route-search-input"
+                    class="map-route-search-input"
+                    placeholder="Destacar una ruta (ej. 61, 162, E1, CA-7)..."
+                    autocomplete="off"
+                    aria-label="Destacar una ruta en el mapa"
+                  >
+                  <button type="button" id="map-route-search-clear" class="map-route-search-clear" aria-label="Limpiar búsqueda">×</button>
+                  <div id="map-route-dropdown" class="map-route-dropdown" role="listbox"></div>
+                </div>
+                <button type="button" id="map-basemap-btn" class="map-basemap-btn" title="Cambiar estilo del mapa base">
+                  🗺️ Mapa claro
+                </button>
+              </div>
             </div>
             <div id="map-corridor-pills" class="map-corridor-pills" aria-label="Filtros de corredor en el mapa"></div>
+            <div id="map-spotlight-bar" class="map-spotlight-bar" aria-live="polite"></div>
           </div>
           <div id="map" aria-label="Mapa interactivo de Buspedia Ecuador"></div>
+          <div class="map-status-bar">
+            <span id="map-status-text">Cargando red de corredores y rutas...</span>
+            <div class="map-status-actions">
+              <button type="button" id="map-btn-trunks" class="map-mini-btn">Solo troncales</button>
+              <button type="button" id="map-btn-all" class="map-mini-btn">Mostrar todo</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -857,19 +1179,37 @@
     const API_BASE = "/api";
 
     const CORRIDOR_META = {
-      trolebus: { label: "Trolebús", color: "#0f766e" },
-      ecovia: { label: "Ecovía", color: "#dc2626" },
-      "central-norte": { label: "Central Norte", color: "#0b5cab" },
-      "sur-occidental": { label: "Sur Occidental", color: "#d97706" },
-      metrovia: { label: "Metrovía", color: "#7c3aed" },
-      urbano: { label: "Urbano", color: "#334155" }
+      trolebus: { label: "Trolebús", color: "#0f766e", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
+      ecovia: { label: "Ecovía", color: "#dc2626", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
+      "central-norte": { label: "Central Norte", color: "#0b5cab", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
+      "sur-occidental": { label: "Sur Occidental", color: "#d97706", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
+      metrovia: { label: "Metrovía", color: "#7c3aed", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
+      alimentadores: { label: "Alimentadores", color: "#0284c7", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.58 },
+      urbano: { label: "Urbano", color: "#475569", tier: "secondary", defaultOn: false, weight: 2.1, opacity: 0.55 },
+      "valles-rural": { label: "Valles y Rural", color: "#65a30d", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.62 }
     };
 
+    const CORRIDOR_ORDER = [
+      "trolebus",
+      "ecovia",
+      "central-norte",
+      "sur-occidental",
+      "metrovia",
+      "alimentadores",
+      "urbano",
+      "valles-rural"
+    ];
+
     let map = null;
+    let canvasRenderer = null;
+    let lightTileLayer = null;
+    let osmTileLayer = null;
+    let activeBasemap = "light";
     const allRouteEntries = [];
     const corridorEnabled = {};
     const cityCoords = {};
     let activeCityFocus = "ecuador";
+    let spotlightEntry = null;
 
     function escapeHtml(value) {
       if (value === null || value === undefined) return "";
@@ -881,6 +1221,14 @@
         .replaceAll("'", "&#039;");
     }
 
+    function normalizeSearch(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
     async function apiFetch(endpoint) {
       const response = await fetch(`${API_BASE}${endpoint}`);
       if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
@@ -890,15 +1238,187 @@
     }
 
     function classifyCorridor(ruta) {
-      const slug = String(ruta.slug || "").toLowerCase();
-      const name = String(ruta.nombre || "").toLowerCase();
-      if (slug.startsWith("trolebus") || name.includes("troleb")) return "trolebus";
-      if (slug.startsWith("ecovia") || name.includes("ecov")) return "ecovia";
-      if (slug.startsWith("central-norte") || name.includes("central norte")) return "central-norte";
-      if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) return "sur-occidental";
-      if (slug.startsWith("metrovia") || name.includes("metrov")) return "metrovia";
+      const tipo = normalizeSearch(ruta.tipo_ruta || "");
+      const slug = normalizeSearch(ruta.slug || "");
+      const name = normalizeSearch(ruta.nombre || "");
+
+      if (tipo.includes("alimentador")) return "alimentadores";
+      if (
+        tipo.includes("valle") ||
+        tipo.includes("intraprovincial") ||
+        tipo.includes("rural") ||
+        tipo.includes("parroquial")
+      ) {
+        return "valles-rural";
+      }
+
+      const isTrunkType = tipo.includes("troncal") || tipo.includes("brt");
+      if (slug.startsWith("metrovia") || name.includes("metrovia")) return "metrovia";
+      if (isTrunkType || !tipo) {
+        if (slug.startsWith("trolebus") || name.includes("trolebus")) return "trolebus";
+        if (slug.startsWith("ecovia") || name.includes("ecovia")) return "ecovia";
+        if (slug.startsWith("central-norte") || name.includes("central norte")) return "central-norte";
+        if (slug.startsWith("sur-occidental") || name.includes("sur occidental")) return "sur-occidental";
+      }
       return "urbano";
     }
+
+    function resetCorridorDefaults(showAll = false) {
+      CORRIDOR_ORDER.forEach((key) => {
+        corridorEnabled[key] = showAll ? true : CORRIDOR_META[key].defaultOn;
+      });
+    }
+
+    function getBaseStyle(entry) {
+      const meta = CORRIDOR_META[entry.corridor] || CORRIDOR_META.urbano;
+      if (spotlightEntry) {
+        if (entry === spotlightEntry) {
+          return { color: meta.color, weight: 5.5, opacity: 1 };
+        }
+        return { color: meta.color, weight: Math.max(1.5, meta.weight * 0.65), opacity: 0.14 };
+      }
+      return { color: meta.color, weight: meta.weight, opacity: meta.opacity };
+    }
+
+    function ensureLayer(entry) {
+      if (entry.layer) return entry.layer;
+      if (!entry.rawGeojson) return null;
+      let geojsonData;
+      try {
+        geojsonData =
+          typeof entry.rawGeojson === "string"
+            ? JSON.parse(entry.rawGeojson)
+            : entry.rawGeojson;
+      } catch (err) {
+        entry.rawGeojson = null;
+        return null;
+      }
+
+      const ruta = entry.ruta;
+      const meta = CORRIDOR_META[entry.corridor] || CORRIDOR_META.urbano;
+      const code = ruta.nombre_corto || `#${ruta.id}`;
+
+      const routeLayer = L.geoJSON(geojsonData, {
+        renderer: canvasRenderer,
+        style: () => getBaseStyle(entry)
+      });
+
+      routeLayer.bindTooltip(`${code} · ${ruta.nombre || "Ruta"}`, {
+        sticky: true,
+        direction: "top",
+        opacity: 0.94
+      });
+
+      routeLayer.on("mouseover", () => {
+        if (spotlightEntry && spotlightEntry !== entry) return;
+        routeLayer.setStyle({
+          color: meta.color,
+          weight: Math.max(5, meta.weight + 1.4),
+          opacity: 1
+        });
+        if (routeLayer.bringToFront) routeLayer.bringToFront();
+      });
+
+      routeLayer.on("mouseout", () => {
+        routeLayer.setStyle(getBaseStyle(entry));
+      });
+
+      routeLayer.bindPopup(`
+        <div style="font-family: inherit; min-width: 210px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+            <span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: ${meta.color}; color: #fff; font-weight: 800; font-size: 12px;">
+              ${escapeHtml(code)}
+            </span>
+            <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">
+              ${escapeHtml(meta.label)}
+            </span>
+          </div>
+          <strong style="display: block; color: #0f172a; font-size: 14px; line-height: 1.3;">
+            ${escapeHtml(ruta.nombre || "Ruta")}
+          </strong>
+          ${
+            ruta.origen && ruta.destino
+              ? `<p style="margin: 5px 0 8px; font-size: 12px; color: #475569;">${escapeHtml(ruta.origen)} ⇄ ${escapeHtml(ruta.destino)}</p>`
+              : ""
+          }
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px;">
+            <a href="/rutas/${ruta.id}" style="display: inline-block; color: #0b5cab; font-weight: 750; text-decoration: none; font-size: 12.5px;">
+              Ver trazado y paradas →
+            </a>
+            <button type="button" onclick="window.__buspediaSpotlight(${ruta.id})" style="border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; padding: 3px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+              Enfocar
+            </button>
+          </div>
+        </div>
+      `);
+
+      entry.layer = routeLayer;
+      return routeLayer;
+    }
+
+    function updateSpotlightBar() {
+      const bar = document.getElementById("map-spotlight-bar");
+      if (!bar) return;
+      if (!spotlightEntry) {
+        bar.classList.remove("active");
+        bar.innerHTML = "";
+        return;
+      }
+      const r = spotlightEntry.ruta;
+      const meta = CORRIDOR_META[spotlightEntry.corridor] || CORRIDOR_META.urbano;
+      const code = r.nombre_corto || `#${r.id}`;
+      bar.classList.add("active");
+      bar.innerHTML = `
+        <div class="map-spotlight-info">
+          <span class="map-route-option-code" style="background: ${meta.color};">${escapeHtml(code)}</span>
+          <strong>${escapeHtml(r.nombre || "Ruta")}</strong>
+          <span style="color: #64748b; font-size: 12px;">(${escapeHtml(meta.label)})</span>
+        </div>
+        <div class="map-spotlight-actions">
+          <a href="/rutas/${r.id}" class="map-spotlight-link">Abrir ficha y paradas →</a>
+          <button type="button" id="map-spotlight-exit-btn" class="map-spotlight-exit">× Volver a la red</button>
+        </div>
+      `;
+      const exitBtn = document.getElementById("map-spotlight-exit-btn");
+      if (exitBtn) exitBtn.addEventListener("click", () => clearSpotlight());
+    }
+
+    function spotlightRouteById(routeId) {
+      const entry = allRouteEntries.find((e) => Number(e.ruta.id) === Number(routeId));
+      if (!entry) return;
+      spotlightEntry = entry;
+      if (activeCityFocus !== "ecuador" && entry.cityId && activeCityFocus !== entry.cityId) {
+        activeCityFocus = entry.cityId;
+        document.querySelectorAll(".map-city-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.cityFocus === activeCityFocus);
+        });
+      }
+      syncMapLayersAndPills();
+      const layer = ensureLayer(entry);
+      if (layer) {
+        if (!map.hasLayer(layer)) layer.addTo(map);
+        if (layer.bringToFront) layer.bringToFront();
+        const bounds = layer.getBounds();
+        if (bounds && bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+        }
+        layer.openPopup();
+      }
+      updateSpotlightBar();
+    }
+
+    function clearSpotlight() {
+      if (!spotlightEntry) return;
+      spotlightEntry = null;
+      const input = document.getElementById("map-route-search-input");
+      const clearBtn = document.getElementById("map-route-search-clear");
+      if (input) input.value = "";
+      if (clearBtn) clearBtn.classList.remove("visible");
+      updateSpotlightBar();
+      syncMapLayersAndPills();
+    }
+
+    window.__buspediaSpotlight = spotlightRouteById;
 
     async function loadStatistics() {
       try {
@@ -938,27 +1458,56 @@
       scopedEntries.forEach((e) => {
         counts[e.corridor] = (counts[e.corridor] || 0) + 1;
         if (corridorEnabled[e.corridor] === undefined) {
-          corridorEnabled[e.corridor] = true;
+          corridorEnabled[e.corridor] = CORRIDOR_META[e.corridor]?.defaultOn ?? false;
         }
       });
 
+      let visibleCount = 0;
+      let hiddenCount = 0;
+
       allRouteEntries.forEach((e) => {
         const inCity = activeCityFocus === "ecuador" || e.cityId === activeCityFocus;
-        const shouldShow = inCity && corridorEnabled[e.corridor] !== false;
-        const isOnMap = map.hasLayer(e.layer);
-        if (shouldShow && !isOnMap) e.layer.addTo(map);
-        else if (!shouldShow && isOnMap) map.removeLayer(e.layer);
+        const isSpotlight = spotlightEntry && e === spotlightEntry;
+        const shouldShow = isSpotlight || (inCity && corridorEnabled[e.corridor] === true);
+
+        if (inCity) {
+          if (shouldShow) visibleCount++;
+          else hiddenCount++;
+        }
+
+        if (shouldShow) {
+          const layer = ensureLayer(e);
+          if (layer) {
+            layer.setStyle(getBaseStyle(e));
+            if (!map.hasLayer(layer)) layer.addTo(map);
+          }
+        } else if (e.layer && map.hasLayer(e.layer)) {
+          map.removeLayer(e.layer);
+        }
       });
 
-      const pillsWrap = document.getElementById("map-corridor-pills");
-      if (!pillsWrap) return;
+      // Bring trunks & spotlight cleanly above secondary lines
+      allRouteEntries.forEach((e) => {
+        if (e.layer && map.hasLayer(e.layer) && CORRIDOR_META[e.corridor]?.tier === "trunk") {
+          if (e.layer.bringToFront) e.layer.bringToFront();
+        }
+      });
+      if (spotlightEntry?.layer && map.hasLayer(spotlightEntry.layer)) {
+        if (spotlightEntry.layer.bringToFront) spotlightEntry.layer.bringToFront();
+      }
 
-      const order = ["trolebus", "ecovia", "central-norte", "sur-occidental", "metrovia", "urbano"];
-      pillsWrap.innerHTML = order
-        .filter((key) => counts[key] > 0)
-        .map((key) => {
+      const pillsWrap = document.getElementById("map-corridor-pills");
+      if (pillsWrap) {
+        const trunkKeys = CORRIDOR_ORDER.filter(
+          (key) => counts[key] > 0 && CORRIDOR_META[key].tier === "trunk"
+        );
+        const secKeys = CORRIDOR_ORDER.filter(
+          (key) => counts[key] > 0 && CORRIDOR_META[key].tier === "secondary"
+        );
+
+        const renderPill = (key) => {
           const m = CORRIDOR_META[key];
-          const isOff = corridorEnabled[key] === false;
+          const isOff = corridorEnabled[key] !== true;
           return `
             <button type="button" class="corridor-toggle-btn ${isOff ? "is-off" : ""}" data-corridor="${key}">
               <span class="corridor-swatch" style="background: ${m.color};"></span>
@@ -966,26 +1515,53 @@
               <span class="corridor-count">(${counts[key]})</span>
             </button>
           `;
-        })
-        .join("");
+        };
 
-      pillsWrap.querySelectorAll(".corridor-toggle-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.dataset.corridor;
-          corridorEnabled[key] = corridorEnabled[key] === false ? true : false;
-          syncMapLayersAndPills();
+        let html = "";
+        if (trunkKeys.length > 0) {
+          html += `<span class="map-tier-label">Troncales</span>`;
+          html += trunkKeys.map(renderPill).join("");
+        }
+        if (trunkKeys.length > 0 && secKeys.length > 0) {
+          html += `<span class="map-tier-divider" aria-hidden="true"></span>`;
+        }
+        if (secKeys.length > 0) {
+          html += `<span class="map-tier-label">Capas extra</span>`;
+          html += secKeys.map(renderPill).join("");
+        }
+        pillsWrap.innerHTML = html;
+
+        pillsWrap.querySelectorAll(".corridor-toggle-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.corridor;
+            corridorEnabled[key] = corridorEnabled[key] !== true;
+            syncMapLayersAndPills();
+          });
         });
-      });
+      }
+
+      const statusEl = document.getElementById("map-status-text");
+      if (statusEl) {
+        const scopeName =
+          activeCityFocus === "ecuador"
+            ? "Todo Ecuador"
+            : (cityCoords[activeCityFocus]?.nombre || "esta ciudad");
+        if (spotlightEntry) {
+          statusEl.textContent = `Modo enfoque activo en ${scopeName} · Ruta destacada sobre la red.`;
+        } else if (hiddenCount > 0) {
+          statusEl.textContent = `Mostrando ${visibleCount} ruta(s) en ${scopeName} · ${hiddenCount} rutas secundarias ocultas (actívalas en «Capas extra» o busca una ruta arriba).`;
+        } else {
+          statusEl.textContent = `Mostrando todas las ${visibleCount} rutas con trazado en ${scopeName}.`;
+        }
+      }
     }
 
     function focusMapView(key, animate = true) {
       if (!map) return;
       activeCityFocus = key;
-
-      // Reset corridor toggles to enabled when switching city scope
-      Object.keys(corridorEnabled).forEach((k) => {
-        corridorEnabled[k] = true;
-      });
+      spotlightEntry = null;
+      updateSpotlightBar();
+      resetCorridorDefaults(false);
 
       document.querySelectorAll(".map-city-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.cityFocus === key);
@@ -1003,16 +1579,172 @@
       syncMapLayersAndPills();
     }
 
+    function toggleBasemap() {
+      if (!map || !lightTileLayer || !osmTileLayer) return;
+      const btn = document.getElementById("map-basemap-btn");
+      if (activeBasemap === "light") {
+        map.removeLayer(lightTileLayer);
+        osmTileLayer.addTo(map);
+        activeBasemap = "osm";
+        if (btn) btn.textContent = "🗺️ OSM estándar";
+      } else {
+        map.removeLayer(osmTileLayer);
+        lightTileLayer.addTo(map);
+        activeBasemap = "light";
+        if (btn) btn.textContent = "🗺️ Mapa claro";
+      }
+    }
+
+    function setupMapSearchAndActions() {
+      const input = document.getElementById("map-route-search-input");
+      const clearBtn = document.getElementById("map-route-search-clear");
+      const dropdown = document.getElementById("map-route-dropdown");
+      const basemapBtn = document.getElementById("map-basemap-btn");
+      const btnTrunks = document.getElementById("map-btn-trunks");
+      const btnAll = document.getElementById("map-btn-all");
+
+      if (basemapBtn) basemapBtn.addEventListener("click", toggleBasemap);
+
+      if (btnTrunks) {
+        btnTrunks.addEventListener("click", () => {
+          spotlightEntry = null;
+          updateSpotlightBar();
+          resetCorridorDefaults(false);
+          syncMapLayersAndPills();
+        });
+      }
+
+      if (btnAll) {
+        btnAll.addEventListener("click", () => {
+          spotlightEntry = null;
+          updateSpotlightBar();
+          resetCorridorDefaults(true);
+          syncMapLayersAndPills();
+        });
+      }
+
+      if (!input || !dropdown) return;
+
+      const renderMatches = (rawQuery) => {
+        const q = normalizeSearch(rawQuery);
+        if (clearBtn) clearBtn.classList.toggle("visible", rawQuery.length > 0 || !!spotlightEntry);
+        if (!q) {
+          dropdown.classList.remove("open");
+          dropdown.innerHTML = "";
+          return;
+        }
+
+        const pool =
+          activeCityFocus === "ecuador"
+            ? allRouteEntries
+            : allRouteEntries.filter((e) => e.cityId === activeCityFocus);
+
+        const scored = [];
+        for (const e of pool) {
+          const codeN = normalizeSearch(e.ruta.nombre_corto || "");
+          const nameN = normalizeSearch(e.ruta.nombre || "");
+          const origN = normalizeSearch(e.ruta.origen || "");
+          const destN = normalizeSearch(e.ruta.destino || "");
+          let score = 0;
+          if (codeN === q) score = 100;
+          else if (codeN.startsWith(q)) score = 75;
+          else if (codeN.includes(q)) score = 50;
+          else if (nameN.includes(q)) score = 40;
+          else if (origN.includes(q) || destN.includes(q)) score = 25;
+          if (score > 0) scored.push({ e, score });
+        }
+
+        scored.sort((a, b) => b.score - a.score || (a.e.ruta.nombre_corto || "").localeCompare(b.e.ruta.nombre_corto || "", "es", { numeric: true }));
+        const top = scored.slice(0, 12);
+
+        if (top.length === 0) {
+          dropdown.innerHTML = `<div class="map-route-empty">No se encontraron rutas con «${escapeHtml(rawQuery)}».</div>`;
+        } else {
+          dropdown.innerHTML = top
+            .map(({ e }) => {
+              const r = e.ruta;
+              const meta = CORRIDOR_META[e.corridor] || CORRIDOR_META.urbano;
+              const code = r.nombre_corto || `#${r.id}`;
+              return `
+                <button type="button" class="map-route-option" data-route-id="${r.id}">
+                  <span class="map-route-option-code" style="background: ${meta.color};">${escapeHtml(code)}</span>
+                  <span class="map-route-option-text">
+                    <span class="map-route-option-name">${escapeHtml(r.nombre || "Ruta")}</span>
+                    <span class="map-route-option-meta">${escapeHtml(meta.label)}${r.ciudad ? ` · ${escapeHtml(r.ciudad)}` : ""}</span>
+                  </span>
+                </button>
+              `;
+            })
+            .join("");
+
+          dropdown.querySelectorAll(".map-route-option").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = Number(btn.dataset.routeId);
+              const hit = allRouteEntries.find((x) => Number(x.ruta.id) === id);
+              if (hit) {
+                input.value = `${hit.ruta.nombre_corto || ""} ${hit.ruta.nombre || ""}`.trim();
+              }
+              dropdown.classList.remove("open");
+              spotlightRouteById(id);
+            });
+          });
+        }
+        dropdown.classList.add("open");
+      };
+
+      input.addEventListener("input", () => renderMatches(input.value));
+      input.addEventListener("focus", () => {
+        if (input.value.trim()) renderMatches(input.value);
+      });
+      input.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+          dropdown.classList.remove("open");
+          if (spotlightEntry) clearSpotlight();
+        } else if (ev.key === "Enter") {
+          const first = dropdown.querySelector(".map-route-option");
+          if (first) {
+            ev.preventDefault();
+            first.click();
+          }
+        }
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          input.value = "";
+          dropdown.classList.remove("open");
+          clearBtn.classList.remove("visible");
+          clearSpotlight();
+        });
+      }
+
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest(".map-route-search")) {
+          dropdown.classList.remove("open");
+        }
+      });
+    }
+
     function initializeMap() {
       if (typeof L === "undefined") return;
 
-      map = L.map("map").setView([-0.195, -78.495], 12);
+      canvasRenderer = L.canvas({ padding: 0.5, tolerance: 8 });
+      map = L.map("map", { preferCanvas: true }).setView([-0.195, -78.495], 12);
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      lightTileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        maxZoom: 19,
+        subdomains: "abcd",
+        attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+      });
+
+      osmTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors"
-      }).addTo(map);
+      });
 
+      lightTileLayer.addTo(map);
+      resetCorridorDefaults(false);
+      setupMapSearchAndActions();
       loadCitiesOnMap();
       loadRoutesOnMap();
     }
@@ -1086,63 +1818,21 @@
 
         rutas.forEach((ruta) => {
           if (!ruta.geometria_geojson) return;
-          let geojsonData;
-          try {
-            geojsonData =
-              typeof ruta.geometria_geojson === "string"
-                ? JSON.parse(ruta.geometria_geojson)
-                : ruta.geometria_geojson;
-          } catch (err) {
-            return;
-          }
-
           const corridor = classifyCorridor(ruta);
-          const meta = CORRIDOR_META[corridor] || CORRIDOR_META.urbano;
-
-          const routeLayer = L.geoJSON(geojsonData, {
-            style: {
-              color: meta.color,
-              weight: 4,
-              opacity: 0.85
-            }
-          });
-
-          const code = ruta.nombre_corto || `#${ruta.id}`;
-          routeLayer.bindPopup(`
-            <div style="font-family: inherit; min-width: 190px;">
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                <span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: ${meta.color}; color: #fff; font-weight: 800; font-size: 12px;">
-                  ${escapeHtml(code)}
-                </span>
-                <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">
-                  ${escapeHtml(meta.label)}
-                </span>
-              </div>
-              <strong style="display: block; color: #0f172a; font-size: 14px; line-height: 1.3;">
-                ${escapeHtml(ruta.nombre || "Ruta")}
-              </strong>
-              ${
-                ruta.origen && ruta.destino
-                  ? `<p style="margin: 5px 0 8px; font-size: 12px; color: #475569;">${escapeHtml(ruta.origen)} ⇄ ${escapeHtml(ruta.destino)}</p>`
-                  : ""
-              }
-              <a href="/rutas/${ruta.id}" style="display: inline-block; color: #0b5cab; font-weight: 750; text-decoration: none; font-size: 12.5px;">
-                Ver trazado y paradas →
-              </a>
-            </div>
-          `);
-
           allRouteEntries.push({
             ruta,
             cityId: String(ruta.ciudad_id || ""),
             corridor,
-            layer: routeLayer
+            rawGeojson: ruta.geometria_geojson,
+            layer: null
           });
         });
 
         syncMapLayersAndPills();
       } catch (error) {
         console.error("Error cargando rutas en el mapa:", error);
+        const statusEl = document.getElementById("map-status-text");
+        if (statusEl) statusEl.textContent = "No se pudieron cargar las rutas del mapa.";
       }
     }
 
