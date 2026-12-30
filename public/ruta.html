@@ -475,13 +475,15 @@
       box-shadow: 0 4px 12px rgba(11, 92, 171, 0.22);
     }
 
-    .stops-tab-btn.active[data-direction="sur"] {
+    .stops-tab-btn.active[data-direction="sur"],
+    .stops-tab-btn.active[data-direction="ida"] {
       background: #e11d48;
       border-color: #e11d48;
       box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24);
     }
 
-    .stops-tab-btn.active[data-direction="norte"] {
+    .stops-tab-btn.active[data-direction="norte"],
+    .stops-tab-btn.active[data-direction="retorno"] {
       background: #0284c7;
       border-color: #0284c7;
       box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
@@ -554,11 +556,13 @@
       z-index: 0;
     }
 
-    .stops-timeline[data-direction="sur"]::before {
+    .stops-timeline[data-direction="sur"]::before,
+    .stops-timeline[data-direction="ida"]::before {
       background: linear-gradient(180deg, rgba(225, 29, 72, 0.35), rgba(225, 29, 72, 0.15));
     }
 
-    .stops-timeline[data-direction="norte"]::before {
+    .stops-timeline[data-direction="norte"]::before,
+    .stops-timeline[data-direction="retorno"]::before {
       background: linear-gradient(180deg, rgba(2, 132, 199, 0.35), rgba(2, 132, 199, 0.15));
     }
 
@@ -601,12 +605,14 @@
       transition: transform 0.15s ease;
     }
 
-    .stops-timeline[data-direction="sur"] .stop-node {
+    .stops-timeline[data-direction="sur"] .stop-node,
+    .stops-timeline[data-direction="ida"] .stop-node {
       border-color: #e11d48;
       color: #e11d48;
     }
 
-    .stops-timeline[data-direction="norte"] .stop-node {
+    .stops-timeline[data-direction="norte"] .stop-node,
+    .stops-timeline[data-direction="retorno"] .stop-node {
       border-color: #0284c7;
       color: #0284c7;
     }
@@ -617,7 +623,8 @@
       color: #ffffff;
     }
 
-    .stops-timeline[data-direction="norte"] .stop-node.terminal {
+    .stops-timeline[data-direction="norte"] .stop-node.terminal,
+    .stops-timeline[data-direction="retorno"] .stop-node.terminal {
       background: #0284c7;
       border-color: #0284c7;
       color: #ffffff;
@@ -1306,16 +1313,49 @@
       }).addTo(routeMapInstance);
 
       routeFitBoundsTarget = null;
+      window.routeDirectionLayers = {};
+
+      const normalizeSentidoKey = (raw) => {
+        const s = String(raw || "").toLowerCase();
+        if (s === "sur" || s === "ida") return "ida";
+        if (s === "norte" || s === "retorno") return "retorno";
+        return s || "unico";
+      };
+
+      window.updateRoutePolylineEmphasis = function(activeDir) {
+        const layersMap = window.routeDirectionLayers || {};
+        const activeKey = normalizeSentidoKey(activeDir);
+        const entries = Object.entries(layersMap);
+        if (entries.length < 2) return;
+        entries.forEach(([key, arr]) => {
+          const isAct = (key === activeKey);
+          arr.forEach((lyr) => {
+            if (lyr.setStyle) {
+              lyr.setStyle({ weight: isAct ? 5 : 3.5, opacity: isAct ? 0.95 : 0.45 });
+            }
+            if (isAct && lyr.bringToFront) lyr.bringToFront();
+          });
+        });
+        if (stopsMarkersLayer && stopsMarkersLayer.eachLayer) {
+          stopsMarkersLayer.eachLayer((m) => { if (m.bringToFront) m.bringToFront(); });
+        }
+      };
 
       if (geojsonData) {
+        const resolveFeatureColor = (feature) => {
+          let color = "#0b5cab";
+          if (feature && feature.properties) {
+            const s = String(feature.properties.sentido || "").toLowerCase();
+            if (feature.properties.color) color = feature.properties.color;
+            else if (s === "sur" || s === "ida") color = "#e11d48";
+            else if (s === "norte" || s === "retorno") color = "#0284c7";
+          }
+          return color;
+        };
+
         const routeLayer = L.geoJSON(geojsonData, {
           style: (feature) => {
-            let color = "#0b5cab";
-            if (feature && feature.properties) {
-              if (feature.properties.color) color = feature.properties.color;
-              else if (feature.properties.sentido === "sur") color = "#e11d48";
-              else if (feature.properties.sentido === "norte") color = "#0284c7";
-            }
+            const color = resolveFeatureColor(feature);
             return {
               color: color,
               weight: 4.5,
@@ -1325,8 +1365,11 @@
             };
           },
           onEachFeature: (feature, layer) => {
+            const sKey = normalizeSentidoKey(feature?.properties?.sentido);
+            if (!window.routeDirectionLayers[sKey]) window.routeDirectionLayers[sKey] = [];
+            window.routeDirectionLayers[sKey].push(layer);
             if (feature.properties && feature.properties.nombre) {
-              const sentidoColor = feature.properties.color || "#0b5cab";
+              const sentidoColor = resolveFeatureColor(feature);
               layer.bindPopup(`
                 <div style="font-family: inherit; font-size: 13px; font-weight: 700; color: ${sentidoColor};">
                   ${escapeHtml(feature.properties.nombre)}
@@ -1346,6 +1389,7 @@
       if (routeStops && routeStops.directions.length > 0) {
         const dirToActivate = initialDirection || routeStops.directions[0];
         updateMapStopsLayer(dirToActivate);
+        window.updateRoutePolylineEmphasis(dirToActivate);
 
         if (!routeFitBoundsTarget) {
           const allLatLngs = routeStops.directions.flatMap((dir) =>
@@ -1392,6 +1436,7 @@
         group.style.display = group.dataset.direction === direction ? "grid" : "none";
       });
       updateMapStopsLayer(direction);
+      if (window.updateRoutePolylineEmphasis) window.updateRoutePolylineEmphasis(direction);
       applyStopsFilter();
     };
 
@@ -1589,10 +1634,10 @@
 
       let stopsSummary = "Sin paradas";
       if (routeStops) {
-        const surCount = routeStops.byDirection.sur?.length;
-        const norteCount = routeStops.byDirection.norte?.length;
-        if (surCount && norteCount) {
-          stopsSummary = `${surCount} ida · ${norteCount} retorno`;
+        const idaCount = routeStops.byDirection.sur?.length || routeStops.byDirection.ida?.length;
+        const retCount = routeStops.byDirection.norte?.length || routeStops.byDirection.retorno?.length;
+        if (idaCount && retCount) {
+          stopsSummary = `${idaCount} ida · ${retCount} retorno`;
         } else {
           const total = routeStops.directions.reduce((acc, d) => acc + (routeStops.byDirection[d]?.length || 0), 0);
           stopsSummary = `${total} registradas`;
