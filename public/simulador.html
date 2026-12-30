@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simulador interactivo de pantallas LCD interiores de autobuses del Ecuador con paradas reales, 4 estilos locales (EPMTPQ Yutong, Metro de Quito, Nocturno y Metrovía) y modo pantalla completa.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Simulador LCD de Paradas — Buspedia Ecuador</title>
+
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/feedback.css">
+  <link rel="stylesheet" href="/lcd-simulator.css">
+
+  <style>
+    .sim-page {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    .sim-container {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0 60px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .sim-hero {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .sim-hero::before {
+      content: "";
+      display: block;
+      height: 4px;
+      background: linear-gradient(90deg, #0b5cab 0%, #0f766e 40%, #e11d48 75%, #7c3aed 100%);
+    }
+
+    .sim-hero-inner {
+      padding: 22px 26px 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .sim-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sim-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #0b5cab;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .sim-title {
+      margin: 0;
+      font-size: clamp(22px, 2.7vw, 30px);
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+
+    .sim-sub {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #475569;
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .sim-route-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .sim-route-link:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+      background: #eff6ff;
+    }
+
+    /* Route Picker Bar */
+    .sim-picker-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sim-search-wrap {
+      position: relative;
+    }
+
+    .sim-search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 14px;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .sim-search-input:focus {
+      background: #ffffff;
+      border-color: #0b5cab;
+      box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12);
+    }
+
+    .sim-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .sim-search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 300px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+      z-index: 40;
+      display: none;
+    }
+
+    .sim-search-dropdown.open {
+      display: block;
+    }
+
+    .sim-dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border: 0;
+      border-bottom: 1px solid #f1f5f9;
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .sim-dropdown-item:hover {
+      background: #eff6ff;
+    }
+
+    .sim-dropdown-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sim-dropdown-code {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 850;
+      flex-shrink: 0;
+    }
+
+    .sim-dropdown-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sim-dropdown-city {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .sim-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sim-presets {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .sim-presets-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 4px;
+    }
+
+    .sim-preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-preset-btn:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+      background: #eff6ff;
+    }
+
+    .sim-preset-btn.active {
+      background: #0b5cab;
+      border-color: #0b5cab;
+      color: #ffffff;
+    }
+
+    .sim-status-box {
+      padding: 40px 24px;
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .sim-tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .sim-tip-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 15px 17px;
+    }
+
+    .sim-tip-card h4 {
+      margin: 0 0 5px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .sim-tip-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 820px) {
+      .sim-picker-row {
+        grid-template-columns: 1fr;
+      }
+
+      .sim-tips-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="sim-page">
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/#mapa">Mapa</a>
+        <a href="/simulador" class="active">Simulador LCD</a>
+        <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
+          Reportar error
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="sim-container">
+      <section class="sim-hero">
+        <div class="sim-hero-inner">
+          <div class="sim-hero-top">
+            <div>
+              <span class="sim-kicker">🖥️ Laboratorio Interactivo · PIS</span>
+              <h2 class="sim-title">Simulador de Pantalla LCD Interior</h2>
+              <p class="sim-sub">
+                Elige cualquiera de las 353 rutas reales de Buspedia Ecuador y simula el panel panorámico de información al pasajero con paradas verificadas, conexiones al Metro y 4 estilos locales.
+              </p>
+            </div>
+            <a id="sim-view-route-btn" class="sim-route-link" href="/explorar?tipo=rutas" style="display:none;">
+              🗺️ Ver ficha y mapa de esta ruta →
+            </a>
+          </div>
+
+          <div class="sim-picker-row">
+            <div class="sim-search-wrap">
+              <span class="sim-search-icon">🔍</span>
+              <input
+                type="search"
+                id="sim-route-search"
+                class="sim-search-input"
+                placeholder="Buscar ruta por código, nombre o ciudad (ej. EML-46, C1, 61, 198, T1)..."
+                autocomplete="off"
+              >
+              <div id="sim-search-dropdown" class="sim-search-dropdown"></div>
+            </div>
+
+            <select id="sim-route-select" class="sim-select" aria-label="Seleccionar ruta">
+              <option value="">Cargando rutas...</option>
+            </select>
+          </div>
+
+          <div class="sim-presets" id="sim-presets">
+            <span class="sim-presets-label">Destacadas:</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="sim-lcd-stage">
+        <div class="sim-status-box">Cargando pantalla LCD y paradas oficiales...</div>
+      </section>
+
+      <section class="sim-tips-grid">
+        <div class="sim-tip-card">
+          <h4>🎨 4 estilos ecuatorianos</h4>
+          <p>Alterna al instante entre EPMTPQ Yutong (trolebús eléctrico), Metro de Quito Línea 1, modo Nocturno de alto contraste y Metrovía Guayaquil.</p>
+        </div>
+        <div class="sim-tip-card">
+          <h4>⚡ Navegación interactiva</h4>
+          <p>Haz clic en cualquier parada de la barra inferior para saltar directo a ella, o cambia de sentido (Ida / Retorno) y velocidad (1x / 2x / 3x).</p>
+        </div>
+        <div class="sim-tip-card">
+          <h4>⛶ Modo pantalla completa</h4>
+          <p>Activa Pantalla completa para usar tu monitor o tablet como un letrero interior real. Atajos en pantalla completa: Espacio (pausa) y ← / →.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Simulador PIS con datos reales en vivo</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/feedback.js"></script>
+  <script src="/lcd-simulator.js"></script>
+  <script>
+    (function () {
+      const API_BASE = "/api";
+      let allRoutes = [];
+      let activeRouteId = null;
+      let simulator = null;
+
+      const searchInput = document.getElementById("sim-route-search");
+      const dropdownEl = document.getElementById("sim-search-dropdown");
+      const selectEl = document.getElementById("sim-route-select");
+      const presetsEl = document.getElementById("sim-presets");
+      const stageEl = document.getElementById("sim-lcd-stage");
+      const viewRouteBtn = document.getElementById("sim-view-route-btn");
+
+      const FEATURED_SPECS = [
+        { label: "Trolebús C1", match: (r) => /^c1$/i.test(r.nombre_corto || "") },
+        { label: "Ecovía E1", match: (r) => /^e1$/i.test(r.nombre_corto || "") },
+        { label: "EML-46 Zabala", match: (r) => /^eml-46$/i.test(r.nombre_corto || "") },
+        { label: "Línea 61", match: (r) => /^61$/i.test(r.nombre_corto || "") },
+        { label: "198 Aeropuerto", match: (r) => /^198$/i.test(r.nombre_corto || "") },
+        { label: "Metrovía T1", match: (r) => /^t1$/i.test(r.nombre_corto || "") && /guayaquil/i.test(r.ciudad || "") }
+      ];
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function norm(v) {
+        return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+
+      async function loadRouteIntoSimulator(routeId, updateUrl = true) {
+        if (!routeId) return;
+        activeRouteId = Number(routeId);
+        selectEl.value = String(activeRouteId);
+
+        presetsEl.querySelectorAll(".sim-preset-btn").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.routeId) === activeRouteId);
+        });
+
+        stageEl.innerHTML = '<div class="sim-status-box">Cargando paradas oficiales de la ruta...</div>';
+
+        try {
+          const res = await fetch(`${API_BASE}/rutas/${encodeURIComponent(activeRouteId)}`);
+          const json = await res.json();
+          if (!json.success || !json.data) throw new Error(json.error || "Error al cargar la ruta");
+
+          const { ruta, paradas } = json.data;
+          viewRouteBtn.href = `/rutas/${ruta.id}`;
+          viewRouteBtn.style.display = "inline-flex";
+          document.title = `Simulador LCD · ${ruta.nombre_corto || ruta.nombre} — Buspedia Ecuador`;
+
+          if (updateUrl) {
+            const u = new URL(window.location.href);
+            u.searchParams.set("ruta", String(ruta.id));
+            window.history.replaceState({}, "", u.toString());
+          }
+
+          if (!paradas || !paradas.length) {
+            stageEl.innerHTML = `
+              <div class="sim-status-box">
+                La ruta <strong>${esc(ruta.nombre_corto || ruta.nombre)}</strong> aún no tiene paradas registradas para simular. Elige otra ruta arriba.
+              </div>
+            `;
+            return;
+          }
+
+          if (!simulator) {
+            simulator = new window.BuspediaLcdSimulator(stageEl, {
+              showHeader: false,
+              showStandaloneLink: false,
+              enableMapSync: false
+            });
+          }
+          simulator.mount(ruta, paradas, { autoPlay: true });
+        } catch (err) {
+          console.error(err);
+          stageEl.innerHTML = '<div class="sim-status-box">No se pudo cargar esta ruta. Intenta con otra del selector.</div>';
+        }
+      }
+
+      function renderDropdown(query) {
+        const q = norm(query).trim();
+        const list = (q
+          ? allRoutes.filter((r) => norm(`${r.nombre_corto || ""} ${r.nombre || ""} ${r.ciudad || ""} ${r.empresa || ""}`).includes(q))
+          : allRoutes
+        ).slice(0, 30);
+
+        if (!list.length) {
+          dropdownEl.innerHTML = '<div style="padding:12px; color:#64748b; font-size:13px;">No se encontraron rutas con ese término.</div>';
+          dropdownEl.classList.add("open");
+          return;
+        }
+
+        dropdownEl.innerHTML = list.map((r) => `
+          <button type="button" class="sim-dropdown-item" data-pick-id="${r.id}">
+            <span class="sim-dropdown-main">
+              <span class="sim-dropdown-code">${esc(r.nombre_corto || `#${r.id}`)}</span>
+              <span class="sim-dropdown-name">${esc(r.nombre || "Ruta")}</span>
+            </span>
+            <span class="sim-dropdown-city">${esc(r.ciudad || "")}</span>
+          </button>
+        `).join("");
+        dropdownEl.classList.add("open");
+
+        dropdownEl.querySelectorAll("[data-pick-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.pickId);
+            dropdownEl.classList.remove("open");
+            const picked = allRoutes.find((x) => x.id === id);
+            if (picked) searchInput.value = `${picked.nombre_corto || ""} · ${picked.nombre || ""}`.trim();
+            loadRouteIntoSimulator(id, true);
+          });
+        });
+      }
+
+      async function init() {
+        try {
+          const res = await fetch(`${API_BASE}/rutas`);
+          const json = await res.json();
+          allRoutes = (json.data || []).slice().sort((a, b) =>
+            String(a.nombre_corto || a.nombre || "").localeCompare(String(b.nombre_corto || b.nombre || ""), "es", { numeric: true })
+          );
+
+          selectEl.innerHTML = allRoutes.map((r) =>
+            `<option value="${r.id}">${esc(r.nombre_corto || `#${r.id}`)} — ${esc(r.nombre || "")} (${esc(r.ciudad || "")})</option>`
+          ).join("");
+
+          // Render featured quick-pick buttons
+          const featuredIds = [];
+          FEATURED_SPECS.forEach((spec) => {
+            const found = allRoutes.find(spec.match);
+            if (!found) return;
+            featuredIds.push(found.id);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sim-preset-btn";
+            btn.dataset.routeId = String(found.id);
+            btn.textContent = spec.label;
+            btn.addEventListener("click", () => {
+              searchInput.value = "";
+              loadRouteIntoSimulator(found.id, true);
+            });
+            presetsEl.appendChild(btn);
+          });
+
+          selectEl.addEventListener("change", () => {
+            if (selectEl.value) {
+              searchInput.value = "";
+              loadRouteIntoSimulator(Number(selectEl.value), true);
+            }
+          });
+
+          searchInput.addEventListener("focus", () => renderDropdown(searchInput.value));
+          searchInput.addEventListener("input", () => renderDropdown(searchInput.value));
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest(".sim-search-wrap")) {
+              dropdownEl.classList.remove("open");
+            }
+          });
+
+          // Initial route from ?ruta=ID or default to EML-46 / Trolebús C1
+          const params = new URLSearchParams(window.location.search);
+          const paramId = Number(params.get("ruta"));
+          const initialId = (paramId && allRoutes.some((r) => r.id === paramId))
+            ? paramId
+            : (featuredIds[0] || allRoutes[0]?.id);
+
+          if (initialId) {
+            await loadRouteIntoSimulator(initialId, false);
+          }
+        } catch (err) {
+          console.error(err);
+          stageEl.innerHTML = '<div class="sim-status-box">Error al consultar el listado de rutas.</div>';
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>

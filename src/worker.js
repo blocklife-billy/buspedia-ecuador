@@ -2250,6 +2250,19 @@ export default {
         )
       );
     }
+
+    // 前端：Simulador LCD 页面
+    if (
+      request.method === "GET" &&
+      url.pathname === "/simulador"
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/simulador", request.url),
+          request
+        )
+      );
+    }
     
     return new Response("Buspedia Ecuador");
   }

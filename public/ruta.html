@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/gallery.css">
   <link rel="stylesheet" href="/feedback.css">
+  <link rel="stylesheet" href="/lcd-simulator.css">
 
   <style>
     .route-page {
@@ -978,6 +979,7 @@
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
+        <a href="/simulador">Simulador LCD</a>
         <button type="button" id="route-nav-report-btn" class="bp-nav-report-btn">
           Reportar error
         </button>
@@ -1007,13 +1009,22 @@
                     <span class="route-status-dot"></span>
                     <span>---</span>
                   </span>
-                  <button
-                    type="button"
-                    id="route-hero-report-btn"
-                    style="margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11.5px; font-weight:750; cursor:pointer;"
-                  >
-                    📝 Reportar error en esta ruta
-                  </button>
+                  <div style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button
+                      type="button"
+                      id="route-hero-lcd-btn"
+                      style="display:none; align-items:center; gap:5px; padding:4px 10px; border-radius:8px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b5cab; font-size:11.5px; font-weight:750; cursor:pointer;"
+                    >
+                      🖥️ Simulador LCD
+                    </button>
+                    <button
+                      type="button"
+                      id="route-hero-report-btn"
+                      style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11.5px; font-weight:750; cursor:pointer;"
+                    >
+                      📝 Reportar error en esta ruta
+                    </button>
+                  </div>
                 </div>
                 <h2 id="route-title" class="route-title">Cargando...</h2>
                 <div id="route-endpoints" class="route-endpoints"></div>
@@ -1054,6 +1065,7 @@
     crossorigin=""
   ></script>
   <script src="/feedback.js"></script>
+  <script src="/lcd-simulator.js"></script>
 
   <!-- Leaflet PolylineOffset Plugin -->
   <script src="https://unpkg.com/leaflet-polylineoffset@1.1.1/leaflet.polylineoffset.js"></script>
@@ -1717,6 +1729,10 @@
         `;
       }
 
+      if (hasStops) {
+        html += `<section id="route-lcd-simulator-mount" style="margin-bottom: 20px;"></section>`;
+      }
+
       html += `
         <section class="route-details-grid">
           <div class="route-column">
@@ -1832,6 +1848,37 @@
           routeStops,
           deepLink ? deepLink.direction : null
         );
+      }
+
+      // Mount Interior Bus LCD Simulator directly on the route page
+      const lcdMountEl = document.getElementById("route-lcd-simulator-mount");
+      const heroLcdBtn = document.getElementById("route-hero-lcd-btn");
+      if (hasStops && lcdMountEl && window.BuspediaLcdSimulator) {
+        if (heroLcdBtn) {
+          heroLcdBtn.style.display = "inline-flex";
+          heroLcdBtn.onclick = () => {
+            lcdMountEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          };
+        }
+        window.routeLcdSim = new window.BuspediaLcdSimulator(lcdMountEl, {
+          showHeader: true,
+          showStandaloneLink: true,
+          enableMapSync: hasMap,
+          onDirectionChange: (dir) => {
+            if (window.switchStopsDirection) window.switchStopsDirection(dir);
+          },
+          onStopChange: (stop) => {
+            if (window.focusStopOnMap && Number.isFinite(stop.lat) && Number.isFinite(stop.lon)) {
+              window.focusStopOnMap(stop.markerKey, stop.lat, stop.lon);
+            }
+          }
+        });
+        window.routeLcdSim.mount(route, paradas, {
+          direction: deepLink ? deepLink.direction : undefined,
+          autoPlay: false
+        });
+      } else if (heroLcdBtn) {
+        heroLcdBtn.style.display = "none";
       }
 
       if (deepLink) {
