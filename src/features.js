@@ -225,6 +225,7 @@ export async function handleEventsTimeline(url, env, jsonResponse) {
   try {
     const modo = (url.searchParams.get("modo") || "recientes").toLowerCase();
     const ciudadId = url.searchParams.get("ciudad_id");
+    const autobusId = url.searchParams.get("autobus_id");
     const rutaId = url.searchParams.get("ruta_id");
     const empresaId = url.searchParams.get("empresa_id");
     const tipo = (url.searchParams.get("tipo") || "").trim();
@@ -310,6 +311,7 @@ export async function handlePhotoGallery(url, env, jsonResponse, formatPhoto) {
   try {
     const q = (url.searchParams.get("q") || "").trim().toLowerCase();
     const ciudadId = url.searchParams.get("ciudad_id");
+    const autobusId = url.searchParams.get("autobus_id");
     const rutaId = url.searchParams.get("ruta_id");
     const empresaId = url.searchParams.get("empresa_id");
     const modeloId = url.searchParams.get("modelo_id");
@@ -345,6 +347,10 @@ export async function handlePhotoGallery(url, env, jsonResponse, formatPhoto) {
     if (ciudadId && /^\d+$/.test(ciudadId)) {
       sql += ` AND f.ciudad_id = ?`;
       params.push(Number(ciudadId));
+    }
+    if (autobusId && /^\d+$/.test(autobusId)) {
+      sql += ` AND f.autobus_id = ?`;
+      params.push(Number(autobusId));
     }
     if (rutaId && /^\d+$/.test(rutaId)) {
       sql += ` AND f.ruta_id = ?`;

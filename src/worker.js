@@ -1800,120 +1800,9 @@ export default {
       }
     }
     
-    // 获取照片列表
-    if (url.pathname === "/api/fotos") {
-      try {
-        const autobusId = url.searchParams.get("autobus_id");
-        const rutaId = url.searchParams.get("ruta_id");
-        const empresaId = url.searchParams.get("empresa_id");
-        const modeloId = url.searchParams.get("modelo_id");
-        const ciudadId = url.searchParams.get("ciudad_id");
-        const estado = url.searchParams.get("estado");
-
-        let query = `
-          SELECT
-            fotos.id,
-
-            fotos.clave_r2,
-            fotos.nombre_archivo,
-            fotos.fotografo,
-            fotos.fecha_toma,
-            fotos.descripcion,
-            fotos.licencia,
-            fotos.ancho,
-            fotos.alto,
-            fotos.estado,
-            fotos.creado_en,
-
-            fotos.autobus_id,
-            autobuses.numero_flota,
-            autobuses.matricula,
-
-            fotos.ruta_id,
-            rutas.nombre AS ruta,
-
-            fotos.empresa_id,
-            empresas.nombre AS empresa,
-
-            fotos.modelo_id,
-            modelos.nombre AS modelo,
-
-            fotos.ciudad_id,
-            ciudades.nombre AS ciudad
-
-          FROM fotos
-
-          LEFT JOIN autobuses
-            ON fotos.autobus_id = autobuses.id
-
-          LEFT JOIN rutas
-            ON fotos.ruta_id = rutas.id
-
-          LEFT JOIN empresas
-            ON fotos.empresa_id = empresas.id
-
-          LEFT JOIN modelos
-            ON fotos.modelo_id = modelos.id
-
-          LEFT JOIN ciudades
-            ON fotos.ciudad_id = ciudades.id
-
-          WHERE 1 = 1
-        `;
-
-        const params = [];
-
-        if (autobusId) {
-          query += ` AND fotos.autobus_id = ?`;
-          params.push(autobusId);
-        }
-
-        if (rutaId) {
-          query += ` AND fotos.ruta_id = ?`;
-          params.push(rutaId);
-        }
-
-        if (empresaId) {
-          query += ` AND fotos.empresa_id = ?`;
-          params.push(empresaId);
-        }
-
-        if (modeloId) {
-          query += ` AND fotos.modelo_id = ?`;
-          params.push(modeloId);
-        }
-
-        if (ciudadId) {
-          query += ` AND fotos.ciudad_id = ?`;
-          params.push(ciudadId);
-        }
-
-        if (estado) {
-          query += ` AND fotos.estado = ?`;
-          params.push(estado);
-        }
-
-        query += ` ORDER BY fotos.creado_en DESC`;
-
-        const result = await env.DB
-          .prepare(query)
-          .bind(...params)
-          .all();
-
-        return jsonResponse({
-          success: true,
-          data: result.results.map(formatPhoto)
-        });
-
-      } catch (error) {
-        return jsonResponse(
-          {
-            success: false,
-            error: error.message
-          },
-          500
-        );
-      }
+    // 获取照片列表（支持独立 /fotos 图库、多维筛选与摄影师档案）
+    if (request.method === "GET" && url.pathname === "/api/fotos") {
+      return handlePhotoGallery(url, env, jsonResponse, formatPhoto);
     }
 
     // 获取企业详情
@@ -2248,11 +2137,6 @@ export default {
     // API：巴士时间轴与历史沿革（GET /api/eventos）
     if (request.method === "GET" && url.pathname === "/api/eventos") {
       return handleEventsTimeline(url, env, jsonResponse);
-    }
-
-    // API：独立拍车图库与摄影师查询（GET /api/fotos）
-    if (request.method === "GET" && url.pathname === "/api/fotos") {
-      return handlePhotoGallery(url, env, jsonResponse, formatPhoto);
     }
 
     // API：随机页面发现（GET /api/aleatorio）
