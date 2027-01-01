@@ -32,6 +32,7 @@
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
         <a href="/planificador">Planificar</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador</a>
       </nav>
@@ -61,6 +62,7 @@
                 <p id="model-subtitle" class="detail-subtitle">Consultando especificaciones técnicas...</p>
               </div>
             </div>
+            <div id="model-hero-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;"></div>
           </div>
 
           <div id="model-metrics" class="detail-metrics"></div>
@@ -195,6 +197,11 @@
       modelTypePill.textContent = modelo.tipo_vehiculo || "Modelo de autobús";
       modelTitle.textContent = modelo.nombre || "Modelo";
       modelSubtitle.textContent = [modelo.marca, modelo.tipo_carroceria].filter(Boolean).join(" · ") || "Ficha técnica registrada en Buspedia Ecuador";
+
+      const heroActions = document.getElementById("model-hero-actions");
+      if (heroActions && modelo.id) {
+        heroActions.innerHTML = `<a href="/comparar?ids=${encodeURIComponent(modelo.id)}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#0b5cab;color:#ffffff;font-size:13px;font-weight:750;text-decoration:none;box-shadow:0 4px 12px rgba(11,92,171,0.22);">⚖️ Comparar este modelo</a>`;
+      }
 
       modelMetrics.innerHTML = [
         buildMetric(

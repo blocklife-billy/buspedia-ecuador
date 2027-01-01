@@ -12,6 +12,8 @@
   <meta property="og:image" content="https://cdn.jsdelivr.net/gh/blocklife-billy/buspedia-ecuador-media@main/quito/epmtpq/trolebus-estadio-2005.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <title>Ciudad — Buspedia Ecuador</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/detail.css">
   <link rel="stylesheet" href="/gallery.css">
@@ -238,6 +240,7 @@
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
         <a href="/planificador">Planificar</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador</a>
         <button type="button" id="city-nav-report-btn" class="bp-nav-report-btn">
@@ -304,6 +307,7 @@
   <script src="/feedback.js"></script>
   <script src="/ecuador-plate.js"></script>
   <script src="/gallery.js"></script>
+  <script src="/pwa.js" defer></script>
   <script>
     const API_BASE = "/api";
     let cityData = null;
@@ -589,6 +593,12 @@
         } else if (String(c.slug).includes("cuenca")) {
           heroCard.style.setProperty("--accent-color", "#b91c1c");
           heroCard.style.setProperty("--accent-soft", "#fef2f2");
+        } else if (String(c.slug).includes("loja")) {
+          heroCard.style.setProperty("--accent-color", "#0f766e");
+          heroCard.style.setProperty("--accent-soft", "#ecfdf5");
+        } else if (String(c.slug).includes("ambato")) {
+          heroCard.style.setProperty("--accent-color", "#d97706");
+          heroCard.style.setProperty("--accent-soft", "#fffbeb");
         } else {
           heroCard.style.setProperty("--accent-color", "#0b5cab");
           heroCard.style.setProperty("--accent-soft", "#eff6ff");

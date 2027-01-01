@@ -11,6 +11,8 @@
   <meta property="og:description" content="Calcula rutas directas o con 1 transbordo y descubre las paradas de bus, BRT o tranvía más cercanas a tu ubicación en Ecuador.">
   <meta property="og:image" content="https://cdn.jsdelivr.net/gh/blocklife-billy/buspedia-ecuador-media@main/quito/epmtpq/trolebus-estadio-2005.jpg">
   <title>¿Qué bus tomo? · Planificador y Paradas Cercanas — Buspedia Ecuador</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/detail.css">
@@ -508,6 +510,7 @@
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
         <a href="/planificador" class="active">Planificar</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador</a>
         <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
@@ -637,6 +640,8 @@
             <button type="button" class="chip-btn" data-city-fly="-0.1807,-78.4678,12">Quito</button>
             <button type="button" class="chip-btn" data-city-fly="-2.1962,-79.8862,12">Guayaquil</button>
             <button type="button" class="chip-btn" data-city-fly="-2.9001,-79.0059,13">Cuenca</button>
+            <button type="button" class="chip-btn" data-city-fly="-1.2491,-78.6168,13">Ambato</button>
+            <button type="button" class="chip-btn" data-city-fly="-3.9931,-79.2042,13">Loja</button>
           </div>
         </div>
         <div id="mapPickBanner" class="map-pick-banner">
@@ -662,6 +667,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/feedback.js"></script>
+  <script src="/pwa.js" defer></script>
   <script>
     (function () {
       const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

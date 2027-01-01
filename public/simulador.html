@@ -14,6 +14,8 @@
   <title>Simulador LCD de Paradas — Buspedia Ecuador</title>
 
   <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="/feedback.css">
   <link rel="stylesheet" href="/lcd-simulator.css">
   <link rel="stylesheet" href="/led-simulator.css">
@@ -349,6 +351,7 @@
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
         <a href="/planificador">Planificar</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos">Fotos</a>
         <a href="/simulador" class="active">Simulador</a>
         <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
@@ -439,6 +442,7 @@
   </footer>
 
   <script src="/feedback.js"></script>
+  <script src="/pwa.js" defer></script>
   <script src="/lcd-simulator.js"></script>
   <script src="/led-simulator.js"></script>
   <script>

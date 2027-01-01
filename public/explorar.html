@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#0b5cab">
   <title>Explorar - Buspedia Ecuador</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="/ecuador-plate.css">
   <style>
     .explore-page {
@@ -1103,6 +1105,7 @@
         <a href="/explorar" class="active">Explorar</a>
         <a href="/#mapa">Mapa</a>
         <a href="/planificador">Planificar</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador</a>
       </nav>
@@ -2619,5 +2622,6 @@
       fetchCatalog(false, false);
     });
   </script>
+  <script src="/pwa.js" defer></script>
 </body>
 </html>

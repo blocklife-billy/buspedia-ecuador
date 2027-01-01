@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Perfil de fotógrafo colaborador en Buspedia Ecuador: archivo de fotografías de transporte público, ciudades cubiertas, modelos y líneas.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Fotógrafo — Buspedia Ecuador</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/detail.css">
+  <link rel="stylesheet" href="/feedback.css">
+  <style>
+    .pg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .pg-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .pg-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .pg-thumb {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #0f172a;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .pg-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pg-badge-city {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pg-badge-date {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pg-body {
+      padding: 13px 15px;
+      display: grid;
+      gap: 8px;
+      flex: 1;
+    }
+    .pg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pg-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #eff6ff;
+      color: #0b5cab;
+      text-decoration: none;
+    }
+    .pg-chip:hover { background: #dbeafe; }
+    .pg-desc {
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.48;
+    }
+    .pg-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .pg-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pg-filter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .pg-filter-btn.active {
+      background: #0b5cab;
+      color: #ffffff;
+      border-color: #0b5cab;
+    }
+  </style>
+</head>
+<body class="detail-page">
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/planificador">Planificar</a>
+        <a href="/comparar">Comparar</a>
+        <a href="/fotos" class="active">Fotos</a>
+        <a href="/simulador">Simulador</a>
+        <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'sugerencia' })">
+          Reportar error
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail-container" id="pgRoot" style="padding-bottom: 56px;">
+      <div class="detail-breadcrumb">
+        <a href="/">Inicio</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <a href="/fotos">Galería de Fotos</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <span>Fotógrafo</span>
+      </div>
+      <div class="detail-state">
+        <h2>Cargando perfil del fotógrafo...</h2>
+        <p>Consultando su archivo fotográfico verificado en Buspedia Ecuador.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/feedback.js"></script>
+  <script src="/pwa.js" defer></script>
+  <script>
+    (function () {
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      function getPhotographerParam() {
+        const m = location.pathname.match(/^\/fotografos\/(.+)$/);
+        if (m) return decodeURIComponent(m[1]);
+        return new URLSearchParams(location.search).get("nombre") || "";
+      }
+
+      async function init() {
+        const root = document.getElementById("pgRoot");
+        const nombre = getPhotographerParam().trim();
+        if (!nombre) {
+          root.innerHTML = `<div class="detail-state"><h2>Fotógrafo no especificado</h2><p><a href="/fotos">← Volver a la galería fotográfica</a></p></div>`;
+          return;
+        }
+
+        try {
+          const res = await fetch(`/api/fotografos/${encodeURIComponent(nombre)}`);
+          const json = await res.json();
+          if (!json.success || !json.data) throw new Error(json.error || "Perfil no encontrado");
+
+          const d = json.data;
+          const r = d.resumen;
+          document.title = `${d.fotografo} — Archivo Fotográfico · Buspedia Ecuador`;
+
+          const initials = d.fotografo.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "📷";
+          const metric = (lbl, val) => `
+            <div class="detail-metric">
+              <span class="detail-metric-body">
+                <span class="detail-metric-label">${esc(lbl)}</span>
+                <span class="detail-metric-value">${esc(val)}</span>
+              </span>
+            </div>
+          `;
+
+          root.innerHTML = `
+            <div class="detail-breadcrumb">
+              <a href="/">Inicio</a>
+              <span class="detail-breadcrumb-sep">/</span>
+              <a href="/fotos">Galería de Fotos</a>
+              <span class="detail-breadcrumb-sep">/</span>
+              <span>${esc(d.fotografo)}</span>
+            </div>
+
+            <section class="detail-hero">
+              <div class="detail-hero-card" style="--accent-color:#0f766e; --accent-soft:#ecfdf5;">
+                <div class="detail-hero-main">
+                  <div class="detail-hero-identity">
+                    <div class="detail-shield">📷 ${esc(initials)}</div>
+                    <div class="detail-hero-text">
+                      <div class="detail-kicker-row">
+                        <span class="detail-type-pill">Fotógrafo Colaborador</span>
+                        <span class="detail-status"><span class="detail-status-dot"></span><span>Crédito verificado</span></span>
+                      </div>
+                      <h2 class="detail-title">${esc(d.fotografo)}</h2>
+                      <p class="detail-subtitle">Archivo fotográfico de transporte público documentado en ${esc((r.ciudades || []).join(", ") || "Ecuador")}.</p>
+                    </div>
+                  </div>
+                  <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+                    <a href="/fotos" style="padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:750;text-decoration:none;">← Toda la galería</a>
+                    <a href="/fotos?enviar=1" style="padding:8px 14px;border-radius:10px;background:#0b5cab;color:#ffffff;font-size:13px;font-weight:750;text-decoration:none;">📤 Enviar fotografía</a>
+                  </div>
+                </div>
+                <div class="detail-metrics">
+                  ${metric("Fotos publicadas", `${r.total_fotos}`)}
+                  ${metric("Ciudades cubiertas", `${(r.ciudades || []).length || 1}`)}
+                  ${metric("Líneas fotografiadas", `${r.rutas_cubiertas || 0}`)}
+                  ${metric("Modelos distintos", `${r.modelos_cubiertos || 0}`)}
+                  ${metric("Periodo de registro", r.primera_fecha ? (r.primera_fecha === r.ultima_fecha ? r.primera_fecha : `${r.primera_fecha.slice(0,4)} – ${r.ultima_fecha.slice(0,4)}`) : "—")}
+                </div>
+              </div>
+            </section>
+
+            <section class="detail-card">
+              <div class="pg-filter-row" id="cityFilters">
+                <span style="font-size:12.5px;font-weight:800;color:#475569;">Filtrar por ciudad:</span>
+                <button type="button" class="pg-filter-btn active" data-city="">Todas (${d.fotos.length})</button>
+                ${(r.ciudades || []).map((c) => {
+                  const cnt = d.fotos.filter((f) => f.ciudad === c).length;
+                  return `<button type="button" class="pg-filter-btn" data-city="${esc(c)}">${esc(c)} (${cnt})</button>`;
+                }).join("")}
+              </div>
+              <div class="pg-grid" id="pgGallery"></div>
+            </section>
+
+            ${(d.envios || []).length ? `
+              <section class="detail-card" style="margin-top:18px;">
+                <h3 style="margin:0 0 10px;font-size:16px;font-weight:850;">📥 Envíos recientes en cola de revisión (${d.envios.length})</h3>
+                <div style="display:grid;gap:8px;">
+                  ${d.envios.map((e) => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;font-size:13px;">
+                      <div><strong>${esc(e.titulo)}</strong> · ${esc(e.ciudad || "Ecuador")} ${e.ruta_ref ? `· Línea ${esc(e.ruta_ref)}` : ""}</div>
+                      <span style="padding:2px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;text-transform:uppercase;">${esc(e.estado)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </section>
+            ` : ""}
+          `;
+
+          function renderCards(cityFilter) {
+            const list = cityFilter ? d.fotos.filter((f) => f.ciudad === cityFilter) : d.fotos;
+            document.getElementById("pgGallery").innerHTML = list.map((p) => `
+              <article class="pg-card">
+                <a class="pg-thumb" href="${esc(p.fuente_url || p.url)}" target="_blank" rel="noopener">
+                  <img src="${esc(p.url)}" alt="${esc(p.descripcion || p.nombre_archivo)}" loading="lazy">
+                  ${p.ciudad ? `<span class="pg-badge-city">📍 ${esc(p.ciudad)}</span>` : ""}
+                  ${p.fecha_toma ? `<span class="pg-badge-date">${esc(p.fecha_toma)}</span>` : ""}
+                </a>
+                <div class="pg-body">
+                  <div class="pg-chips">
+                    ${p.ruta_id ? `<a class="pg-chip" href="/rutas/${p.ruta_id}">Línea ${esc(p.ruta_codigo || p.ruta_id)}</a>` : ""}
+                    ${p.empresa_id ? `<a class="pg-chip" style="background:#ecfdf5;color:#047857;" href="/empresas/${p.empresa_id}">${esc(p.empresa_corto || p.empresa)}</a>` : ""}
+                    ${p.modelo_id ? `<a class="pg-chip" style="background:#f5f3ff;color:#6d28d9;" href="/modelos/${p.modelo_id}">${esc(p.modelo)}</a>` : ""}
+                  </div>
+                  <p class="pg-desc">${esc(p.descripcion || p.ubicacion || "Fotografía de transporte público del Ecuador")}</p>
+                  <div class="pg-foot">
+                    <span>${esc(p.ubicacion || p.ciudad || "Ecuador")}</span>
+                    <span>${esc(p.licencia || "CC BY-SA")}</span>
+                  </div>
+                </div>
+              </article>
+            `).join("");
+          }
+
+          renderCards("");
+          document.querySelectorAll("#cityFilters .pg-filter-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              document.querySelectorAll("#cityFilters .pg-filter-btn").forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              renderCards(btn.dataset.city);
+            });
+          });
+        } catch (err) {
+          root.innerHTML = `<div class="detail-state"><h2>No se encontró este perfil</h2><p>${esc(err.message)}</p><p><a href="/fotos">← Volver a la galería fotográfica</a></p></div>`;
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

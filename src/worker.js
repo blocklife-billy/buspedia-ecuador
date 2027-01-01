@@ -11,13 +11,20 @@ import {
   handleStopDetail,
   handleTripPlanner
 } from "./transit-tools.js";
+import {
+  handlePhotoSubmissionCreate,
+  handlePhotoSubmissionsList,
+  handlePhotographersList,
+  handlePhotographerProfile,
+  handleModelsCompare
+} from "./community-tools.js";
 
 export default {
   async fetch(request, env) {
 
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Max-Age": "86400"
     };
@@ -1317,6 +1324,28 @@ export default {
       }
     }
 
+    // 车型参数横向对比 API（必须在 /api/modelos 之前匹配）
+    if (request.method === "GET" && url.pathname === "/api/modelos/comparar") {
+      return handleModelsCompare(url, env, jsonResponse, formatPhoto);
+    }
+
+    // 社区拍车投稿与审核队列 API
+    if (request.method === "POST" && url.pathname === "/api/fotos/enviar") {
+      return handlePhotoSubmissionCreate(request, env, jsonResponse);
+    }
+    if (request.method === "GET" && url.pathname === "/api/fotos/envios") {
+      return handlePhotoSubmissionsList(url, env, jsonResponse);
+    }
+
+    // 摄影师目录与个人档案 API
+    if (request.method === "GET" && url.pathname === "/api/fotografos") {
+      return handlePhotographersList(env, jsonResponse, formatPhoto);
+    }
+    const photographerApiMatch = url.pathname.match(/^\/api\/fotografos\/(.+)$/);
+    if (request.method === "GET" && photographerApiMatch) {
+      return handlePhotographerProfile(photographerApiMatch[1], env, jsonResponse, formatPhoto);
+    }
+
     // 附近站点 GPS 查询（必须在 /api/paradas 之前匹配）
     if (request.method === "GET" && url.pathname === "/api/paradas/cercanas") {
       return handleNearbyStops(url, env, jsonResponse);
@@ -2193,6 +2222,7 @@ export default {
           { loc: `${origin}/`, prio: "1.0" },
           { loc: `${origin}/explorar`, prio: "0.9" },
           { loc: `${origin}/planificador`, prio: "0.9" },
+          { loc: `${origin}/comparar`, prio: "0.9" },
           { loc: `${origin}/fotos`, prio: "0.9" },
           { loc: `${origin}/simulador`, prio: "0.9" },
           ...(ciudades.results || []).map((c) => ({ loc: `${origin}/ciudades/${encodeURIComponent(c.slug)}`, prio: "0.9" })),
@@ -2312,6 +2342,33 @@ export default {
           request
         )
       );
+    }
+
+    // PWA: Web App Manifest & Service Worker
+    if (request.method === "GET" && url.pathname === "/manifest.webmanifest") {
+      const assetRes = await env.ASSETS.fetch(request);
+      const headers = new Headers(assetRes.headers);
+      headers.set("Content-Type", "application/manifest+json; charset=UTF-8");
+      headers.set("Cache-Control", "public, max-age=3600");
+      return new Response(assetRes.body, { status: assetRes.status, headers });
+    }
+    if (request.method === "GET" && url.pathname === "/sw.js") {
+      const assetRes = await env.ASSETS.fetch(request);
+      const headers = new Headers(assetRes.headers);
+      headers.set("Content-Type", "application/javascript; charset=UTF-8");
+      headers.set("Service-Worker-Allowed", "/");
+      headers.set("Cache-Control", "no-cache");
+      return new Response(assetRes.body, { status: assetRes.status, headers });
+    }
+
+    // 前端：车型横向对比页 (/comparar)
+    if (request.method === "GET" && url.pathname === "/comparar") {
+      return env.ASSETS.fetch(new Request(new URL("/comparar", request.url), request));
+    }
+
+    // 前端：摄影师档案页 (/fotografos/:nombre)
+    if (request.method === "GET" && /^\/fotografos\/.+$/.test(url.pathname)) {
+      return env.ASSETS.fetch(new Request(new URL("/fotografo", request.url), request));
     }
 
     // 前端：点对点查车与附近站点规划器 (/planificador)

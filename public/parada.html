@@ -10,6 +10,8 @@
   <meta property="og:title" content="Estación / Parada — Buspedia Ecuador">
   <meta property="og:description" content="Consulta todas las rutas que pasan por esta estación o parada, sus conexiones a pie y planifica tu viaje.">
   <title>Parada — Buspedia Ecuador</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/detail.css">
@@ -240,6 +242,7 @@
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
         <a href="/planificador">Planificar</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador</a>
         <button type="button" id="stop-nav-report-btn" class="bp-nav-report-btn">
@@ -279,6 +282,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/feedback.js"></script>
+  <script src="/pwa.js" defer></script>
   <script>
     (function () {
       const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -12,6 +12,9 @@
   <meta property="og:image" content="https://cdn.jsdelivr.net/gh/blocklife-billy/buspedia-ecuador-media@main/quito/epmtpq/trolebus-c1-unidad-91-2011.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <title>Buspedia Ecuador — Enciclopedia del transporte público</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Buspedia EC">
 
   <link
     rel="stylesheet"
@@ -1177,7 +1180,7 @@
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="/planificador">Planificar</a>
-        <a href="#mapa">Mapa</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador</a>
         <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
@@ -1224,8 +1227,8 @@
               <a class="home-quick-chip" href="/planificador" style="background:#eff6ff;border-color:#bfdbfe;color:#0b5cab;">🧭 ¿Qué bus tomo?</a>
               <a class="home-quick-chip" href="/planificador?tab=cercanas" style="background:#ecfdf5;border-color:#a7f3d0;color:#047857;">📍 Paradas cerca de mí</a>
               <a class="home-quick-chip" href="/simulador?modo=led" style="background:#fffbeb;border-color:#fde68a;color:#b45309;">💡 Letrero LED</a>
-              <a class="home-quick-chip" href="/search?name=Tranv%C3%ADa">🚃 Tranvía Cuenca</a>
-              <a class="home-quick-chip" href="/search?name=Troleb%C3%BAs">Trolebús</a>
+              <a class="home-quick-chip" href="/comparar" style="background:#f5f3ff;border-color:#ddd6fe;color:#6d28d9;">⚖️ Comparar modelos</a>
+              <button type="button" data-pwa-install class="home-quick-chip" style="display:none;background:#0f172a;border-color:#0f172a;color:#ffffff;cursor:pointer;">📲 Instalar App</button>
               <button type="button" id="home-random-btn" class="home-random-btn">🎲 Página aleatoria</button>
             </div>
           </div>
@@ -1238,7 +1241,7 @@
                   <span class="home-region-dot" style="background: #0b5cab;"></span>
                   <span>
                     <span class="home-region-name">Región Sierra</span>
-                    <span class="home-region-sub">Quito y Cuenca · BRT, Tranvía y urbanos</span>
+                    <span class="home-region-sub">Quito, Ambato, Cuenca y Loja</span>
                   </span>
                 </span>
                 <span class="home-region-arrow">→</span>
@@ -1265,9 +1268,11 @@
               </a>
             </div>
             <div class="home-city-hubs-row">
-              <a href="/ciudades/quito" class="home-city-hub-btn"><span>🏛️ Panel Quito</span><span>→</span></a>
-              <a href="/ciudades/guayaquil" class="home-city-hub-btn"><span>⚓ Panel Guayaquil</span><span>→</span></a>
-              <a href="/ciudades/cuenca" class="home-city-hub-btn"><span>🚃 Panel Cuenca</span><span>→</span></a>
+              <a href="/ciudades/quito" class="home-city-hub-btn"><span>🏛️ Quito</span><span>→</span></a>
+              <a href="/ciudades/guayaquil" class="home-city-hub-btn"><span>⚓ Guayaquil</span><span>→</span></a>
+              <a href="/ciudades/cuenca" class="home-city-hub-btn"><span>🚃 Cuenca</span><span>→</span></a>
+              <a href="/ciudades/ambato" class="home-city-hub-btn"><span>🏔️ Ambato</span><span>→</span></a>
+              <a href="/ciudades/loja" class="home-city-hub-btn"><span>🎵 Loja</span><span>→</span></a>
             </div>
           </aside>
         </div>
@@ -1532,6 +1537,7 @@
   ></script>
   <script src="/feedback.js"></script>
   <script src="/ecuador-plate.js"></script>
+  <script src="/pwa.js" defer></script>
 
   <script>
     const API_BASE = "/api";
@@ -1543,6 +1549,7 @@
       "sur-occidental": { label: "Sur Occidental", color: "#d97706", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
       metrovia: { label: "Metrovía", color: "#7c3aed", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
       tranvia: { label: "Tranvía Cuenca", color: "#b91c1c", tier: "trunk", defaultOn: true, weight: 4.4, opacity: 0.95 },
+      interprovincial: { label: "Interprovincial", color: "#9333ea", tier: "trunk", defaultOn: true, weight: 3.4, opacity: 0.84, dashArray: "8 5" },
       alimentadores: { label: "Alimentadores", color: "#0284c7", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.58 },
       urbano: { label: "Urbano", color: "#475569", tier: "secondary", defaultOn: false, weight: 2.1, opacity: 0.55 },
       "valles-rural": { label: "Valles y Rural", color: "#65a30d", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.62 },
@@ -1556,6 +1563,7 @@
       "sur-occidental",
       "metrovia",
       "tranvia",
+      "interprovincial",
       "alimentadores",
       "urbano",
       "valles-rural",
@@ -1615,6 +1623,7 @@
       }
 
       const isTrunkType = tipo.includes("troncal") || tipo.includes("brt") || tipo.includes("tranv");
+      if (tipo.includes("interprovincial") || slug.startsWith("interprovincial")) return "interprovincial";
       if (slug.includes("tranvia") || tipo.includes("tranv") || name.includes("tranvia")) return "tranvia";
       if (slug.startsWith("metrovia") || name.includes("metrovia")) return "metrovia";
       if (isTrunkType || !tipo) {

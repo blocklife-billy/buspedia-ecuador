@@ -12,6 +12,7 @@
   <meta property="og:image" content="https://cdn.jsdelivr.net/gh/blocklife-billy/buspedia-ecuador-media@main/guayaquil/metrovia/metrovia-articulado-2009.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <title>Galería de Fotografías — Buspedia Ecuador</title>
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/feedback.css">
   <link rel="stylesheet" href="/ecuador-plate.css">
@@ -491,6 +492,7 @@
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
         <a href="/planificador">Planificar</a>
+        <a href="/comparar">Comparar</a>
         <a href="/fotos" class="active">Fotos</a>
         <a href="/simulador">Simulador</a>
         <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'sugerencia' })">
@@ -534,6 +536,16 @@
         </div>
       </section>
 
+      <!-- Photographers directory strip -->
+      <section style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 18px;box-shadow:0 3px 12px rgba(15,23,42,0.03);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:850;color:#475569;text-transform:uppercase;letter-spacing:0.05em;">📷 Fotógrafos verificados (clic para abrir perfil completo)</span>
+          <button type="button" id="toggle-queue-btn" style="padding:5px 11px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0b5cab;font-size:12px;font-weight:750;cursor:pointer;">📥 Ver envíos comunitarios</button>
+        </div>
+        <div id="p-photographers-strip" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        <div id="p-queue-box" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #e2e8f0;"></div>
+      </section>
+
       <div id="p-author-banner" class="photos-active-banner"></div>
 
       <section id="p-grid" class="photos-grid">
@@ -562,6 +574,96 @@
     </div>
   </div>
 
+  <!-- Community Photo Submission Modal -->
+  <div id="submit-photo-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.62);z-index:1200;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px);">
+    <div style="background:#ffffff;border-radius:18px;max-width:620px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(15,23,42,0.3);border:1px solid #e2e8f0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+        <div>
+          <div style="font-size:11px;font-weight:850;color:#0b5cab;text-transform:uppercase;">Contribución Comunitaria · Spotting EC</div>
+          <h3 style="margin:2px 0 0;font-size:18px;font-weight:850;color:#0f172a;">📸 Enviar fotografía a Buspedia Ecuador</h3>
+        </div>
+        <button type="button" id="close-submit-modal" style="border:none;background:#e2e8f0;width:32px;height:32px;border-radius:50%;font-size:15px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <form id="submit-photo-form" style="padding:18px 20px;display:grid;gap:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Título / Asunto *</label>
+            <input id="sf-titulo" class="photos-input" required placeholder="Ej. Yutong ET12 en El Labrador">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Fotógrafo / Firma *</label>
+            <input id="sf-fotografo" class="photos-input" required placeholder="Tu nombre o @usuario">
+          </div>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Enlace directo a la imagen (https://) *</label>
+          <input id="sf-url" class="photos-input" type="url" required placeholder="https://... (Wikimedia, GitHub, Imgur o enlace público)">
+          <div id="sf-preview-wrap" style="display:none;margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;max-height:170px;background:#0f172a;">
+            <img id="sf-preview-img" src="" alt="Vista previa" style="width:100%;max-height:170px;object-fit:contain;display:block;">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Ciudad</label>
+            <select id="sf-ciudad" class="photos-select">
+              <option value="Quito">Quito</option>
+              <option value="Guayaquil">Guayaquil</option>
+              <option value="Cuenca">Cuenca</option>
+              <option value="Loja">Loja</option>
+              <option value="Ambato">Ambato</option>
+              <option value="Otra ciudad">Otra ciudad</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Fecha de toma</label>
+            <input id="sf-fecha" class="photos-input" type="date">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Licencia</label>
+            <select id="sf-licencia" class="photos-select">
+              <option value="CC BY-SA 4.0">CC BY-SA 4.0</option>
+              <option value="CC BY 4.0">CC BY 4.0</option>
+              <option value="Uso editorial Buspedia EC">Uso editorial Buspedia EC</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Línea / Ruta</label>
+            <input id="sf-ruta" class="photos-input" placeholder="Ej. C1, EML-46, TRV-L1">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Unidad / Placa</label>
+            <input id="sf-unidad" class="photos-input" placeholder="Ej. ET01 / PME-1234">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Modelo</label>
+            <input id="sf-modelo" class="photos-input" placeholder="Ej. Yutong ZK6180BE">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:10px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Ubicación / Estación</label>
+            <input id="sf-ubicacion" class="photos-input" placeholder="Ej. Av. Giovanni Calles, Calderón">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Contacto (opcional, privado)</label>
+            <input id="sf-contacto" class="photos-input" placeholder="Email o @Instagram">
+          </div>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Descripción y notas técnicas</label>
+          <textarea id="sf-desc" class="photos-input" rows="2" placeholder="Detalles del recorrido, librea o momento de la toma..."></textarea>
+        </div>
+        <div id="sf-msg" style="font-size:13px;font-weight:700;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:6px;">
+          <button type="button" id="cancel-submit-modal" style="padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:750;cursor:pointer;">Cancelar</button>
+          <button type="submit" id="sf-submit-btn" class="photos-upload-btn">📤 Enviar a revisión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
@@ -576,6 +678,7 @@
 
   <script src="/feedback.js"></script>
   <script src="/ecuador-plate.js"></script>
+  <script src="/pwa.js" defer></script>
   <script>
     (function () {
       const API = "/api/fotos";
@@ -597,14 +700,120 @@
         return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
-      document.getElementById("photos-contribute-btn").addEventListener("click", () => {
-        if (window.BuspediaFeedback) {
-          window.BuspediaFeedback.open({
-            tipo: "sugerencia",
-            referencia: "Contribución fotográfica (Buspedia Ecuador Media)",
-            ciudad: "Quito"
-          });
+      const submitModal = document.getElementById("submit-photo-modal");
+      const openSubmitModal = () => { submitModal.style.display = "flex"; };
+      const closeSubmitModal = () => { submitModal.style.display = "none"; };
+
+      document.getElementById("photos-contribute-btn").addEventListener("click", openSubmitModal);
+      document.getElementById("close-submit-modal").addEventListener("click", closeSubmitModal);
+      document.getElementById("cancel-submit-modal").addEventListener("click", closeSubmitModal);
+      submitModal.addEventListener("click", (e) => { if (e.target === submitModal) closeSubmitModal(); });
+
+      document.getElementById("sf-url").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        const wrap = document.getElementById("sf-preview-wrap");
+        const img = document.getElementById("sf-preview-img");
+        if (/^https:\/\/.+/i.test(val)) {
+          img.src = val;
+          wrap.style.display = "block";
+        } else {
+          wrap.style.display = "none";
         }
+      });
+
+      document.getElementById("submit-photo-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msgEl = document.getElementById("sf-msg");
+        const btn = document.getElementById("sf-submit-btn");
+        btn.disabled = true;
+        msgEl.style.color = "#475569";
+        msgEl.textContent = "Enviando fotografía a la cola comunitaria...";
+        try {
+          const payload = {
+            titulo: document.getElementById("sf-titulo").value,
+            fotografo: document.getElementById("sf-fotografo").value,
+            imagen_url: document.getElementById("sf-url").value,
+            ciudad: document.getElementById("sf-ciudad").value,
+            fecha_toma: document.getElementById("sf-fecha").value,
+            licencia: document.getElementById("sf-licencia").value,
+            ruta_ref: document.getElementById("sf-ruta").value,
+            unidad_ref: document.getElementById("sf-unidad").value,
+            modelo_ref: document.getElementById("sf-modelo").value,
+            ubicacion: document.getElementById("sf-ubicacion").value,
+            contacto: document.getElementById("sf-contacto").value,
+            descripcion: document.getElementById("sf-desc").value
+          };
+          const res = await fetch("/api/fotos/enviar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (!res.ok || !json.success) throw new Error(json.error || "No se pudo registrar el envío");
+          msgEl.style.color = "#047857";
+          msgEl.textContent = `✅ ${json.message} (Envío #${json.data.id})`;
+          e.target.reset();
+          document.getElementById("sf-preview-wrap").style.display = "none";
+          loadSubmissionsQueue(true);
+        } catch (err) {
+          msgEl.style.color = "#b91c1c";
+          msgEl.textContent = `⚠️ ${err.message}`;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      async function loadPhotographersStrip() {
+        try {
+          const r = await fetch("/api/fotografos");
+          const j = await r.json();
+          const list = j.data || [];
+          const strip = document.getElementById("p-photographers-strip");
+          strip.innerHTML = list.map((pg) => `
+            <a href="/fotografos/${encodeURIComponent(pg.fotografo)}" style="display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;font-size:12.5px;font-weight:750;text-decoration:none;">
+              <span>📷 ${esc(pg.fotografo)}</span>
+              <span style="padding:1px 7px;border-radius:999px;background:#eff6ff;color:#0b5cab;font-size:11px;font-weight:850;">${pg.total_fotos}</span>
+            </a>
+          `).join("");
+        } catch (_) {}
+      }
+
+      async function loadSubmissionsQueue(forceOpen) {
+        const box = document.getElementById("p-queue-box");
+        if (forceOpen) box.style.display = "block";
+        if (box.style.display === "none") return;
+        box.innerHTML = `<div style="font-size:12.5px;color:#64748b;">Cargando envíos comunitarios recientes...</div>`;
+        try {
+          const r = await fetch("/api/fotos/envios?limit=12");
+          const j = await r.json();
+          const items = j.data || [];
+          if (!items.length) {
+            box.innerHTML = `<div style="font-size:12.5px;color:#64748b;">Aún no hay fotografías pendientes en la cola. ¡Sé el primero en contribuir una foto arriba!</div>`;
+            return;
+          }
+          box.innerHTML = `
+            <div style="font-size:11.5px;font-weight:850;color:#475569;text-transform:uppercase;margin-bottom:8px;">Cola de verificación comunitaria (${items.length})</div>
+            <div style="display:grid;gap:7px;">
+              ${items.map((it) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 11px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;font-size:12.5px;flex-wrap:wrap;">
+                  <div>
+                    <strong>${esc(it.titulo)}</strong> · por <strong>${esc(it.fotografo)}</strong>
+                    <span style="color:#64748b;">${it.ciudad ? " · " + esc(it.ciudad) : ""}${it.ruta_ref ? " · Línea " + esc(it.ruta_ref) : ""}${it.unidad_ref ? " · " + esc(it.unidad_ref) : ""}</span>
+                  </div>
+                  <span style="padding:2px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;text-transform:uppercase;">${esc(it.estado)}</span>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } catch (err) {
+          box.innerHTML = `<div style="font-size:12.5px;color:#b91c1c;">Error cargando cola: ${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById("toggle-queue-btn").addEventListener("click", () => {
+        const box = document.getElementById("p-queue-box");
+        box.style.display = box.style.display === "none" ? "block" : "none";
+        if (box.style.display === "block") loadSubmissionsQueue(false);
       });
 
       async function fetchPhotos() {
@@ -686,7 +895,10 @@
               ${photos.length} ${photos.length === 1 ? "fotografía" : "fotografías"} · Ciudades: ${esc(cities.join(", ") || "Ecuador")}
             </div>
           </div>
-          <button type="button" class="photos-tag-pill" id="clear-author-btn">✕ Ver todos los fotógrafos</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="photos-tag-pill active" href="/fotografos/${encodeURIComponent(selectedAuthor)}" style="text-decoration:none;">Abrir perfil completo →</a>
+            <button type="button" class="photos-tag-pill" id="clear-author-btn">✕ Ver todos</button>
+          </div>
         `;
         authorBanner.classList.add("visible");
         document.getElementById("clear-author-btn").addEventListener("click", () => {
@@ -832,8 +1044,12 @@
       const urlP = new URLSearchParams(window.location.search);
       if (urlP.get("etiqueta")) activeTag = urlP.get("etiqueta");
       if (urlP.get("q")) searchEl.value = urlP.get("q");
+      if (urlP.get("enviar") === "1") openSubmitModal();
 
-      document.addEventListener("DOMContentLoaded", fetchPhotos);
+      document.addEventListener("DOMContentLoaded", () => {
+        fetchPhotos();
+        loadPhotographersStrip();
+      });
     })();
   </script>
 </body>
