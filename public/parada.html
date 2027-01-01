@@ -20,14 +20,15 @@
       grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
       gap: 20px;
       align-items: start;
-      margin-top: 18px;
+      padding-bottom: 48px;
     }
 
-    .stop-actions-row {
+    .stop-hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      margin-left: auto;
+      flex-shrink: 0;
     }
 
     .stop-action-btn {
@@ -37,15 +38,16 @@
       padding: 8px 13px;
       border-radius: 10px;
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 750;
       text-decoration: none;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #0f172a;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .stop-action-btn:hover { border-color: #0b5cab; color: #0b5cab; background: #eff6ff; }
-    .stop-action-btn.primary { background: #0b5cab; color: #ffffff; border-color: #0b5cab; }
+    .stop-action-btn.primary { background: #0b5cab; color: #ffffff; border-color: #0b5cab; box-shadow: 0 4px 12px rgba(11, 92, 171, 0.22); }
     .stop-action-btn.primary:hover { background: #094989; color: #ffffff; }
 
     .stop-filter-input {
@@ -56,6 +58,7 @@
       font-size: 13px;
       margin-bottom: 14px;
       outline: none;
+      box-sizing: border-box;
     }
     .stop-filter-input:focus { border-color: #0b5cab; box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.1); }
 
@@ -159,6 +162,7 @@
       border: 1px solid #e2e8f0;
       color: #0b5cab;
       text-decoration: none;
+      white-space: nowrap;
     }
     .mini-btn:hover { background: #eff6ff; border-color: #93c5fd; }
 
@@ -197,34 +201,81 @@
       margin-bottom: 6px;
     }
 
-    @media (max-width: 900px) {
+    .stop-section-head {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 850;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .detail-hero-main { flex-direction: column; align-items: stretch; }
+      .stop-hero-actions { margin-left: 0; }
       .stop-main-grid { grid-template-columns: 1fr; }
       .serving-route-card { flex-direction: column; align-items: stretch; }
       .serving-right { justify-content: flex-end; }
     }
   </style>
 </head>
-<body>
+<body class="detail-page">
   <header class="site-header">
-    <div class="header-inner">
-      <a href="/" class="brand" aria-label="Buspedia Ecuador - Inicio">
-        <img src="/logo.png" alt="Buspedia Ecuador" class="brand-logo" onerror="this.style.display='none'">
-      </a>
-      <nav class="nav-links">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
+        <a href="/#mapa">Mapa</a>
         <a href="/planificador">Planificar</a>
-        <a href="/fotos">Galería</a>
+        <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador</a>
+        <button type="button" id="stop-nav-report-btn" class="bp-nav-report-btn">
+          Reportar error
+        </button>
       </nav>
     </div>
   </header>
 
-  <main class="detail-container" id="stopRoot">
-    <div class="detail-card" style="text-align:center;padding:36px;">
-      Cargando ficha de la parada...
+  <main>
+    <div class="detail-container" id="stopRoot">
+      <div class="detail-breadcrumb">
+        <a href="/">Inicio</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <a href="/explorar?tipo=paradas">Paradas</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <span>Cargando...</span>
+      </div>
+      <div class="detail-state">
+        <h2>Cargando ficha de la parada...</h2>
+        <p>Estamos consultando las rutas que pasan, andenes y transbordos a pie.</p>
+      </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente</p>
+      </div>
+    </div>
+  </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/feedback.js"></script>
@@ -251,11 +302,11 @@
         return "";
       }
 
-      function stopTypeBadge(tipo) {
+      function stopTypeMeta(tipo) {
         const t = (tipo || "").toLowerCase();
-        if (t === "terminal") return { icon: "🏁", label: "Terminal / Estación Intermodal", bg: "#fef2f2", fg: "#b91c1c" };
-        if (t === "estacion") return { icon: "🚉", label: "Estación Troncal / Tranvía", bg: "#ecfdf5", fg: "#047857" };
-        return { icon: "🚏", label: "Parada Oficial", bg: "#eff6ff", fg: "#1d4ed8" };
+        if (t === "terminal") return { code: "TERM", icon: "🏁", label: "Terminal / Estación Intermodal", accent: "#dc2626", soft: "#fef2f2" };
+        if (t === "estacion") return { code: "EST", icon: "🚉", label: "Estación Troncal / Tranvía", accent: "#0f766e", soft: "#ecfdf5" };
+        return { code: "PAR", icon: "🚏", label: "Parada Oficial", accent: "#0b5cab", soft: "#eff6ff" };
       }
 
       function routeBucket(r) {
@@ -269,7 +320,7 @@
         const root = document.getElementById("stopRoot");
         const id = getStopId();
         if (!id) {
-          root.innerHTML = `<div class="detail-card"><h2>Parada no especificada</h2><p><a href="/explorar?tab=paradas">Volver al directorio de paradas →</a></p></div>`;
+          root.innerHTML = `<div class="detail-state"><h2>Parada no especificada</h2><p><a href="/explorar?tipo=paradas">Volver al directorio de paradas →</a></p></div>`;
           return;
         }
 
@@ -279,60 +330,71 @@
           if (!json.success || !json.data) throw new Error(json.error || "Parada no encontrada");
 
           const { parada, plataformas, rutas, cercanas } = json.data;
-          const badge = stopTypeBadge(parada.tipo_parada);
+          const meta = stopTypeMeta(parada.tipo_parada);
           document.title = `${parada.nombre} (${parada.ciudad || "Ecuador"}) — Buspedia Ecuador`;
+
+          const reportBtn = document.getElementById("stop-nav-report-btn");
+          if (reportBtn) {
+            reportBtn.onclick = () => {
+              if (window.BuspediaFeedback) {
+                window.BuspediaFeedback.open({ tipo: "parada", ciudad: parada.ciudad || "", referencia: `Parada #${parada.id}: ${parada.nombre}` });
+              }
+            };
+          }
 
           const lat = Number(parada.latitud);
           const lon = Number(parada.longitud);
           const hasCoords = Number.isFinite(lat) && Number.isFinite(lon);
 
+          const metric = (lbl, val) => `
+            <div class="detail-metric">
+              <span class="detail-metric-body">
+                <span class="detail-metric-label">${esc(lbl)}</span>
+                <span class="detail-metric-value">${esc(val)}</span>
+              </span>
+            </div>
+          `;
+
           root.innerHTML = `
-            <nav class="breadcrumb">
-              <a href="/">Inicio</a> /
-              <a href="/explorar?tab=paradas">Paradas</a> /
-              ${parada.ciudad_slug ? `<a href="/ciudades/${esc(parada.ciudad_slug)}">${esc(parada.ciudad)}</a> / ` : ""}
+            <div class="detail-breadcrumb">
+              <a href="/">Inicio</a>
+              <span class="detail-breadcrumb-sep">/</span>
+              <a href="/explorar?tipo=paradas">Paradas</a>
+              <span class="detail-breadcrumb-sep">/</span>
+              ${parada.ciudad_slug ? `<a href="/ciudades/${esc(parada.ciudad_slug)}">${esc(parada.ciudad)}</a><span class="detail-breadcrumb-sep">/</span>` : ""}
               <span>${esc(parada.nombre)}</span>
-            </nav>
+            </div>
 
             <section class="detail-hero">
-              <div class="detail-hero-top">
-                <div class="detail-badge-lg" style="background:${badge.bg};color:${badge.fg};border:1px solid #e2e8f0;font-size:24px;">
-                  ${badge.icon}
-                </div>
-                <div style="flex:1;min-width:240px;">
-                  <div class="badge-row">
-                    <span class="pill-badge" style="background:${badge.bg};color:${badge.fg};">${badge.label}</span>
-                    ${parada.conexion_metro ? `<span class="pill-badge" style="background:#dbeafe;color:#1e40af;">🚇 Conexión Metro de Quito</span>` : ""}
-                    ${parada.ciudad_slug ? `<a class="pill-badge" href="/ciudades/${esc(parada.ciudad_slug)}" style="background:#f1f5f9;color:#334155;text-decoration:none;">📍 ${esc(parada.ciudad)}${parada.provincia ? " · " + esc(parada.provincia) : ""}</a>` : ""}
+              <div class="detail-hero-card" style="--accent-color:${meta.accent}; --accent-soft:${meta.soft};">
+                <div class="detail-hero-main">
+                  <div class="detail-hero-identity">
+                    <div class="detail-shield">${meta.icon} ${meta.code}</div>
+                    <div class="detail-hero-text">
+                      <div class="detail-kicker-row">
+                        <span class="detail-type-pill">${meta.label}</span>
+                        ${parada.conexion_metro ? `<span class="detail-status" style="background:#dbeafe;color:#1d4ed8;"><span class="detail-status-dot"></span><span>🚇 Conexión Metro</span></span>` : ""}
+                        ${parada.ciudad_slug ? `<a class="detail-status" href="/ciudades/${esc(parada.ciudad_slug)}" style="text-decoration:none;background:#f1f5f9;color:#334155;"><span>📍 ${esc(parada.ciudad)}${parada.provincia ? " · " + esc(parada.provincia) : ""}</span></a>` : ""}
+                      </div>
+                      <h2 class="detail-title">${esc(parada.nombre)}</h2>
+                      <p class="detail-subtitle">
+                        ${esc(parada.direccion || parada.descripcion || (parada.transferencia ? "Transferencia: " + parada.transferencia : "Parada registrada en la red de transporte público de " + (parada.ciudad || "Ecuador") + "."))}
+                      </p>
+                    </div>
                   </div>
-                  <h1 class="detail-title">${esc(parada.nombre)}</h1>
-                  <p class="detail-subtitle">
-                    ${esc(parada.direccion || parada.descripcion || (parada.transferencia ? "Transferencia: " + parada.transferencia : "Parada registrada en la red de transporte público de " + (parada.ciudad || "Ecuador") + "."))}
-                  </p>
-                  <div class="stop-actions-row">
+                  <div class="stop-hero-actions">
                     <a class="stop-action-btn primary" href="/planificador?origen_id=${parada.id}">🧭 Salir desde aquí</a>
                     <a class="stop-action-btn" href="/planificador?destino_id=${parada.id}">🏁 Ir hasta aquí</a>
                     ${hasCoords ? `<a class="stop-action-btn" href="/planificador?tab=cercanas&lat=${lat}&lon=${lon}&label=${encodeURIComponent(parada.nombre)}">📍 Explorar zona</a>` : ""}
                   </div>
                 </div>
-              </div>
 
-              <div class="kpi-strip">
-                <div class="kpi-item">
-                  <div class="kpi-label">Rutas que pasan</div>
-                  <div class="kpi-value">${rutas.length}</div>
-                </div>
-                <div class="kpi-item">
-                  <div class="kpi-label">Andenes / Plataformas</div>
-                  <div class="kpi-value">${plataformas.length}</div>
-                </div>
-                <div class="kpi-item">
-                  <div class="kpi-label">Transbordos a pie (≤450m)</div>
-                  <div class="kpi-value">${cercanas.length}</div>
-                </div>
-                <div class="kpi-item">
-                  <div class="kpi-label">Coordenadas</div>
-                  <div class="kpi-value" style="font-size:13px;">${hasCoords ? `${lat.toFixed(5)}, ${lon.toFixed(5)}` : "No registradas"}</div>
+                <div class="detail-metrics">
+                  ${metric("Rutas que pasan", `${rutas.length} línea(s)`)}
+                  ${metric("Andenes / Plataformas", `${plataformas.length}`)}
+                  ${metric("Transbordos a pie (≤450m)", `${cercanas.length} parada(s)`)}
+                  ${metric("Ciudad", parada.ciudad || "Ecuador")}
+                  ${metric("Coordenadas", hasCoords ? `${lat.toFixed(5)}, ${lon.toFixed(5)}` : "No registradas")}
                 </div>
               </div>
             </section>
@@ -340,23 +402,21 @@
             <div class="stop-main-grid">
               <!-- LEFT: SERVING ROUTES -->
               <section class="detail-card">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-                  <h2 class="section-title" style="margin:0;">🚌 Rutas que pasan por aquí (${rutas.length})</h2>
-                </div>
+                <h3 class="stop-section-head">🚌 Rutas que pasan por aquí (${rutas.length})</h3>
                 ${rutas.length > 5 ? `<input id="filterRoutes" class="stop-filter-input" type="text" placeholder="Filtrar por código o nombre de ruta...">` : ""}
                 <div id="servingRoutesList"></div>
               </section>
 
               <!-- RIGHT: MAP + PLATFORMS + WALKING TRANSFERS -->
-              <aside style="display:grid;gap:16px;">
+              <aside style="display:grid;gap:18px;">
                 <section class="detail-card">
-                  <h2 class="section-title" style="margin-top:0;">🗺️ Ubicación y entorno</h2>
+                  <h3 class="stop-section-head">🗺️ Ubicación y entorno</h3>
                   ${hasCoords ? `<div id="stopMap"></div>` : `<p style="color:#64748b;font-size:13px;">Sin coordenadas registradas.</p>`}
                 </section>
 
                 ${plataformas.length > 1 ? `
                   <section class="detail-card">
-                    <h2 class="section-title" style="margin-top:0;">🚏 Plataformas y andenes (${plataformas.length})</h2>
+                    <h3 class="stop-section-head">🚏 Plataformas y andenes (${plataformas.length})</h3>
                     ${plataformas.map((pl, idx) => `
                       <div class="platform-pill">
                         <div>
@@ -370,7 +430,7 @@
                 ` : ""}
 
                 <section class="detail-card">
-                  <h2 class="section-title" style="margin-top:0;">🚶 Paradas cercanas a pie (≤ 450 m)</h2>
+                  <h3 class="stop-section-head">🚶 Paradas cercanas a pie (≤ 450 m)</h3>
                   ${cercanas.length ? cercanas.map((c) => `
                     <a class="nearby-link-row" href="/paradas/${c.id}">
                       <div>
@@ -446,7 +506,6 @@
               attribution: "&copy; OpenStreetMap"
             }).addTo(map);
 
-            // Nearby stops
             for (const c of cercanas) {
               L.circleMarker([c.latitud, c.longitud], {
                 radius: 6,
@@ -457,7 +516,6 @@
               }).addTo(map).bindPopup(`<strong>${esc(c.nombre)}</strong><br>${c.distancia_m} m (${c.caminata_min} min)<br><a href="/paradas/${c.id}">Abrir ficha →</a>`);
             }
 
-            // Sibling platforms
             for (const pl of plataformas) {
               if (pl.id === parada.id || !Number.isFinite(Number(pl.latitud))) continue;
               L.circleMarker([Number(pl.latitud), Number(pl.longitud)], {
@@ -469,17 +527,16 @@
               }).addTo(map).bindPopup(`<strong>Andén hermano</strong><br>${esc(pl.nombre)}<br><a href="/paradas/${pl.id}">Ver andén →</a>`);
             }
 
-            // Main stop
             L.circleMarker([lat, lon], {
               radius: 10,
               color: "#ffffff",
-              fillColor: "#0b5cab",
+              fillColor: meta.accent,
               fillOpacity: 1,
               weight: 3
-            }).addTo(map).bindPopup(`<strong>${esc(parada.nombre)}</strong><br>${badge.label}`).openPopup();
+            }).addTo(map).bindPopup(`<strong>${esc(parada.nombre)}</strong><br>${meta.label}`).openPopup();
           }
         } catch (err) {
-          root.innerHTML = `<div class="detail-card"><h2>No se pudo cargar la parada</h2><p>${esc(err.message)}</p><p><a href="/explorar?tab=paradas">← Volver al catálogo de paradas</a></p></div>`;
+          root.innerHTML = `<div class="detail-state"><h2>No se pudo cargar la parada</h2><p>${esc(err.message)}</p><p><a href="/explorar?tipo=paradas">← Volver al catálogo de paradas</a></p></div>`;
         }
       }
 
