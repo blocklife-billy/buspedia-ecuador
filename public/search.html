@@ -21,6 +21,7 @@
   <title>Buscar - Buspedia Ecuador</title>
 
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/ecuador-plate.css">
   <style>
     .stop-result-card {
       display: flex;
@@ -203,6 +204,14 @@
           Mapa
         </a>
 
+        <a href="/fotos">
+          Fotos
+        </a>
+
+        <a href="/simulador">
+          Simulador LCD
+        </a>
+
       </nav>
 
     </div>
@@ -356,6 +365,7 @@
        JAVASCRIPT
        ================================ -->
 
+  <script src="/ecuador-plate.js"></script>
   <script>
 
     const API_BASE = "/api";
@@ -715,20 +725,22 @@
               ) {
 
                 card = createCard(
-                "🚌",
-                item.numero_flota ||
-                  "Autobús",
-                [
-                  item.matricula
-                    ? `Matrícula: ${item.matricula}`
-                    : "",
-                  item.empresa,
-                  item.modelo,
-                  item.marca,
-                  item.ciudad
-                ],
-                `/autobuses/${item.id}`
-              );
+                  "🚌",
+                  `Unidad ${item.numero_flota || item.id}`,
+                  [
+                    item.empresa,
+                    [item.marca, item.modelo].filter(Boolean).join(" "),
+                    item.ciudad
+                  ],
+                  `/autobuses/${item.id}`
+                );
+                if (item.matricula && window.BuspediaEcuadorUI) {
+                  const plateWrap = document.createElement("div");
+                  plateWrap.style.margin = "6px 0 8px";
+                  plateWrap.innerHTML = window.BuspediaEcuadorUI.renderEcuadorPlate(item.matricula, item.tipo_placa, "sm");
+                  const h3 = card.querySelector("h3");
+                  if (h3) h3.insertAdjacentElement("afterend", plateWrap);
+                }
 
               }
 

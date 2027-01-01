@@ -2144,6 +2144,44 @@ export default {
       return handleRandomEntity(env, jsonResponse);
     }
 
+    // SEO: robots.txt
+    if (request.method === "GET" && url.pathname === "/robots.txt") {
+      const origin = `${url.protocol}//${url.host}`;
+      return new Response(
+        `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`,
+        { headers: { "Content-Type": "text/plain; charset=UTF-8", "Cache-Control": "public, max-age=3600" } }
+      );
+    }
+
+    // SEO: dynamic sitemap.xml
+    if (request.method === "GET" && url.pathname === "/sitemap.xml") {
+      try {
+        const origin = `${url.protocol}//${url.host}`;
+        const [ciudades, rutas, empresas] = await Promise.all([
+          env.DB.prepare("SELECT slug FROM ciudades WHERE slug IS NOT NULL").all(),
+          env.DB.prepare("SELECT id FROM rutas ORDER BY id ASC").all(),
+          env.DB.prepare("SELECT id FROM empresas ORDER BY id ASC").all()
+        ]);
+        const urls = [
+          { loc: `${origin}/`, prio: "1.0" },
+          { loc: `${origin}/explorar`, prio: "0.9" },
+          { loc: `${origin}/fotos`, prio: "0.9" },
+          { loc: `${origin}/simulador`, prio: "0.9" },
+          ...(ciudades.results || []).map((c) => ({ loc: `${origin}/ciudades/${encodeURIComponent(c.slug)}`, prio: "0.9" })),
+          ...(rutas.results || []).map((r) => ({ loc: `${origin}/rutas/${r.id}`, prio: "0.7" })),
+          ...(empresas.results || []).map((e) => ({ loc: `${origin}/empresas/${e.id}`, prio: "0.6" }))
+        ];
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+          .map((u) => `  <url><loc>${u.loc}</loc><priority>${u.prio}</priority></url>`)
+          .join("\n")}\n</urlset>\n`;
+        return new Response(xml, {
+          headers: { "Content-Type": "application/xml; charset=UTF-8", "Cache-Control": "public, max-age=3600" }
+        });
+      } catch (error) {
+        return new Response("Error generating sitemap", { status: 500 });
+      }
+    }
+
     // 前端：Autobús详情页
     if (
       request.method === "GET" &&
