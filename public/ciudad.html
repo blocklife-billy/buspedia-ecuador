@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Panel de ciudad del transporte público del Ecuador: empresas, rutas, distribución de flota por marca, modelos, hitos y fotografías - Buspedia Ecuador.">
+  <meta name="theme-color" content="#0b5cab">
+  <title>Ciudad — Buspedia Ecuador</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/detail.css">
+  <link rel="stylesheet" href="/gallery.css">
+  <link rel="stylesheet" href="/feedback.css">
+  <link rel="stylesheet" href="/ecuador-plate.css">
+
+  <style>
+    .city-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .city-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .city-tab-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .city-tab-btn.active { background: #0b5cab; color: #ffffff; box-shadow: 0 4px 12px rgba(11, 92, 171, 0.22); }
+
+    .city-tab-count {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 850;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .city-tab-btn.active .city-tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .city-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .city-action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .city-action-pill:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+      background: #eff6ff;
+    }
+
+    /* Ranked Brand Distribution Chart (buspedia.top /region style) */
+    .brand-dist-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .brand-dist-row {
+      display: grid;
+      gap: 5px;
+    }
+
+    .brand-dist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .brand-dist-name {
+      font-weight: 800;
+      color: #0f172a;
+      text-decoration: none;
+    }
+
+    .brand-dist-name:hover {
+      color: #0b5cab;
+      text-decoration: underline;
+    }
+
+    .brand-dist-stats {
+      font-weight: 800;
+      color: #475569;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+
+    .brand-dist-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .brand-dist-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0b5cab 0%, #0ea5e9 100%);
+      transition: width 0.5s ease;
+    }
+
+    .city-models-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    .city-models-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 640px;
+    }
+
+    .city-models-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .city-models-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .city-models-table tr:last-child td { border-bottom: 0; }
+
+    .city-photo-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .city-photo-tile {
+      display: block;
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+
+    .city-photo-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .city-photo-tile:hover img { transform: scale(1.05); }
+
+    .city-photo-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 18px 8px 6px;
+      background: linear-gradient(180deg, transparent, rgba(15, 23, 42, 0.85));
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body class="detail-page">
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">
+          <div class="brand-logo">
+            <img src="/logo_buspediaec.png" alt="Buspedia Ecuador">
+          </div>
+          <div class="brand-text">
+            <h1>Buspedia Ecuador</h1>
+            <p>Enciclopedia del transporte público del Ecuador</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/#mapa">Mapa</a>
+        <a href="/fotos">Fotos</a>
+        <a href="/simulador">Simulador LCD</a>
+        <button type="button" id="city-nav-report-btn" class="bp-nav-report-btn">
+          Reportar error
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail-container">
+      <div class="detail-breadcrumb">
+        <a href="/">Inicio</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <a href="/explorar?tipo=ciudades">Ciudades</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        <span id="breadcrumb-current">Ciudad</span>
+      </div>
+
+      <section class="detail-hero">
+        <div id="city-hero-card" class="detail-hero-card" style="--accent-color:#0b5cab; --accent-soft:#eff6ff;">
+          <div class="detail-hero-main">
+            <div class="detail-hero-identity" style="width:100%;">
+              <div id="city-shield" class="detail-shield">EC</div>
+              <div class="detail-hero-text">
+                <div class="detail-kicker-row">
+                  <span id="city-region-pill" class="detail-type-pill">Ecuador</span>
+                  <span id="city-prov-pill" class="detail-status"><span class="detail-status-dot"></span><span>Provincia</span></span>
+                </div>
+                <h2 id="city-title" class="detail-title">Cargando ciudad...</h2>
+                <p id="city-subtitle" class="detail-subtitle">Consultando estadísticas, flota y corredores...</p>
+              </div>
+              <div id="city-hero-actions" class="city-hero-actions"></div>
+            </div>
+          </div>
+
+          <div id="city-metrics" class="detail-metrics"></div>
+        </div>
+      </section>
+
+      <section class="detail-main">
+        <div id="city-content">
+          <div class="detail-state">
+            <h2>Cargando panel de la ciudad...</h2>
+            <p>Estamos calculando la distribución de flota por marca, empresas, rutas y cronología.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buspedia Ecuador</strong>
+        <p>Enciclopedia del transporte público del Ecuador.</p>
+      </div>
+      <div>
+        <p>Proyecto independiente</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/feedback.js"></script>
+  <script src="/ecuador-plate.js"></script>
+  <script src="/gallery.js"></script>
+  <script>
+    const API_BASE = "/api";
+    let cityData = null;
+    let activeTab = "resumen";
+
+    function esc(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getCityParam() {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      return parts[parts.length - 1] || "quito";
+    }
+
+    function getRoutePillColor(ruta) {
+      const name = `${ruta.nombre_corto || ""} ${ruta.nombre || ""}`.toLowerCase();
+      if (name.includes("troleb") || name.includes("eml-")) return "#0f766e";
+      if (name.includes("ecov") || name.includes("rc-")) return "#dc2626";
+      if (name.includes("central norte") || name.includes("cn-")) return "#0b5cab";
+      if (name.includes("sur occidental")) return "#d97706";
+      if (name.includes("metrov") || name.includes("m-t")) return "#7c3aed";
+      return "#334155";
+    }
+
+    function renderOverviewTab() {
+      const ui = window.BuspediaEcuadorUI;
+      const d = cityData;
+      const brands = d.distribucion_marcas || [];
+      const rutas = d.rutas_destacadas || [];
+      const eventos = d.eventos || [];
+      const fotos = d.fotos || [];
+
+      const brandPalette = ["#0b5cab", "#0f766e", "#dc2626", "#7c3aed", "#d97706", "#0284c7", "#334155", "#16a34a"];
+
+      return `
+        <div class="detail-grid">
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Analítica de Flota</span>
+                  <h2 class="detail-card-title">Distribución por marca (${d.resumen.autobuses || 0} unidades)</h2>
+                </div>
+                <span class="detail-card-count">${d.resumen.autobuses_activos || 0} activas</span>
+              </div>
+              ${brands.length ? `
+                <div class="brand-dist-list">
+                  ${brands.map((b, i) => `
+                    <div class="brand-dist-row">
+                      <div class="brand-dist-head">
+                        <a class="brand-dist-name" href="/marcas/${b.marca_id}">${esc(b.marca)} <span style="font-weight:600; color:#94a3b8; font-size:11.5px;">${esc(b.pais_origen || "")}</span></a>
+                        <span class="brand-dist-stats">${b.activos} activas / ${b.total} total (${b.porcentaje_total}%)</span>
+                      </div>
+                      <div class="brand-dist-bar">
+                        <div class="brand-dist-fill" style="width:${Math.max(4, b.porcentaje_total)}%; background:${brandPalette[i % brandPalette.length]};"></div>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `<div class="detail-empty">Aún no hay flota individual registrada en esta ciudad.</div>`}
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Red Troncal y Destacadas</span>
+                  <h2 class="detail-card-title">Principales corredores y líneas</h2>
+                </div>
+                <a href="/explorar?tipo=rutas" style="font-size:12.5px; font-weight:750; color:#0b5cab; text-decoration:none;">Ver todas (${d.resumen.rutas}) →</a>
+              </div>
+              <div class="detail-list">
+                ${rutas.slice(0, 10).map((r) => `
+                  <a class="detail-list-item" href="/rutas/${r.id}">
+                    <div class="detail-list-left">
+                      <span class="detail-code-pill" style="background:${getRoutePillColor(r)};">${esc(r.nombre_corto || `#${r.id}`)}</span>
+                      <div class="detail-list-body">
+                        <h3 class="detail-list-title">${esc(r.nombre)}</h3>
+                        <p class="detail-list-meta">
+                          ${esc(r.empresa_nombre_corto || r.tipo_ruta || "Ruta")} · ${r.total_paradas || 0} paradas${r.total_autobuses ? ` · ${r.total_autobuses} unidades` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <span class="detail-list-arrow">→</span>
+                  </a>
+                `).join("")}
+              </div>
+            </article>
+          </div>
+
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Archivo Visual</span>
+                  <h2 class="detail-card-title">Fotografías recientes en ${esc(d.ciudad.nombre)}</h2>
+                </div>
+                <a href="/fotos?ciudad_id=${d.ciudad.id}" style="font-size:12.5px; font-weight:750; color:#0b5cab; text-decoration:none;">Ver galería →</a>
+              </div>
+              ${fotos.length ? `
+                <div class="city-photo-strip">
+                  ${fotos.slice(0, 6).map((f) => `
+                    <a class="city-photo-tile" href="/fotos?ciudad_id=${d.ciudad.id}" title="${esc(f.descripcion || f.ubicacion)}">
+                      <img src="${esc(f.url)}" alt="${esc(f.descripcion || "")}" loading="lazy">
+                      <span class="city-photo-cap">${esc(f.ubicacion || f.ruta_nombre_corto || f.fecha_toma || d.ciudad.nombre)}</span>
+                    </a>
+                  `).join("")}
+                </div>
+              ` : `<div class="detail-empty">Aún no hay fotografías en ${esc(d.ciudad.nombre)}.</div>`}
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Cronología</span>
+                  <h2 class="detail-card-title">Hitos y novedades en ${esc(d.ciudad.nombre)}</h2>
+                </div>
+                <span class="detail-card-count">${eventos.length}</span>
+              </div>
+              ${ui ? ui.renderTimelineHtml(eventos.slice(0, 8), { showCity: false }) : ""}
+            </article>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmpresasTab() {
+      const list = cityData.empresas || [];
+      if (!list.length) return `<div class="detail-card"><div class="detail-empty">No hay operadoras registradas.</div></div>`;
+      return `
+        <div class="detail-card">
+          <div class="detail-card-header">
+            <div>
+              <span class="detail-card-label">Operadores</span>
+              <h2 class="detail-card-title">Empresas y cooperativas de ${esc(cityData.ciudad.nombre)}</h2>
+            </div>
+            <span class="detail-card-count">${list.length}</span>
+          </div>
+          <div class="detail-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:10px;">
+            ${list.map((e) => `
+              <a class="detail-list-item" href="/empresas/${e.id}">
+                <div class="detail-list-left">
+                  <span class="detail-code-pill" style="background:${e.total_autobuses > 0 ? "#0f766e" : "#334155"}; min-width:56px;">
+                    ${esc((e.nombre_corto || e.nombre || "EMP").slice(0, 8))}
+                  </span>
+                  <div class="detail-list-body">
+                    <h3 class="detail-list-title">${esc(e.nombre)}</h3>
+                    <p class="detail-list-meta">
+                      ${e.total_rutas || 0} rutas · ${e.autobuses_activos || 0}/${e.total_autobuses || 0} unidades activas
+                    </p>
+                  </div>
+                </div>
+                <span class="detail-list-arrow">→</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModelosTab() {
+      const mods = cityData.modelos || [];
+      if (!mods.length) return `<div class="detail-card"><div class="detail-empty">No hay modelos registrados en la flota de esta ciudad todavía.</div></div>`;
+      return `
+        <div class="detail-card">
+          <div class="detail-card-header">
+            <div>
+              <span class="detail-card-label">Parque Automotor</span>
+              <h2 class="detail-card-title">Modelos en servicio e históricos</h2>
+            </div>
+            <span class="detail-card-count">${mods.length} modelos</span>
+          </div>
+          <div class="city-models-table-wrap">
+            <table class="city-models-table">
+              <thead>
+                <tr>
+                  <th>Marca y Modelo</th>
+                  <th>Tipo / Combustible</th>
+                  <th>Años</th>
+                  <th>Operadores</th>
+                  <th>Activos / Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${mods.map((m) => {
+                  const yr = m.anio_min && m.anio_max ? (m.anio_min === m.anio_max ? `${m.anio_min}` : `${m.anio_min}–${m.anio_max}`) : "—";
+                  return `
+                    <tr>
+                      <td>
+                        <a href="/modelos/${m.modelo_id}" style="font-weight:800; color:#0f172a; text-decoration:none;">${esc(m.marca)} ${esc(m.modelo)}</a>
+                      </td>
+                      <td>
+                        <div style="font-weight:700; color:#334155;">${esc(m.tipo_vehiculo || "Autobús")}</div>
+                        <div style="font-size:11.5px; color:#64748b;">${esc(m.tipo_combustible || "")}</div>
+                      </td>
+                      <td style="font-weight:750; color:#475569;">${esc(yr)}</td>
+                      <td style="font-size:12px; color:#475569;">${esc(m.operadores || "—")}</td>
+                      <td style="font-weight:850; color:${m.activos > 0 ? "#15803d" : "#b91c1c"};">${m.activos} / ${m.total}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFotosTab() {
+      return `
+        <div class="detail-card">
+          <div class="detail-card-header">
+            <div>
+              <span class="detail-card-label">Galería de ${esc(cityData.ciudad.nombre)}</span>
+              <h2 class="detail-card-title">Todas las fotografías (${cityData.fotos.length})</h2>
+            </div>
+            <a href="/fotos?ciudad_id=${cityData.ciudad.id}" class="city-action-pill">Abrir en Galería completa →</a>
+          </div>
+          <div id="city-gallery-mount"></div>
+        </div>
+      `;
+    }
+
+    function renderCityView() {
+      const r = cityData.resumen;
+      const content = document.getElementById("city-content");
+      content.innerHTML = `
+        <div class="city-tabs-bar" role="tablist">
+          <button type="button" class="city-tab-btn ${activeTab === "resumen" ? "active" : ""}" data-ctab="resumen">📊 Resumen</button>
+          <button type="button" class="city-tab-btn ${activeTab === "empresas" ? "active" : ""}" data-ctab="empresas">🏢 Empresas <span class="city-tab-count">${r.empresas || 0}</span></button>
+          <button type="button" class="city-tab-btn ${activeTab === "modelos" ? "active" : ""}" data-ctab="modelos">🚌 Flota y modelos <span class="city-tab-count">${r.modelos || 0}</span></button>
+          <button type="button" class="city-tab-btn ${activeTab === "fotos" ? "active" : ""}" data-ctab="fotos">📷 Fotos <span class="city-tab-count">${r.fotos || 0}</span></button>
+        </div>
+        <div>
+          ${activeTab === "resumen"
+            ? renderOverviewTab()
+            : activeTab === "empresas"
+              ? renderEmpresasTab()
+              : activeTab === "modelos"
+                ? renderModelosTab()
+                : renderFotosTab()}
+        </div>
+      `;
+
+      content.querySelectorAll("[data-ctab]").forEach((b) => {
+        b.addEventListener("click", () => {
+          activeTab = b.dataset.ctab;
+          renderCityView();
+        });
+      });
+
+      const gm = document.getElementById("city-gallery-mount");
+      if (gm && window.BuspediaGallery && typeof window.BuspediaGallery.renderSection === "function") {
+        gm.innerHTML = window.BuspediaGallery.renderSection(cityData.fotos || [], {
+          context: "ciudad",
+          entityTitle: cityData.ciudad?.nombre || "Ciudad",
+          emptyText: `Aún no hay fotografías en ${cityData.ciudad.nombre}.`
+        });
+      }
+    }
+
+    async function loadCity() {
+      const param = getCityParam();
+      try {
+        const res = await fetch(`${API_BASE}/ciudades/${encodeURIComponent(param)}`);
+        const json = await res.json();
+        if (!json.success || !json.data) throw new Error(json.error || "Ciudad no encontrada");
+        cityData = json.data;
+        const c = cityData.ciudad;
+        const r = cityData.resumen;
+
+        document.title = `${c.nombre} — Panel de Ciudad · Buspedia Ecuador`;
+        document.getElementById("breadcrumb-current").textContent = c.nombre;
+        document.getElementById("city-shield").textContent = (c.nombre || "EC").slice(0, 3).toUpperCase();
+        document.getElementById("city-region-pill").textContent = c.region ? `Región ${c.region}` : "Ecuador";
+        document.getElementById("city-prov-pill").innerHTML = `<span class="detail-status-dot"></span><span>${esc(c.provincia || "Ecuador")}</span>`;
+        document.getElementById("city-title").textContent = c.nombre;
+        document.getElementById("city-subtitle").textContent = c.descripcion || `Red de transporte público de ${c.nombre}`;
+
+        const heroCard = document.getElementById("city-hero-card");
+        if (String(c.slug).includes("guayaquil")) {
+          heroCard.style.setProperty("--accent-color", "#7c3aed");
+          heroCard.style.setProperty("--accent-soft", "#f5f3ff");
+        } else {
+          heroCard.style.setProperty("--accent-color", "#0b5cab");
+          heroCard.style.setProperty("--accent-soft", "#eff6ff");
+        }
+
+        document.getElementById("city-hero-actions").innerHTML = `
+          <a class="city-action-pill" href="/#mapa">🗺️ Ver en Mapa</a>
+          <a class="city-action-pill" href="/simulador">🖥️ Simulador LCD</a>
+          <a class="city-action-pill" href="/explorar?tipo=rutas">📋 Explorar rutas</a>
+        `;
+
+        const metric = (lbl, val) => `
+          <div class="detail-metric">
+            <span class="detail-metric-body">
+              <span class="detail-metric-label">${esc(lbl)}</span>
+              <span class="detail-metric-value">${esc(val)}</span>
+            </span>
+          </div>
+        `;
+        document.getElementById("city-metrics").innerHTML = [
+          metric("Empresas", `${r.empresas || 0} operadoras`),
+          metric("Rutas", `${r.rutas || 0} líneas`),
+          metric("Paradas", `${Number(r.paradas || 0).toLocaleString("es-EC")}`),
+          metric("Flota", `${r.autobuses_activos || 0} activas / ${r.autobuses || 0}`),
+          metric("Fotos", `${r.fotos || 0} registradas`)
+        ].join("");
+
+        document.getElementById("city-nav-report-btn").onclick = () => {
+          if (window.BuspediaFeedback) {
+            window.BuspediaFeedback.open({ tipo: "sugerencia", ciudad: c.nombre, referencia: `Panel de ciudad: ${c.nombre}` });
+          }
+        };
+
+        renderCityView();
+      } catch (err) {
+        console.error(err);
+        document.getElementById("city-content").innerHTML = `
+          <div class="detail-state">
+            <h2>Ciudad no encontrada</h2>
+            <p>Explora los paneles disponibles de Quito o Guayaquil.</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:14px;">
+              <a class="detail-back" href="/ciudades/quito">Panel de Quito →</a>
+              <a class="detail-back" href="/ciudades/guayaquil">Panel de Guayaquil →</a>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadCity);
+  </script>
+</body>
+</html>

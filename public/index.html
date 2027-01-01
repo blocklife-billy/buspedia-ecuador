@@ -14,6 +14,7 @@
   >
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/feedback.css">
+  <link rel="stylesheet" href="/ecuador-plate.css">
 
   <style>
     .home-page {
@@ -914,6 +915,187 @@
       color: #0b5cab;
     }
 
+    /* Buspedia.top Parity: Random Button, Featured Photos Grid & Bus Timeline */
+    .home-random-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #0b5cab;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .home-random-btn:hover {
+      background: #0b5cab;
+      border-color: #0b5cab;
+      color: #ffffff;
+    }
+
+    .home-city-hubs-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .home-city-hub-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .home-city-hub-btn:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+      background: #eff6ff;
+    }
+
+    .home-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .home-photo-card {
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      text-decoration: none;
+    }
+
+    .home-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .home-photo-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .home-photo-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px 10px 8px;
+      background: linear-gradient(180deg, transparent, rgba(15, 23, 42, 0.88));
+      color: #ffffff;
+    }
+
+    .home-photo-title {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .home-photo-sub {
+      font-size: 10.5px;
+      opacity: 0.85;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .home-timeline-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .home-timeline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .home-timeline-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .home-tl-tab {
+      padding: 6px 13px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .home-tl-tab.active {
+      background: #ffffff;
+      color: #0b5cab;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .home-tl-cities {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .home-tl-city-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .home-tl-city-btn.active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    @media (max-width: 960px) {
+      .home-photos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 1020px) {
       .home-hero-body {
         grid-template-columns: 1fr;
@@ -989,6 +1171,7 @@
         <a href="/" class="active">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="#mapa">Mapa</a>
+        <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador LCD</a>
         <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
           Reportar / Corregir
@@ -1036,7 +1219,7 @@
               <a class="home-quick-chip" href="/search?name=Troleb%C3%BAs">Trolebús</a>
               <a class="home-quick-chip" href="/search?name=Ecov%C3%ADa">Ecovía</a>
               <a class="home-quick-chip" href="/search?name=Yutong">Yutong</a>
-              <a class="home-quick-chip" href="/search?name=V01">Unidad V01</a>
+              <button type="button" id="home-random-btn" class="home-random-btn">🎲 Página aleatoria</button>
             </div>
           </div>
 
@@ -1073,6 +1256,10 @@
                 </span>
                 <span class="home-region-arrow">→</span>
               </a>
+            </div>
+            <div class="home-city-hubs-row">
+              <a href="/ciudades/quito" class="home-city-hub-btn"><span>🏛️ Panel Quito</span><span>→</span></a>
+              <a href="/ciudades/guayaquil" class="home-city-hub-btn"><span>⚓ Panel Guayaquil</span><span>→</span></a>
             </div>
           </aside>
         </div>
@@ -1279,6 +1466,43 @@
         </div>
       </section>
 
+      <!-- FEATURED SPOTTING PHOTOS -->
+      <section id="fotos-destacadas">
+        <div class="home-sec-head">
+          <div>
+            <span class="home-sec-kicker">Archivo fotográfico</span>
+            <h2 class="home-sec-title">Fotografías recientes del transporte ecuatoriano</h2>
+          </div>
+          <a href="/fotos" class="home-sec-link">Abrir galería completa →</a>
+        </div>
+        <div id="home-photos-grid" class="home-photos-grid"></div>
+      </section>
+
+      <!-- BUSPEDIA TIMELINE (Novedades recientes & Un día como hoy) -->
+      <section id="linea-tiempo">
+        <div class="home-sec-head">
+          <div>
+            <span class="home-sec-kicker">Cronología en vivo</span>
+            <h2 class="home-sec-title">Línea de tiempo del transporte en Ecuador</h2>
+          </div>
+          <a href="/ciudades/quito" class="home-sec-link">Ver paneles por ciudad →</a>
+        </div>
+        <div class="home-timeline-card">
+          <div class="home-timeline-bar">
+            <div class="home-timeline-tabs" role="tablist">
+              <button type="button" class="home-tl-tab active" data-tl-mode="recientes">🕒 Novedades recientes</button>
+              <button type="button" class="home-tl-tab" data-tl-mode="hoy">📅 Un día como hoy</button>
+            </div>
+            <div id="home-tl-cities" class="home-tl-cities">
+              <button type="button" class="home-tl-city-btn active" data-tl-city="">Todo Ecuador</button>
+            </div>
+          </div>
+          <div id="home-timeline-mount">
+            <div style="padding:20px; text-align:center; color:#64748b; font-size:13px;">Cargando cronología...</div>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
 
@@ -1299,6 +1523,7 @@
     crossorigin=""
   ></script>
   <script src="/feedback.js"></script>
+  <script src="/ecuador-plate.js"></script>
 
   <script>
     const API_BASE = "/api";
@@ -1956,9 +2181,107 @@
       window.location.href = `/search?name=${encodeURIComponent(query)}`;
     });
 
+    // Featured Photos, Bus Timeline & Random Page Discovery
+    let homeTlMode = "recientes";
+    let homeTlCity = "";
+    let homeTlCitiesLoaded = false;
+
+    async function loadHomePhotos() {
+      const grid = document.getElementById("home-photos-grid");
+      if (!grid) return;
+      try {
+        const res = await apiFetch("/fotos?limit=8");
+        const items = res.data || [];
+        if (!items.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1; padding:24px; text-align:center; color:#64748b; background:#ffffff; border-radius:14px; border:1px dashed #cbd5e1;">Próximamente fotografías de la comunidad.</div>';
+          return;
+        }
+        grid.innerHTML = items.map((p) => `
+          <a class="home-photo-card" href="/fotos?q=${encodeURIComponent(p.ruta_nombre_corto || p.ciudad || "")}" title="${escapeHtml(p.descripcion || "")}">
+            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.descripcion || p.ubicacion || "")}" loading="lazy">
+            <div class="home-photo-overlay">
+              <div class="home-photo-title">${escapeHtml(p.ruta_nombre_corto ? `Línea ${p.ruta_nombre_corto} · ${p.ciudad || ""}` : (p.ubicacion || p.ciudad || "Ecuador"))}</div>
+              <div class="home-photo-sub">📷 ${escapeHtml(p.fotografo || "Comunidad")}${p.fecha_toma ? ` · ${escapeHtml(p.fecha_toma)}` : ""}</div>
+            </div>
+          </a>
+        `).join("");
+      } catch (e) {
+        console.error("Error cargando fotos destacadas:", e);
+      }
+    }
+
+    async function loadHomeTimeline() {
+      const mount = document.getElementById("home-timeline-mount");
+      if (!mount || !window.BuspediaEcuadorUI) return;
+      try {
+        const params = new URLSearchParams({ modo: homeTlMode, limit: "8" });
+        if (homeTlCity) params.set("ciudad_id", homeTlCity);
+        const res = await apiFetch(`/eventos?${params.toString()}`);
+
+        if (!homeTlCitiesLoaded && res.meta && Array.isArray(res.meta.ciudades)) {
+          homeTlCitiesLoaded = true;
+          const wrap = document.getElementById("home-tl-cities");
+          if (wrap) {
+            res.meta.ciudades.forEach((c) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "home-tl-city-btn";
+              btn.dataset.tlCity = String(c.id);
+              btn.textContent = `${c.nombre} (${c.total})`;
+              wrap.appendChild(btn);
+            });
+            wrap.querySelectorAll("[data-tl-city]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                homeTlCity = btn.dataset.tlCity;
+                wrap.querySelectorAll("[data-tl-city]").forEach((b) => b.classList.toggle("active", b.dataset.tlCity === homeTlCity));
+                loadHomeTimeline();
+              });
+            });
+          }
+        }
+
+        mount.innerHTML = window.BuspediaEcuadorUI.renderTimelineHtml(res.data || [], {
+          emptyText: "No hay hitos registrados para este filtro."
+        });
+      } catch (e) {
+        console.error("Error cargando línea de tiempo:", e);
+      }
+    }
+
+    document.querySelectorAll("[data-tl-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        homeTlMode = btn.dataset.tlMode;
+        document.querySelectorAll("[data-tl-mode]").forEach((b) => b.classList.toggle("active", b.dataset.tlMode === homeTlMode));
+        loadHomeTimeline();
+      });
+    });
+
+    const randomBtn = document.getElementById("home-random-btn");
+    if (randomBtn) {
+      randomBtn.addEventListener("click", async () => {
+        randomBtn.disabled = true;
+        randomBtn.textContent = "🎲 Buscando...";
+        try {
+          const res = await apiFetch("/aleatorio");
+          if (res.data && res.data.url) {
+            window.location.href = res.data.url;
+            return;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        randomBtn.disabled = false;
+        randomBtn.textContent = "🎲 Página aleatoria";
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
       initializeMap();
-      await loadStatistics();
+      await Promise.all([
+        loadStatistics(),
+        loadHomePhotos(),
+        loadHomeTimeline()
+      ]);
     });
   </script>
 </body>

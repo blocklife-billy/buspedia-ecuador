@@ -3,12 +3,325 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Información detallada de la empresa operadora, rutas y flota - Buspedia Ecuador.">
+  <meta name="description" content="Empresa operadora de transporte público, lotes de flota por año, rutas operadas e historia - Buspedia Ecuador.">
   <meta name="theme-color" content="#0b5cab">
   <title>Empresa - Buspedia Ecuador</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/detail.css">
   <link rel="stylesheet" href="/gallery.css">
+  <link rel="stylesheet" href="/feedback.css">
+  <link rel="stylesheet" href="/ecuador-plate.css">
+
+  <style>
+    /* Buspedia.top-style Company Tabs & Fleet Batch Table */
+    .emp-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .emp-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .emp-tab-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .emp-tab-btn.active {
+      background: #0b5cab;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 92, 171, 0.22);
+    }
+
+    .emp-tab-count {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 850;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .emp-tab-btn.active .emp-tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .fleet-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    .fleet-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fleet-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      outline: none;
+    }
+
+    .fleet-view-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .fleet-view-btn {
+      padding: 5px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .fleet-view-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+    }
+
+    .fleet-year-group {
+      margin-bottom: 18px;
+    }
+
+    .fleet-year-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 4px 2px;
+    }
+
+    .fleet-year-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .fleet-year-badge::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      background: #0b5cab;
+    }
+
+    .fleet-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .fleet-batch-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 680px;
+    }
+
+    .fleet-batch-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .fleet-batch-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .fleet-batch-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .fleet-batch-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .batch-model-link {
+      font-weight: 800;
+      color: #0f172a;
+      text-decoration: none;
+    }
+
+    .batch-model-link:hover {
+      color: #0b5cab;
+      text-decoration: underline;
+    }
+
+    .batch-sub {
+      display: block;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .batch-units-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .batch-unit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      font-size: 11.5px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .batch-unit-chip:hover {
+      border-color: #0b5cab;
+      color: #0b5cab;
+      background: #eff6ff;
+    }
+
+    .batch-unit-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .batch-unit-dot.retirado { background: #dc2626; }
+    .batch-unit-dot.preservado { background: #2563eb; }
+
+    /* Active / Total progress bar pill (buspedia.top style 26/26) */
+    .batch-ratio-box {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 78px;
+    }
+
+    .batch-ratio-text {
+      font-size: 12px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+    }
+
+    .batch-ratio-bar {
+      width: 76px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .batch-ratio-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #16a34a;
+    }
+
+    .batch-ratio-fill.partial { background: #f59e0b; }
+    .batch-ratio-fill.none { background: #dc2626; }
+
+    .unit-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+    }
+
+    .unit-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .unit-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .routes-group-block {
+      margin-bottom: 18px;
+    }
+
+    .routes-group-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+
+    .routes-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+  </style>
 </head>
 
 <body class="detail-page">
@@ -31,6 +344,11 @@
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
+        <a href="/fotos">Fotos</a>
+        <a href="/simulador">Simulador LCD</a>
+        <button type="button" id="emp-nav-report-btn" class="bp-nav-report-btn">
+          Reportar error
+        </button>
       </nav>
     </div>
   </header>
@@ -72,7 +390,7 @@
         <div id="company-content">
           <div class="detail-state">
             <h2>Cargando información...</h2>
-            <p>Estamos consultando los datos, rutas y flota de la empresa.</p>
+            <p>Estamos consultando los lotes de flota, rutas e historia de la empresa.</p>
           </div>
         </div>
       </section>
@@ -91,6 +409,8 @@
     </div>
   </footer>
 
+  <script src="/feedback.js"></script>
+  <script src="/ecuador-plate.js"></script>
   <script src="/gallery.js"></script>
   <script>
     const API_BASE = "/api";
@@ -110,6 +430,19 @@
       rutas: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>',
       flota: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>',
       tipo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>'
+    };
+
+    let state = {
+      company: null,
+      autobuses: [],
+      rutas: [],
+      fotos: [],
+      eventos: [],
+      activeTab: "flota",
+      fleetView: "lotes",
+      filterEstado: "",
+      filterMarca: "",
+      filterAnio: ""
     };
 
     function escapeHtml(value) {
@@ -135,24 +468,9 @@
       return parts[parts.length - 1];
     }
 
-    function valueOrDash(value) {
-      if (value === null || value === undefined || value === "") return "No registrado";
-      return value;
-    }
-
-    function createInfoItem(label, value, isExternalLink = false) {
-      const hasVal = value !== null && value !== undefined && value !== "";
-      const displayVal = escapeHtml(valueOrDash(value));
-      return `
-        <div class="detail-info-item">
-          <span class="detail-info-label">${escapeHtml(label)}</span>
-          <span class="detail-info-value">
-            ${isExternalLink && hasVal
-              ? `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer" class="detail-link">${displayVal}</a>`
-              : displayVal}
-          </span>
-        </div>
-      `;
+    function isActiveStatus(st) {
+      const s = String(st || "activo").toLowerCase();
+      return s === "activo" || s === "en servicio" || s === "operativo";
     }
 
     function getRoutePillColor(ruta) {
@@ -174,24 +492,337 @@
       return { color: "#0b5cab", soft: "#eff6ff" };
     }
 
-    function buildMetric(iconKey, label, value) {
+    function buildMetric(iconKey, label, value, href = null) {
+      const inner = `
+        <span class="detail-metric-icon">${ICONS[iconKey]}</span>
+        <span class="detail-metric-body">
+          <span class="detail-metric-label">${escapeHtml(label)}</span>
+          <span class="detail-metric-value" title="${escapeHtml(value)}">${escapeHtml(value)}</span>
+        </span>
+      `;
+      return href ? `<a href="${href}" class="detail-metric">${inner}</a>` : `<div class="detail-metric">${inner}</div>`;
+    }
+
+    function renderFleetSection() {
+      const ui = window.BuspediaEcuadorUI;
+      const all = state.autobuses;
+      if (!all.length) {
+        return `<div class="detail-empty">Aún no hay unidades individuales registradas para esta operadora. Puedes aportar placas y números de flota usando el botón «Reportar error».</div>`;
+      }
+
+      const marcas = [...new Set(all.map((b) => b.marca).filter(Boolean))].sort();
+      const anios = [...new Set(all.map((b) => b.ano_fabricacion).filter(Boolean))].sort((a, b) => b - a);
+
+      const filtered = all.filter((b) => {
+        if (state.filterEstado && String(b.estado || "activo").toLowerCase() !== state.filterEstado) return false;
+        if (state.filterMarca && b.marca !== state.filterMarca) return false;
+        if (state.filterAnio && String(b.ano_fabricacion || "") !== state.filterAnio) return false;
+        return true;
+      });
+
+      const toolbar = `
+        <div class="fleet-toolbar">
+          <div class="fleet-filters">
+            <select class="fleet-select" id="flt-estado" aria-label="Filtrar por estado">
+              <option value="">Todos los estados (${all.length})</option>
+              <option value="activo" ${state.filterEstado === "activo" ? "selected" : ""}>En servicio</option>
+              <option value="retirado" ${state.filterEstado === "retirado" ? "selected" : ""}>Retirados</option>
+              <option value="preservado" ${state.filterEstado === "preservado" ? "selected" : ""}>Preservados</option>
+            </select>
+            <select class="fleet-select" id="flt-marca" aria-label="Filtrar por marca">
+              <option value="">Todas las marcas</option>
+              ${marcas.map((m) => `<option value="${escapeHtml(m)}" ${state.filterMarca === m ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}
+            </select>
+            <select class="fleet-select" id="flt-anio" aria-label="Filtrar por año">
+              <option value="">Todos los años</option>
+              ${anios.map((a) => `<option value="${a}" ${state.filterAnio === String(a) ? "selected" : ""}>${a}</option>`).join("")}
+            </select>
+          </div>
+          <div class="fleet-view-switch">
+            <button type="button" class="fleet-view-btn ${state.fleetView === "lotes" ? "active" : ""}" data-fview="lotes">📋 Lotes por año</button>
+            <button type="button" class="fleet-view-btn ${state.fleetView === "unidades" ? "active" : ""}" data-fview="unidades">🚌 Unidades (${filtered.length})</button>
+          </div>
+        </div>
+      `;
+
+      if (!filtered.length) {
+        return toolbar + `<div class="detail-empty">No hay unidades que coincidan con esos filtros.</div>`;
+      }
+
+      if (state.fleetView === "unidades") {
+        return toolbar + `
+          <div class="unit-cards-grid">
+            ${filtered.map((b) => {
+              const dotCls = isActiveStatus(b.estado) ? "" : String(b.estado || "").toLowerCase();
+              return `
+                <a class="unit-card" href="/autobuses/${b.id}">
+                  <div style="min-width:0;">
+                    <div style="display:flex; align-items:center; gap:6px; font-weight:850; font-size:14px;">
+                      <span class="batch-unit-dot ${escapeHtml(dotCls)}"></span>
+                      <span>Unidad ${escapeHtml(b.numero_flota || `#${b.id}`)}</span>
+                      ${b.ano_fabricacion ? `<span style="font-size:11.5px; color:#64748b; font-weight:700;">(${b.ano_fabricacion})</span>` : ""}
+                    </div>
+                    <div style="font-size:12px; color:#475569; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                      ${escapeHtml([b.marca, b.modelo].filter(Boolean).join(" "))}
+                    </div>
+                  </div>
+                  ${ui ? ui.renderEcuadorPlate(b.matricula, b.tipo_placa, "sm") : ""}
+                </a>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      // Group into Year -> (Model + Livery) batches (buspedia.top style!)
+      const byYear = new Map();
+      for (const b of filtered) {
+        const yKey = b.ano_fabricacion ? String(b.ano_fabricacion) : "Año no registrado";
+        if (!byYear.has(yKey)) byYear.set(yKey, new Map());
+        const batchKey = `${b.modelo_id || 0}|${b.color || ""}`;
+        const yMap = byYear.get(yKey);
+        if (!yMap.has(batchKey)) {
+          yMap.set(batchKey, {
+            modelo_id: b.modelo_id,
+            marca: b.marca,
+            modelo: b.modelo,
+            chasis: b.chasis,
+            carroceria: b.carroceria,
+            color: b.color,
+            librea_colores: b.librea_colores,
+            rutasSet: new Set(),
+            units: [],
+            activos: 0
+          });
+        }
+        const batch = yMap.get(batchKey);
+        batch.units.push(b);
+        if (isActiveStatus(b.estado)) batch.activos++;
+        if (b.rutas_asignadas) {
+          String(b.rutas_asignadas).split(",").forEach((r) => r.trim() && batch.rutasSet.add(r.trim()));
+        }
+      }
+
+      const sortedYears = [...byYear.keys()].sort((a, b) => {
+        if (a === "Año no registrado") return 1;
+        if (b === "Año no registrado") return -1;
+        return Number(b) - Number(a);
+      });
+
+      const yearBlocks = sortedYears.map((yr) => {
+        const batches = [...byYear.get(yr).values()];
+        const yrTotal = batches.reduce((s, x) => s + x.units.length, 0);
+        const yrActive = batches.reduce((s, x) => s + x.activos, 0);
+        return `
+          <div class="fleet-year-group">
+            <div class="fleet-year-header">
+              <span class="fleet-year-badge">${escapeHtml(yr)}</span>
+              <span style="font-size:12px; font-weight:750; color:#64748b;">${yrActive}/${yrTotal} activas</span>
+            </div>
+            <div class="fleet-table-wrap">
+              <table class="fleet-batch-table">
+                <thead>
+                  <tr>
+                    <th>Modelo / Carrocería</th>
+                    <th>Librea</th>
+                    <th>Rutas asignadas</th>
+                    <th>Unidades registradas</th>
+                    <th>Activas / Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${batches.map((bt) => {
+                    const pct = bt.units.length ? Math.round((bt.activos / bt.units.length) * 100) : 0;
+                    const fillCls = pct === 100 ? "" : pct > 0 ? "partial" : "none";
+                    const routesArr = [...bt.rutasSet];
+                    const shownUnits = bt.units.slice(0, 8);
+                    const moreCount = bt.units.length - shownUnits.length;
+                    return `
+                      <tr>
+                        <td>
+                          ${bt.modelo_id
+                            ? `<a class="batch-model-link" href="/modelos/${bt.modelo_id}">${escapeHtml([bt.marca, bt.modelo].filter(Boolean).join(" "))}</a>`
+                            : `<strong>${escapeHtml([bt.marca, bt.modelo].filter(Boolean).join(" ") || "Modelo no registrado")}</strong>`}
+                          ${bt.carroceria ? `<span class="batch-sub">${escapeHtml(bt.carroceria)}</span>` : ""}
+                        </td>
+                        <td>${ui ? ui.renderLiverySwatch(bt.librea_colores, "") : ""}<span class="batch-sub">${escapeHtml(bt.color || "Estándar")}</span></td>
+                        <td>
+                          ${routesArr.length
+                            ? routesArr.map((rc) => `<span style="display:inline-block; padding:2px 7px; margin:2px; border-radius:6px; background:#eff6ff; color:#1d4ed8; font-size:11.5px; font-weight:800;">${escapeHtml(rc)}</span>`).join("")
+                            : `<span style="color:#94a3b8; font-size:12px;">Operación general</span>`}
+                        </td>
+                        <td>
+                          <div class="batch-units-chips">
+                            ${shownUnits.map((u) => {
+                              const dCls = isActiveStatus(u.estado) ? "" : String(u.estado || "").toLowerCase();
+                              return `
+                                <a class="batch-unit-chip" href="/autobuses/${u.id}" title="${escapeHtml(u.matricula || u.numero_flota)} (${escapeHtml(u.estado || "activo")})">
+                                  <span class="batch-unit-dot ${escapeHtml(dCls)}"></span>
+                                  ${escapeHtml(u.numero_flota || `#${u.id}`)}
+                                </a>
+                              `;
+                            }).join("")}
+                            ${moreCount > 0 ? `<span class="batch-unit-chip" style="background:#ffffff; color:#64748b;">+${moreCount} más</span>` : ""}
+                          </div>
+                        </td>
+                        <td>
+                          <div class="batch-ratio-box">
+                            <span class="batch-ratio-text">${bt.activos} / ${bt.units.length}</span>
+                            <span class="batch-ratio-bar"><span class="batch-ratio-fill ${fillCls}" style="width:${pct}%"></span></span>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return toolbar + yearBlocks;
+    }
+
+    function renderRoutesSection() {
+      const rutas = state.rutas;
+      if (!rutas.length) return `<div class="detail-empty">No hay rutas registradas para esta empresa todavía.</div>`;
+      const grouped = new Map();
+      for (const r of rutas) {
+        const g = r.tipo_ruta || "Otras rutas";
+        if (!grouped.has(g)) grouped.set(g, []);
+        grouped.get(g).push(r);
+      }
+      return [...grouped.entries()].map(([gName, list]) => `
+        <div class="routes-group-block">
+          <h3 class="routes-group-title">${escapeHtml(gName)} (${list.length})</h3>
+          <div class="routes-pills-grid">
+            ${list.map((ruta) => `
+              <a class="detail-list-item" href="/rutas/${ruta.id}">
+                <div class="detail-list-left">
+                  <span class="detail-code-pill" style="background:${getRoutePillColor(ruta)};">
+                    ${escapeHtml(ruta.nombre_corto || `#${ruta.id}`)}
+                  </span>
+                  <div class="detail-list-body">
+                    <h3 class="detail-list-title">${escapeHtml(ruta.nombre || "Ruta")}</h3>
+                    <p class="detail-list-meta">
+                      ${ruta.origen && ruta.destino ? `${escapeHtml(ruta.origen)} ⇄ ${escapeHtml(ruta.destino)}` : escapeHtml(ruta.estado || "Activa")}
+                    </p>
+                  </div>
+                </div>
+                <span class="detail-list-arrow">→</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderHistoryAndInfoSection() {
+      const ui = window.BuspediaEcuadorUI;
+      const c = state.company;
       return `
-        <div class="detail-metric">
-          <span class="detail-metric-icon">${ICONS[iconKey]}</span>
-          <span class="detail-metric-body">
-            <span class="detail-metric-label">${escapeHtml(label)}</span>
-            <span class="detail-metric-value" title="${escapeHtml(value)}">${escapeHtml(value)}</span>
-          </span>
+        <div class="detail-grid">
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Cronología</span>
+                  <h2 class="detail-card-title">Historia y novedades del operador</h2>
+                </div>
+                <span class="detail-card-count">${state.eventos.length}</span>
+              </div>
+              ${ui ? ui.renderTimelineHtml(state.eventos, { showCity: false, showCompany: false, emptyText: "Aún no hay hitos históricos vinculados directamente a este operador." }) : ""}
+            </article>
+          </div>
+          <div class="detail-column">
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Perfil institucional</span>
+                  <h2 class="detail-card-title">Sobre ${escapeHtml(c.nombre_corto || c.nombre)}</h2>
+                </div>
+              </div>
+              <p class="detail-description">${escapeHtml(c.descripcion || "Operadora registrada en el catálogo oficial de Buspedia Ecuador.")}</p>
+            </article>
+            <article class="detail-card">
+              <div class="detail-card-header">
+                <div>
+                  <span class="detail-card-label">Galería</span>
+                  <h2 class="detail-card-title">Fotografías del operador</h2>
+                </div>
+                <span class="detail-card-count">${state.fotos.length}</span>
+              </div>
+              <div id="emp-gallery-mount"></div>
+            </article>
+          </div>
         </div>
       `;
     }
 
-    function displayCompany(data) {
-      const company = data.data.empresa;
-      const autobuses = data.data.autobuses || [];
-      const rutas = data.data.rutas || [];
-      const fotos = data.data.fotos || [];
+    function renderActiveView() {
+      const activeUnitsCount = state.autobuses.filter((b) => isActiveStatus(b.estado)).length;
+      companyContent.innerHTML = `
+        <div class="emp-tabs-bar" role="tablist">
+          <button type="button" class="emp-tab-btn ${state.activeTab === "flota" ? "active" : ""}" data-tab="flota">
+            🚌 Flota por lotes <span class="emp-tab-count">${activeUnitsCount}/${state.autobuses.length}</span>
+          </button>
+          <button type="button" class="emp-tab-btn ${state.activeTab === "rutas" ? "active" : ""}" data-tab="rutas">
+            🗺️ Rutas operadas <span class="emp-tab-count">${state.rutas.length}</span>
+          </button>
+          <button type="button" class="emp-tab-btn ${state.activeTab === "historia" ? "active" : ""}" data-tab="historia">
+            📜 Historia y fotos <span class="emp-tab-count">${state.eventos.length + state.fotos.length}</span>
+          </button>
+        </div>
+        <div id="emp-tab-body">
+          ${state.activeTab === "flota"
+            ? `<div class="detail-card">${renderFleetSection()}</div>`
+            : state.activeTab === "rutas"
+              ? `<div class="detail-card">${renderRoutesSection()}</div>`
+              : renderHistoryAndInfoSection()}
+        </div>
+      `;
 
+      companyContent.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          renderActiveView();
+        });
+      });
+
+      const fltEstado = document.getElementById("flt-estado");
+      const fltMarca = document.getElementById("flt-marca");
+      const fltAnio = document.getElementById("flt-anio");
+      if (fltEstado) fltEstado.addEventListener("change", () => { state.filterEstado = fltEstado.value; renderActiveView(); });
+      if (fltMarca) fltMarca.addEventListener("change", () => { state.filterMarca = fltMarca.value; renderActiveView(); });
+      if (fltAnio) fltAnio.addEventListener("change", () => { state.filterAnio = fltAnio.value; renderActiveView(); });
+
+      companyContent.querySelectorAll("[data-fview]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fleetView = btn.dataset.fview;
+          renderActiveView();
+        });
+      });
+
+      const galMount = document.getElementById("emp-gallery-mount");
+      if (galMount && window.BuspediaGallery && typeof window.BuspediaGallery.renderSection === "function") {
+        galMount.innerHTML = window.BuspediaGallery.renderSection(state.fotos, {
+          context: "empresa",
+          entityTitle: state.company?.nombre || "Empresa",
+          emptyText: "Aún no hay fotografías vinculadas a esta empresa."
+        });
+      }
+    }
+
+    function displayCompany(data) {
+      state.company = data.data.empresa;
+      state.autobuses = data.data.autobuses || [];
+      state.rutas = data.data.rutas || [];
+      state.fotos = data.data.fotos || [];
+      state.eventos = data.data.eventos || [];
+      state.activeTab = state.autobuses.length > 0 ? "flota" : "rutas";
+
+      const company = state.company;
       const theme = getOperatorTheme(company);
       companyHeroCard.style.setProperty("--accent-color", theme.color);
       companyHeroCard.style.setProperty("--accent-soft", theme.soft);
@@ -205,205 +836,60 @@
       companySubtitle.textContent = [company.ciudad, company.provincia].filter(Boolean).join(" · ") || "Operador registrado en Buspedia Ecuador";
 
       companyStatus.classList.remove("is-error");
-      companyStatus.innerHTML = `
-        <span class="detail-status-dot"></span>
-        <span>${escapeHtml(company.estado || "activa")}</span>
-      `;
+      companyStatus.innerHTML = `<span class="detail-status-dot"></span><span>${escapeHtml(company.estado || "activa")}</span>`;
+
+      const citySlug = company.ciudad ? String(company.ciudad).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : null;
+      const activeCount = state.autobuses.filter((b) => isActiveStatus(b.estado)).length;
 
       companyMetrics.innerHTML = [
-        buildMetric("rutas", "Rutas", `${rutas.length} ${rutas.length === 1 ? "ruta" : "rutas"}`),
-        buildMetric("flota", "Flota", `${autobuses.length} ${autobuses.length === 1 ? "unidad" : "unidades"}`),
-        buildMetric("ciudad", "Ciudad", company.ciudad || "No registrada"),
+        buildMetric("flota", "Flota", `${activeCount} activas / ${state.autobuses.length}`),
+        buildMetric("rutas", "Rutas", `${state.rutas.length} ${state.rutas.length === 1 ? "ruta" : "rutas"}`),
+        buildMetric("ciudad", "Ciudad", company.ciudad || "No registrada", citySlug ? `/ciudades/${encodeURIComponent(citySlug)}` : null),
         buildMetric("provincia", "Provincia", company.provincia || "No registrada"),
         buildMetric("tipo", "Modalidad", company.tipo || "Transporte público")
       ].join("");
 
-      const html = `
-        <div class="detail-grid">
-          <div class="detail-column">
-            <article class="detail-card">
-              <div class="detail-card-header">
-                <div>
-                  <span class="detail-card-label">Operación</span>
-                  <h2 class="detail-card-title">Rutas operadas</h2>
-                </div>
-                <span class="detail-card-count">${rutas.length} ${rutas.length === 1 ? "línea" : "líneas"}</span>
-              </div>
-              ${
-                rutas.length > 0
-                  ? `
-                    <div class="detail-list">
-                      ${rutas.map((ruta) => {
-                        const pillColor = getRoutePillColor(ruta);
-                        return `
-                          <a class="detail-list-item" href="/rutas/${ruta.id}">
-                            <div class="detail-list-left">
-                              <span class="detail-code-pill" style="background: ${pillColor};">
-                                ${escapeHtml(ruta.nombre_corto || `#${ruta.id}`)}
-                              </span>
-                              <div class="detail-list-body">
-                                <h3 class="detail-list-title">${escapeHtml(ruta.nombre || "Ruta")}</h3>
-                                <p class="detail-list-meta">
-                                  ${ruta.origen && ruta.destino
-                                    ? `${escapeHtml(ruta.origen)} ⇄ ${escapeHtml(ruta.destino)}`
-                                    : escapeHtml(ruta.tipo_ruta || "Ruta registrada")}
-                                </p>
-                              </div>
-                            </div>
-                            <span class="detail-list-arrow">→</span>
-                          </a>
-                        `;
-                      }).join("")}
-                    </div>
-                  `
-                  : `<div class="detail-empty">No hay rutas registradas para esta empresa todavía.</div>`
-              }
-            </article>
+      const navReportBtn = document.getElementById("emp-nav-report-btn");
+      if (navReportBtn) {
+        navReportBtn.onclick = () => {
+          if (window.BuspediaFeedback) {
+            window.BuspediaFeedback.open({
+              tipo: "empresa",
+              ciudad: company.ciudad || "Quito",
+              referencia: `${company.nombre_corto || company.nombre}`
+            });
+          }
+        };
+      }
 
-            <article class="detail-card">
-              <div class="detail-card-header">
-                <div>
-                  <span class="detail-card-label">Flota</span>
-                  <h2 class="detail-card-title">Autobuses registrados</h2>
-                </div>
-                <span class="detail-card-count">${autobuses.length} ${autobuses.length === 1 ? "unidad" : "unidades"}</span>
-              </div>
-              ${
-                autobuses.length > 0
-                  ? `
-                    <div class="detail-list">
-                      ${autobuses.map((bus) => `
-                        <a class="detail-list-item" href="/autobuses/${bus.id}">
-                          <div class="detail-list-left">
-                            <span class="detail-code-pill is-soft">
-                              #${escapeHtml(bus.numero_flota || bus.id)}
-                            </span>
-                            <div class="detail-list-body">
-                              <h3 class="detail-list-title">
-                                Unidad ${escapeHtml(bus.numero_flota || "Autobús")}
-                                ${bus.matricula ? ` · ${escapeHtml(bus.matricula)}` : ""}
-                              </h3>
-                              <p class="detail-list-meta">
-                                ${[bus.marca, bus.modelo, bus.ano_fabricacion].filter(Boolean).map(escapeHtml).join(" · ") || "Vehículo registrado"}
-                              </p>
-                            </div>
-                          </div>
-                          <span class="detail-list-arrow">→</span>
-                        </a>
-                      `).join("")}
-                    </div>
-                  `
-                  : `<div class="detail-empty">No hay autobuses registrados para esta empresa todavía.</div>`
-              }
-            </article>
-
-            <article class="detail-card">
-              <div class="detail-card-header">
-                <div>
-                  <span class="detail-card-label">Ficha Institucional</span>
-                  <h2 class="detail-card-title">Datos de la empresa</h2>
-                </div>
-              </div>
-              <div class="detail-info-grid">
-                ${createInfoItem("Nombre oficial", company.nombre)}
-                ${createInfoItem("Nombre corto", company.nombre_corto)}
-                ${createInfoItem("Tipo", company.tipo)}
-                ${createInfoItem("Estado", company.estado)}
-                ${createInfoItem("Ciudad", company.ciudad)}
-                ${createInfoItem("Provincia", company.provincia)}
-                ${createInfoItem("Dirección", company.direccion)}
-                ${createInfoItem("Teléfono", company.telefono)}
-                ${createInfoItem("Correo electrónico", company.correo_electronico)}
-                ${createInfoItem("Sitio web", company.sitio_web, true)}
-              </div>
-            </article>
-          </div>
-
-          <div class="detail-column">
-            <article class="detail-card">
-              <div class="detail-card-header">
-                <div>
-                  <span class="detail-card-label">Descripción</span>
-                  <h2 class="detail-card-title">Sobre la empresa</h2>
-                </div>
-              </div>
-              <p class="detail-description">
-                ${escapeHtml(valueOrDash(company.descripcion))}
-              </p>
-            </article>
-
-            <article class="detail-card">
-              <div class="detail-card-header">
-                <div>
-                  <span class="detail-card-label">Galería</span>
-                  <h2 class="detail-card-title">Fotografías</h2>
-                </div>
-                ${fotos.length > 0 ? `<span class="detail-card-count">${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}</span>` : ""}
-              </div>
-              ${BuspediaGallery.renderSection(fotos, {
-                context: "empresa",
-                entityTitle: company.nombre || "Empresa",
-                emptyText: "No hay fotografías registradas para esta empresa todavía."
-              })}
-            </article>
-
-            <article class="detail-card">
-              <div class="detail-card-header">
-                <div>
-                  <span class="detail-card-label">Navegación rápida</span>
-                  <h2 class="detail-card-title">Seguir explorando</h2>
-                </div>
-              </div>
-              <div class="detail-actions">
-                <a href="/explorar?tipo=empresas" class="detail-action-link">
-                  <span>🏢 Ver todas las empresas</span>
-                  <span>→</span>
-                </a>
-                <a href="/explorar?tipo=rutas" class="detail-action-link">
-                  <span>🗺️ Explorar todas las rutas</span>
-                  <span>→</span>
-                </a>
-                <a href="/search" class="detail-action-link">
-                  <span>🔍 Buscar paradas o líneas</span>
-                  <span>→</span>
-                </a>
-              </div>
-            </article>
-          </div>
-        </div>
-      `;
-
-      companyContent.innerHTML = html;
+      renderActiveView();
     }
 
     function displayError() {
       document.title = "Empresa no encontrada - Buspedia Ecuador";
       companyShield.textContent = "!";
       companyTitle.textContent = "Empresa no encontrada";
-      companySubtitle.textContent = "No se pudo cargar la información de la empresa.";
+      companySubtitle.textContent = "";
       companyMetrics.innerHTML = "";
       companyStatus.classList.add("is-error");
-      companyStatus.innerHTML = `<span class="detail-status-dot"></span><span>Error</span>`;
+      companyStatus.innerHTML = '<span class="detail-status-dot"></span><span>Error</span>';
       companyContent.innerHTML = `
         <div class="detail-state">
           <h2>No se pudo encontrar la empresa.</h2>
-          <p>Verifica que el enlace sea correcto o consulta el listado de operadores.</p>
-          <a href="/explorar?tipo=empresas" class="detail-back">← Volver a empresas</a>
+          <p>Verifica que el enlace sea correcto o explora las operadoras registradas.</p>
+          <a href="/explorar?tipo=empresas" class="detail-back">← Volver al listado de empresas</a>
         </div>
       `;
     }
 
     async function loadCompany() {
       const id = getCompanyId();
-      if (!id) {
-        displayError();
-        return;
-      }
+      if (!id) { displayError(); return; }
       try {
         const data = await apiFetch(`/empresas/${encodeURIComponent(id)}`);
         displayCompany(data);
-      } catch (error) {
-        console.error(error);
+      } catch (err) {
+        console.error(err);
         displayError();
       }
     }

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/gallery.css">
   <link rel="stylesheet" href="/feedback.css">
   <link rel="stylesheet" href="/lcd-simulator.css">
+  <link rel="stylesheet" href="/ecuador-plate.css">
 
   <style>
     .route-page {
@@ -979,6 +980,7 @@
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
+        <a href="/fotos">Fotos</a>
         <a href="/simulador">Simulador LCD</a>
         <button type="button" id="route-nav-report-btn" class="bp-nav-report-btn">
           Reportar error
@@ -1065,6 +1067,7 @@
     crossorigin=""
   ></script>
   <script src="/feedback.js"></script>
+  <script src="/ecuador-plate.js"></script>
   <script src="/lcd-simulator.js"></script>
 
   <!-- Leaflet PolylineOffset Plugin -->
@@ -1588,6 +1591,7 @@
       const autobuses = data.data.autobuses || [];
       const fotos = data.data.fotos || [];
       const paradas = data.data.paradas || [];
+      const eventos = data.data.eventos || [];
       const routeStops = normalizeRouteStops(paradas);
 
       const codeText = route.nombre_corto || `#${route.id}`;
@@ -1792,6 +1796,19 @@
           </div>
 
           <div class="route-column">
+            ${eventos.length > 0 && window.BuspediaEcuadorUI ? `
+              <article class="route-card">
+                <div class="route-card-header" style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px;">
+                  <div>
+                    <span class="route-card-label">Cronología</span>
+                    <h2 class="route-card-title">Historia y evolución</h2>
+                  </div>
+                  <span style="font-size:12px; font-weight:700; color:#64748b;">${eventos.length} ${eventos.length === 1 ? "hito" : "hitos"}</span>
+                </div>
+                ${window.BuspediaEcuadorUI.renderTimelineHtml(eventos, { showCity: false, showRoute: false })}
+              </article>
+            ` : ""}
+
             <article class="route-card">
               <div class="route-card-header" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
                 <div>

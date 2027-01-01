@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Buspedia Ecuador — Authentic ANT License Plate, Livery Swatch & Timeline UI
+   ========================================================================== */
+
+/* Authentic Ecuadorian ANT License Plate */
+.ec-plate {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 132px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 2px solid #1e293b;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+  user-select: all;
+  vertical-align: middle;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+
+.ec-plate-sm {
+  min-width: 96px;
+  border-width: 1.5px;
+  border-radius: 5px;
+}
+
+.ec-plate-lg {
+  min-width: 168px;
+  border-width: 2.5px;
+  border-radius: 9px;
+}
+
+.ec-plate-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 17px;
+  padding: 0 14px;
+  background: #ea580c; /* Default ANT Transporte Público / Comercial (Orange) */
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.25);
+}
+
+.ec-plate-sm .ec-plate-band {
+  height: 13px;
+  font-size: 7.5px;
+  padding: 0 8px;
+}
+
+.ec-plate-lg .ec-plate-band {
+  height: 21px;
+  font-size: 10.5px;
+}
+
+.ec-plate-band::before,
+.ec-plate-band::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.ec-plate-band::before { left: 6px; }
+.ec-plate-band::after { right: 6px; }
+
+.ec-plate[data-plate-type="municipal"] .ec-plate-band {
+  background: #65a30d; /* ANT GAD / Municipal (Lime Green) */
+}
+
+.ec-plate[data-plate-type="estatal"] .ec-plate-band {
+  background: #ca8a04; /* ANT Gobierno Central (Gold) */
+}
+
+.ec-plate[data-plate-type="particular"] .ec-plate-band {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.ec-plate-code {
+  padding: 4px 10px 5px;
+  text-align: center;
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.ec-plate-sm .ec-plate-code {
+  padding: 3px 6px 3px;
+  font-size: 12.5px;
+}
+
+.ec-plate-lg .ec-plate-code {
+  padding: 6px 14px 7px;
+  font-size: 22px;
+}
+
+.ec-plate-unknown {
+  border-style: dashed;
+  border-color: #94a3b8;
+  background: #f8fafc;
+  box-shadow: none;
+}
+
+.ec-plate-unknown .ec-plate-band {
+  background: #94a3b8;
+}
+
+.ec-plate-unknown .ec-plate-code {
+  color: #64748b;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* Bus Livery Color Swatch (buspedia.top style 涂装 graphic) */
+.ec-livery {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ec-livery-bus {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: 66px;
+  height: 24px;
+  border-radius: 5px 8px 3px 3px;
+  overflow: hidden;
+  border: 1.5px solid #334155;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+}
+
+.ec-livery-bus::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  right: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.22);
+}
+
+.ec-livery-stripe {
+  flex: 1;
+  width: 100%;
+}
+
+.ec-livery-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+/* Vertical Historical Timeline Component (Buspedia 历史沿革 / 巴士时间轴) */
+.bp-timeline {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-left: 22px;
+}
+
+.bp-timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2.5px;
+  background: linear-gradient(180deg, #0b5cab 0%, #cbd5e1 100%);
+  border-radius: 999px;
+}
+
+.bp-timeline-item {
+  position: relative;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 13px 15px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.bp-timeline-item:hover {
+  border-color: #93c5fd;
+  background: #ffffff;
+}
+
+.bp-timeline-dot {
+  position: absolute;
+  left: -21px;
+  top: 17px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0b5cab;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(11, 92, 171, 0.22);
+}
+
+.bp-timeline-item[data-tipo="inauguracion"] .bp-timeline-dot { background: #16a34a; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25); }
+.bp-timeline-item[data-tipo="flota"] .bp-timeline-dot { background: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25); }
+.bp-timeline-item[data-tipo="cambio_ruta"] .bp-timeline-dot { background: #ea580c; box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25); }
+.bp-timeline-item[data-tipo="planificacion"] .bp-timeline-dot { background: #d97706; box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25); }
+
+.bp-timeline-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+.bp-timeline-date {
+  font-size: 12px;
+  font-weight: 850;
+  color: #0b5cab;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-timeline-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #e2e8f0;
+  color: #334155;
+  text-decoration: none;
+}
+
+.bp-timeline-pill.is-city { background: #dcfce7; color: #166534; }
+.bp-timeline-pill.is-city:hover { background: #bbf7d0; }
+.bp-timeline-pill.is-route { background: #eff6ff; color: #1d4ed8; }
+.bp-timeline-pill.is-route:hover { background: #dbeafe; }
+.bp-timeline-pill.is-company { background: #f3e8ff; color: #6b21a8; }
+.bp-timeline-pill.is-type-inauguracion { background: #dcfce7; color: #15803d; }
+.bp-timeline-pill.is-type-flota { background: #e0f2fe; color: #0369a1; }
+.bp-timeline-pill.is-type-cambio_ruta { background: #ffedd5; color: #c2410c; }
+.bp-timeline-pill.is-type-planificacion { background: #fef3c7; color: #b45309; }
+
+.bp-timeline-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.bp-timeline-desc {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.bp-timeline-source {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+}

@@ -1,4 +1,10 @@
 import { handleCatalogRequest } from "./catalog.js";
+import {
+  handleCityDashboard,
+  handleEventsTimeline,
+  handlePhotoGallery,
+  handleRandomEntity
+} from "./features.js";
 
 export default {
   async fetch(request, env) {
@@ -683,9 +689,17 @@ export default {
           autobuses.ano_fabricacion,
           autobuses.fecha_fabricacion,
           autobuses.fecha_inicio_servicio,
+          autobuses.fecha_retiro,
           autobuses.tipo_combustible,
           autobuses.configuracion_puertas,
           autobuses.color,
+          autobuses.chasis,
+          autobuses.carroceria,
+          autobuses.librea_colores,
+          autobuses.piso_bajo,
+          autobuses.aire_acondicionado,
+          autobuses.letrero_electronico,
+          autobuses.tipo_placa,
           autobuses.estado,
           autobuses.descripcion,
 
@@ -710,6 +724,7 @@ export default {
 
           autobuses.ciudad_id,
           ciudades.nombre AS ciudad,
+          ciudades.slug AS ciudad_slug,
 
           ciudades.provincia_id,
           provincias.nombre AS provincia
@@ -1018,8 +1033,8 @@ export default {
           );
         }
 
-        // 并行查询该路线关联的公交车辆、照片与官方站点
-        const [autobuses, fotos, paradas] = await Promise.all([
+        // 并行查询该路线关联的公交车辆、照片、官方站点与历史沿革
+        const [autobuses, fotos, paradas, eventos] = await Promise.all([
           env.DB.prepare(`
             SELECT
               autobuses.id,
@@ -1155,6 +1170,17 @@ export default {
               ruta_parada.orden ASC
           `)
             .bind(id)
+            .all(),
+
+          env.DB.prepare(`
+            SELECT
+              id, fecha, anio, mes, dia, titulo, descripcion, tipo, fuente
+            FROM eventos_historia
+            WHERE ruta_id = ?
+            ORDER BY fecha DESC, id DESC
+            LIMIT 20
+          `)
+            .bind(id)
             .all()
         ]);
 
@@ -1164,7 +1190,8 @@ export default {
             ruta,
             autobuses: autobuses.results,
             fotos: fotos.results.map(formatPhoto),
-            paradas: paradas.results
+            paradas: paradas.results,
+            eventos: eventos.results || []
           }
         });
 
@@ -1962,11 +1989,30 @@ export default {
                 autobuses.numero_flota,
                 autobuses.matricula,
                 autobuses.ano_fabricacion,
+                autobuses.fecha_inicio_servicio,
+                autobuses.fecha_retiro,
                 autobuses.estado,
+                autobuses.color,
+                autobuses.librea_colores,
+                autobuses.chasis,
+                autobuses.carroceria,
+                autobuses.configuracion_puertas,
+                autobuses.tipo_placa,
+                autobuses.piso_bajo,
                 autobuses.empresa_id,
+                autobuses.modelo_id,
                 modelos.nombre AS modelo,
+                modelos.tipo_vehiculo,
+                modelos.tipo_combustible AS modelo_tipo_combustible,
+                marcas.id AS marca_id,
                 marcas.nombre AS marca,
-                ciudades.nombre AS ciudad
+                ciudades.nombre AS ciudad,
+                (
+                  SELECT GROUP_CONCAT(DISTINCT COALESCE(rt.nombre_corto, rt.nombre))
+                  FROM autobus_ruta ar
+                  JOIN rutas rt ON ar.ruta_id = rt.id
+                  WHERE ar.autobus_id = autobuses.id
+                ) AS rutas_asignadas
 
               FROM autobuses
 
@@ -1981,7 +2027,7 @@ export default {
 
               WHERE autobuses.empresa_id = ?
 
-              ORDER BY autobuses.numero_flota
+              ORDER BY autobuses.ano_fabricacion DESC, autobuses.numero_flota ASC
             `)
             .bind(empresaId)
             .all();
@@ -2066,13 +2112,30 @@ export default {
             .all();
 
 
+        const eventosResult =
+          await env.DB
+            .prepare(`
+              SELECT
+                e.id, e.fecha, e.anio, e.mes, e.dia, e.titulo, e.descripcion, e.tipo, e.fuente,
+                e.ruta_id, r.nombre_corto AS ruta_nombre_corto, r.nombre AS ruta_nombre
+              FROM eventos_historia e
+              LEFT JOIN rutas r ON e.ruta_id = r.id
+              WHERE e.empresa_id = ?
+              ORDER BY e.fecha DESC, e.id DESC
+              LIMIT 25
+            `)
+            .bind(empresaId)
+            .all();
+
+
         return jsonResponse({
           success: true,
           data: {
             empresa: empresaResult,
             autobuses: autobusesResult.results,
             rutas: rutasResult.results,
-            fotos: fotosResult.results.map(formatPhoto)
+            fotos: fotosResult.results.map(formatPhoto),
+            eventos: eventosResult.results || []
           }
         });
 
@@ -2173,6 +2236,30 @@ export default {
       }
     }
 
+    // API：城市专属仪表盘（GET /api/ciudades/:slugOrId）
+    if (
+      request.method === "GET" &&
+      /^\/api\/ciudades\/[^/]+$/.test(url.pathname)
+    ) {
+      const slugOrId = decodeURIComponent(url.pathname.split("/")[3] || "");
+      return handleCityDashboard(slugOrId, env, jsonResponse, formatPhoto);
+    }
+
+    // API：巴士时间轴与历史沿革（GET /api/eventos）
+    if (request.method === "GET" && url.pathname === "/api/eventos") {
+      return handleEventsTimeline(url, env, jsonResponse);
+    }
+
+    // API：独立拍车图库与摄影师查询（GET /api/fotos）
+    if (request.method === "GET" && url.pathname === "/api/fotos") {
+      return handlePhotoGallery(url, env, jsonResponse, formatPhoto);
+    }
+
+    // API：随机页面发现（GET /api/aleatorio）
+    if (request.method === "GET" && url.pathname === "/api/aleatorio") {
+      return handleRandomEntity(env, jsonResponse);
+    }
+
     // 前端：Autobús详情页
     if (
       request.method === "GET" &&
@@ -2259,6 +2346,32 @@ export default {
       return env.ASSETS.fetch(
         new Request(
           new URL("/simulador", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：独立图库页面 (/fotos)
+    if (
+      request.method === "GET" &&
+      url.pathname === "/fotos"
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/fotos", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：城市专属仪表盘 (/ciudades/:slug)
+    if (
+      request.method === "GET" &&
+      /^\/ciudades\/[^/]+$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/ciudad", request.url),
           request
         )
       );
