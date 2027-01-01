@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Buspedia Ecuador — Bus Front Dot-Matrix LED Destination Sign (Letrero LED)
+   ========================================================================== */
+
+.bp-led-housing {
+  position: relative;
+  background: linear-gradient(180deg, #161a21 0%, #0b0e13 60%, #07090d 100%);
+  border-radius: 18px;
+  padding: 16px 18px 18px;
+  border: 1px solid #2a3342;
+  box-shadow:
+    0 18px 40px rgba(15, 23, 42, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.7);
+}
+
+.bp-led-housing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #64748b;
+  user-select: none;
+}
+
+.bp-led-canvas-frame {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #05070a;
+  border: 3px solid #020305;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.bp-led-canvas-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+.bp-led-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 1;
+}
+
+.bp-led-housing-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #475569;
+  user-select: none;
+}
+
+/* Custom Editor Deck below the LED sign */
+.bp-led-editor {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.bp-led-fields {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.bp-led-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bp-led-field label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bp-led-field input {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 700;
+  outline: none;
+  font-family: inherit;
+}
+
+.bp-led-field input:focus {
+  background: #ffffff;
+  border-color: #0b5cab;
+  box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12);
+}
+
+.bp-led-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bp-led-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bp-led-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.bp-led-pill:hover {
+  border-color: #0b5cab;
+  color: #0b5cab;
+  background: #eff6ff;
+}
+
+.bp-led-pill.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.bp-led-pill.is-export {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.bp-led-pill.is-export:hover {
+  background: #115e59;
+  color: #ffffff;
+}
+
+.bp-led-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Mode Switcher inside /simulador */
+.sim-mode-switcher {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 13px;
+  background: #e2e8f0;
+}
+
+.sim-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.sim-mode-btn.active {
+  background: #ffffff;
+  color: #0b5cab;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+}
+
+@media (max-width: 780px) {
+  .bp-led-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .bp-led-housing {
+    padding: 12px;
+  }
+}

@@ -5,6 +5,12 @@ import {
   handlePhotoGallery,
   handleRandomEntity
 } from "./features.js";
+import {
+  handleNearbyStops,
+  handleStopAutocomplete,
+  handleStopDetail,
+  handleTripPlanner
+} from "./transit-tools.js";
 
 export default {
   async fetch(request, env) {
@@ -1311,6 +1317,27 @@ export default {
       }
     }
 
+    // 附近站点 GPS 查询（必须在 /api/paradas 之前匹配）
+    if (request.method === "GET" && url.pathname === "/api/paradas/cercanas") {
+      return handleNearbyStops(url, env, jsonResponse);
+    }
+
+    // 站点自动补全搜索（用于 /planificador 查车规划）
+    if (request.method === "GET" && url.pathname === "/api/paradas/buscar") {
+      return handleStopAutocomplete(url, env, jsonResponse);
+    }
+
+    // 独立站点 / 枢纽详情 API（GET /api/paradas/:id）
+    const paradaDetailMatch = url.pathname.match(/^\/api\/paradas\/(\d+)$/);
+    if (request.method === "GET" && paradaDetailMatch) {
+      return handleStopDetail(paradaDetailMatch[1], env, jsonResponse);
+    }
+
+    // 点对点查车与智能换乘规划 API（GET /api/planificar）
+    if (request.method === "GET" && url.pathname === "/api/planificar") {
+      return handleTripPlanner(url, env, jsonResponse);
+    }
+
     // 获取站点列表（支持按 ciudad_id / ruta_id / sentido 筛选）
     if (url.pathname === "/api/paradas") {
       try {
@@ -2165,6 +2192,7 @@ export default {
         const urls = [
           { loc: `${origin}/`, prio: "1.0" },
           { loc: `${origin}/explorar`, prio: "0.9" },
+          { loc: `${origin}/planificador`, prio: "0.9" },
           { loc: `${origin}/fotos`, prio: "0.9" },
           { loc: `${origin}/simulador`, prio: "0.9" },
           ...(ciudades.results || []).map((c) => ({ loc: `${origin}/ciudades/${encodeURIComponent(c.slug)}`, prio: "0.9" })),
@@ -2281,6 +2309,32 @@ export default {
       return env.ASSETS.fetch(
         new Request(
           new URL("/fotos", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：点对点查车与附近站点规划器 (/planificador)
+    if (
+      request.method === "GET" &&
+      url.pathname === "/planificador"
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/planificador", request.url),
+          request
+        )
+      );
+    }
+
+    // 前端：独立站点与枢纽百科页 (/paradas/:id)
+    if (
+      request.method === "GET" &&
+      /^\/paradas\/\d+$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(
+          new URL("/parada", request.url),
           request
         )
       );

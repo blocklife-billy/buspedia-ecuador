@@ -1102,8 +1102,9 @@
         <a href="/">Inicio</a>
         <a href="/explorar" class="active">Explorar</a>
         <a href="/#mapa">Mapa</a>
+        <a href="/planificador">Planificar</a>
         <a href="/fotos">Fotos</a>
-        <a href="/simulador">Simulador LCD</a>
+        <a href="/simulador">Simulador</a>
       </nav>
     </div>
   </header>
@@ -1982,7 +1983,7 @@
             : `<span class="cat-type-tag">Parada convencional</span>`;
         const routes = item.rutas_lista || [];
         return `
-          <a class="cat-card" href="/search?name=${encodeURIComponent(item.nombre || "")}">
+          <a class="cat-card" href="/paradas/${encodeURIComponent(item.id)}">
             <div>
               <div class="cat-card-top">
                 <div class="cat-card-badges">
@@ -2273,7 +2274,7 @@
               <tbody>
                 ${items
                   .map((p) => {
-                    const href = `/search?name=${encodeURIComponent(p.nombre || "")}`;
+                    const href = `/paradas/${encodeURIComponent(p.id)}`;
                     const isTerm = p.tipo_parada === "terminal";
                     const isEst = p.tipo_parada === "estacion";
                     const routes = p.rutas_lista || [];

@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="¿Qué bus tomo en Ecuador? Planificador de rutas punto a punto (directas y con 1 transbordo) y buscador de paradas cercanas en Quito, Guayaquil y Cuenca — Buspedia Ecuador.">
+  <meta name="theme-color" content="#0b5cab">
+  <meta property="og:site_name" content="Buspedia Ecuador">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="¿Qué bus tomo? · Planificador y Paradas Cercanas — Buspedia Ecuador">
+  <meta property="og:description" content="Calcula rutas directas o con 1 transbordo y descubre las paradas de bus, BRT o tranvía más cercanas a tu ubicación en Ecuador.">
+  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/blocklife-billy/buspedia-ecuador-media@main/quito/epmtpq/trolebus-estadio-2005.jpg">
+  <title>¿Qué bus tomo? · Planificador y Paradas Cercanas — Buspedia Ecuador</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/detail.css">
+  <link rel="stylesheet" href="/feedback.css">
+  <style>
+    .planner-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px 20px 64px;
+    }
+
+    .planner-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .planner-mode-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .planner-mode-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .planner-mode-btn:hover { color: #0f172a; }
+    .planner-mode-btn.active {
+      background: #0b5cab;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 92, 171, 0.24);
+    }
+
+    .planner-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .planner-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    .planner-map-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+      position: sticky;
+      top: 78px;
+    }
+
+    .planner-map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      color: #475569;
+      flex-wrap: wrap;
+    }
+
+    .map-pick-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+    .map-pick-banner.active { display: flex; }
+
+    #plannerMap {
+      width: 100%;
+      height: 580px;
+      z-index: 1;
+    }
+
+    .field-group {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .point-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      margin-right: 6px;
+    }
+    .point-dot.a { background: #15803d; }
+    .point-dot.b { background: #dc2626; }
+
+    .field-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .planner-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 13.5px;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .planner-input:focus {
+      border-color: #0b5cab;
+      box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12);
+    }
+
+    .icon-btn {
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .icon-btn:hover { border-color: #0b5cab; color: #0b5cab; background: #eff6ff; }
+    .icon-btn.picking { background: #0b5cab; color: #fff; border-color: #0b5cab; }
+
+    .autocomplete-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      z-index: 50;
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+    }
+    .autocomplete-list.open { display: block; }
+
+    .ac-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover { background: #eff6ff; }
+    .ac-name { font-weight: 750; color: #0f172a; }
+    .ac-meta { font-size: 11.5px; color: #64748b; }
+
+    .swap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: -4px 0 8px;
+    }
+
+    .planner-actions-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .btn-primary-plan {
+      flex: 1;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 11px;
+      background: #0b5cab;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(11, 92, 171, 0.24);
+      transition: background 0.15s ease;
+    }
+    .btn-primary-plan:hover { background: #094989; }
+    .btn-primary-plan:disabled { opacity: 0.6; cursor: wait; }
+
+    .preset-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .preset-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 7px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .chip-btn:hover, .chip-btn.active {
+      border-color: #0b5cab;
+      background: #eff6ff;
+      color: #0b5cab;
+    }
+
+    /* Results */
+    .results-box {
+      margin-top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .results-section-title {
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .itinerary-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .itinerary-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .itinerary-card.selected {
+      border-color: #0b5cab;
+      background: #f8fbff;
+      box-shadow: 0 8px 22px rgba(11, 92, 171, 0.12);
+    }
+
+    .itin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .route-shield {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      background: #334155;
+      letter-spacing: 0.01em;
+    }
+    .shield-trole { background: #0f766e; }
+    .shield-ecovia { background: #dc2626; }
+    .shield-central { background: #1d4ed8; }
+    .shield-surocc { background: #d97706; }
+    .shield-metrovia { background: #0284c7; }
+    .shield-tranvia { background: #b91c1c; }
+    .shield-alim { background: #0369a1; }
+
+    .itin-time {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .itin-meta {
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .itin-steps {
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #334155;
+      padding-left: 10px;
+      border-left: 2px solid #cbd5e1;
+      margin: 6px 0 8px;
+    }
+
+    .itin-steps a {
+      color: #0b5cab;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .itin-steps a:hover { text-decoration: underline; }
+
+    .itin-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .mini-pill-link {
+      font-size: 11.5px;
+      font-weight: 750;
+      color: #0b5cab;
+      background: #eff6ff;
+      padding: 4px 9px;
+      border-radius: 7px;
+      text-decoration: none;
+    }
+    .mini-pill-link:hover { background: #dbeafe; }
+
+    /* Nearby stop cards */
+    .nearby-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nearby-card:hover { border-color: #93c5fd; }
+    .nearby-card.selected { border-color: #0b5cab; background: #f8fbff; }
+
+    .nearby-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .nearby-name {
+      font-size: 14px;
+      font-weight: 850;
+      color: #0f172a;
+      text-decoration: none;
+    }
+    .nearby-name:hover { color: #0b5cab; text-decoration: underline; }
+
+    .dist-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      font-size: 11.5px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .route-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .route-pill-sm {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      background: #334155;
+    }
+    .route-pill-sm:hover { opacity: 0.88; }
+
+    .empty-state {
+      padding: 22px 16px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      text-align: center;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .mode-pane { display: none; }
+    .mode-pane.active { display: block; }
+
+    @media (max-width: 920px) {
+      .planner-grid { grid-template-columns: 1fr; }
+      .planner-map-card { position: static; }
+      #plannerMap { height: 390px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand" aria-label="Buspedia Ecuador - Inicio">
+        <img src="/logo.png" alt="Buspedia Ecuador" class="brand-logo" onerror="this.style.display='none'">
+      </a>
+      <nav class="nav-links">
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/planificador" class="active">Planificar</a>
+        <a href="/fotos">Galería</a>
+        <a href="/simulador">Simulador</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="planner-wrap">
+    <div class="planner-mode-bar">
+      <div>
+        <div style="font-size:11.5px;font-weight:850;color:#0b5cab;text-transform:uppercase;letter-spacing:0.06em;">Herramientas para pasajeros</div>
+        <h1 style="margin:2px 0 0;font-size:22px;font-weight:900;color:#0f172a;">¿Qué bus tomo? &amp; Paradas cerca de mí</h1>
+      </div>
+      <div class="planner-mode-tabs" role="tablist">
+        <button type="button" class="planner-mode-btn active" id="tabBtnPlan" data-tab="planificar">🧭 ¿Qué bus tomo?</button>
+        <button type="button" class="planner-mode-btn" id="tabBtnNear" data-tab="cercanas">📍 Paradas cerca de mí</button>
+      </div>
+    </div>
+
+    <div class="planner-grid">
+      <!-- LEFT PANEL -->
+      <section class="planner-panel">
+        <!-- TAB 1: TRIP PLANNER -->
+        <div id="panePlanificar" class="mode-pane active">
+          <div class="field-group">
+            <div class="field-label">
+              <span><span class="point-dot a">A</span>Origen</span>
+              <span id="origCoordLabel" style="font-weight:600;color:#64748b;"></span>
+            </div>
+            <div class="field-input-row">
+              <input id="inputOrigen" class="planner-input" type="text" autocomplete="off" placeholder="Escribe una parada, terminal o sector...">
+              <button type="button" class="icon-btn" id="btnOrigGps" title="Usar mi GPS actual">📡</button>
+              <button type="button" class="icon-btn" id="btnPickA" title="Elegir origen en el mapa">🗺️</button>
+            </div>
+            <div id="acOrigen" class="autocomplete-list"></div>
+          </div>
+
+          <div class="swap-row">
+            <span style="font-size:11.5px;color:#64748b;">Rutas directas y con 1 transbordo</span>
+            <button type="button" class="icon-btn" id="btnSwap" style="padding:4px 10px;font-size:12px;">⇅ Intercambiar</button>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span><span class="point-dot b">B</span>Destino</span>
+              <span id="destCoordLabel" style="font-weight:600;color:#64748b;"></span>
+            </div>
+            <div class="field-input-row">
+              <input id="inputDestino" class="planner-input" type="text" autocomplete="off" placeholder="¿A dónde quieres ir?">
+              <button type="button" class="icon-btn" id="btnPickB" title="Elegir destino en el mapa">🗺️</button>
+            </div>
+            <div id="acDestino" class="autocomplete-list"></div>
+          </div>
+
+          <div class="planner-actions-row">
+            <select id="planRadio" class="planner-input" style="max-width:130px;padding:10px 8px;font-size:12.5px;" title="Distancia máxima de caminata a la parada">
+              <option value="600">Caminar ≤ 600 m</option>
+              <option value="850" selected>Caminar ≤ 850 m</option>
+              <option value="1200">Caminar ≤ 1.2 km</option>
+            </select>
+            <button type="button" id="btnPlanificar" class="btn-primary-plan">🔍 Buscar cómo llegar</button>
+          </div>
+
+          <div class="preset-section">
+            <div class="preset-label">Viajes de prueba rápidos</div>
+            <div class="chip-list" id="tripPresets">
+              <button type="button" class="chip-btn" data-olat="-0.1558" data-olon="-78.4856" data-oname="Estación El Labrador" data-dlat="-0.2096" data-dlon="-78.4997" data-dname="Parque El Ejido">El Labrador → El Ejido</button>
+              <button type="button" class="chip-btn" data-olat="-0.0972" data-olon="-78.4238" data-oname="Calderón (Carapungo)" data-dlat="-0.2968" data-dlon="-78.5546" data-dname="Terminal Quitumbe">Calderón → Quitumbe</button>
+              <button type="button" class="chip-btn" data-olat="-0.1656" data-olon="-78.4730" data-oname="Terminal Río Coca" data-dlat="-0.1133" data-dlon="-78.3586" data-dname="Aeropuerto NAIQ">Río Coca → Aeropuerto</button>
+              <button type="button" class="chip-btn" data-olat="-2.2591" data-olon="-79.8889" data-oname="Terminal Guasmo (GYE)" data-dlat="-2.1422" data-dlon="-79.8869" data-dname="Terminal Río Daule (GYE)">Guasmo → Río Daule</button>
+              <button type="button" class="chip-btn" data-olat="-2.9195" data-olon="-79.0390" data-oname="Estación Río Tarqui (Cuenca)" data-dlat="-2.8821" data-dlon="-78.9753" data-dname="Parque Industrial (Cuenca)">Cuenca · Tranvía L1</button>
+            </div>
+          </div>
+
+          <div id="planResults" class="results-box">
+            <div class="empty-state">
+              Elige un <strong>Origen (A)</strong> y un <strong>Destino (B)</strong> usando el buscador, haciendo clic en el mapa o probando un viaje rápido arriba.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: NEARBY STOPS -->
+        <div id="paneCercanas" class="mode-pane">
+          <div style="display:grid;gap:10px;">
+            <button type="button" id="btnFindMe" class="btn-primary-plan">📡 Detectar mi ubicación actual (GPS)</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:800;color:#475569;">Radio de búsqueda:</span>
+              <div class="chip-list" id="radiusChips">
+                <button type="button" class="chip-btn" data-r="400">400 m</button>
+                <button type="button" class="chip-btn active" data-r="650">650 m</button>
+                <button type="button" class="chip-btn" data-r="1000">1 km</button>
+                <button type="button" class="chip-btn" data-r="1500">1.5 km</button>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#64748b;">
+              También puedes hacer <strong>clic en cualquier punto del mapa</strong> para consultar las paradas alrededor de ese lugar.
+            </div>
+          </div>
+
+          <div class="preset-section">
+            <div class="preset-label">Puntos de referencia rápidos</div>
+            <div class="chip-list" id="nearbyPresets">
+              <button type="button" class="chip-btn" data-lat="-0.1558" data-lon="-78.4856" data-label="Estación El Labrador, Quito">🚇 El Labrador</button>
+              <button type="button" class="chip-btn" data-lat="-0.2096" data-lon="-78.4997" data-label="Parque El Ejido, Quito">🌳 El Ejido</button>
+              <button type="button" class="chip-btn" data-lat="-0.0972" data-lon="-78.4238" data-label="Calderón, Quito">🚌 Calderón</button>
+              <button type="button" class="chip-btn" data-lat="-0.2968" data-lon="-78.5546" data-label="Terminal Quitumbe, Quito">🏁 Quitumbe</button>
+              <button type="button" class="chip-btn" data-lat="-2.1955" data-lon="-79.8813" data-label="Malecón 2000, Guayaquil">🌊 Malecón GYE</button>
+              <button type="button" class="chip-btn" data-lat="-2.8974" data-lon="-79.0045" data-label="Parque Calderón, Cuenca">🚃 Centro Cuenca</button>
+            </div>
+          </div>
+
+          <div id="nearbyResults" class="results-box">
+            <div class="empty-state">
+              Pulsa <strong>Detectar mi ubicación actual</strong>, elige un punto de referencia o haz clic en el mapa para ver las paradas y rutas cercanas.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT MAP -->
+      <section class="planner-map-card">
+        <div class="planner-map-toolbar">
+          <span id="mapStatusText">🗺️ Mapa interactivo · Quito, Guayaquil y Cuenca</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="chip-btn" data-city-fly="-0.1807,-78.4678,12">Quito</button>
+            <button type="button" class="chip-btn" data-city-fly="-2.1962,-79.8862,12">Guayaquil</button>
+            <button type="button" class="chip-btn" data-city-fly="-2.9001,-79.0059,13">Cuenca</button>
+          </div>
+        </div>
+        <div id="mapPickBanner" class="map-pick-banner">
+          <span id="mapPickLabel">Haz clic en el mapa para seleccionar el punto</span>
+          <button type="button" class="icon-btn" id="btnCancelPick" style="padding:4px 10px;font-size:11.5px;">Cancelar</button>
+        </div>
+        <div id="plannerMap"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/feedback.js"></script>
+  <script>
+    (function () {
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      function shieldClass(r) {
+        const hay = `${r.tipo_ruta || ""} ${r.ruta_nombre || r.nombre || ""} ${r.ruta_codigo || r.nombre_corto || ""}`.toLowerCase();
+        if (/tranv/.test(hay)) return "shield-tranvia";
+        if (/trole/.test(hay)) return "shield-trole";
+        if (/ecov/.test(hay)) return "shield-ecovia";
+        if (/central norte/.test(hay)) return "shield-central";
+        if (/sur occidental/.test(hay)) return "shield-surocc";
+        if (/metrov/.test(hay)) return "shield-metrovia";
+        if (/aliment/.test(hay)) return "shield-alim";
+        return "";
+      }
+
+      // State
+      const state = {
+        tab: "planificar",
+        pickMode: null, // 'A' | 'B' | null
+        origen: null,   // { lat, lon, label, id? }
+        destino: null,  // { lat, lon, label, id? }
+        nearbyCenter: null,
+        nearbyRadius: 650,
+        lastPlanData: null,
+        lastNearbyData: []
+      };
+
+      // Map setup
+      const map = L.map("plannerMap", { zoomControl: true }).setView([-0.1807, -78.4678], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+
+      const tripLayer = L.layerGroup().addTo(map);
+      const nearbyLayer = L.layerGroup().addTo(map);
+      let markerA = null;
+      let markerB = null;
+
+      function makePointIcon(letter, bg) {
+        return L.divIcon({
+          className: "custom-ab-pin",
+          html: `<div style="width:28px;height:28px;border-radius:50%;background:${bg};color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);">${letter}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+      }
+
+      function updatePointMarkers() {
+        if (markerA) { map.removeLayer(markerA); markerA = null; }
+        if (markerB) { map.removeLayer(markerB); markerB = null; }
+        if (state.origen) {
+          markerA = L.marker([state.origen.lat, state.origen.lon], { icon: makePointIcon("A", "#15803d") })
+            .addTo(map)
+            .bindPopup(`<strong>Origen (A)</strong><br>${esc(state.origen.label)}`);
+          document.getElementById("origCoordLabel").textContent = `${state.origen.lat.toFixed(4)}, ${state.origen.lon.toFixed(4)}`;
+        } else {
+          document.getElementById("origCoordLabel").textContent = "";
+        }
+        if (state.destino) {
+          markerB = L.marker([state.destino.lat, state.destino.lon], { icon: makePointIcon("B", "#dc2626") })
+            .addTo(map)
+            .bindPopup(`<strong>Destino (B)</strong><br>${esc(state.destino.label)}`);
+          document.getElementById("destCoordLabel").textContent = `${state.destino.lat.toFixed(4)}, ${state.destino.lon.toFixed(4)}`;
+        } else {
+          document.getElementById("destCoordLabel").textContent = "";
+        }
+      }
+
+      function setPickMode(mode) {
+        state.pickMode = mode;
+        const banner = document.getElementById("mapPickBanner");
+        const label = document.getElementById("mapPickLabel");
+        document.getElementById("btnPickA").classList.toggle("picking", mode === "A");
+        document.getElementById("btnPickB").classList.toggle("picking", mode === "B");
+        if (mode) {
+          banner.classList.add("active");
+          label.textContent = mode === "A"
+            ? "📍 Haz clic en el mapa para fijar el ORIGEN (A)"
+            : "🏁 Haz clic en el mapa para fijar el DESTINO (B)";
+        } else {
+          banner.classList.remove("active");
+        }
+      }
+
+      function switchTab(tab) {
+        state.tab = tab === "cercanas" ? "cercanas" : "planificar";
+        document.getElementById("tabBtnPlan").classList.toggle("active", state.tab === "planificar");
+        document.getElementById("tabBtnNear").classList.toggle("active", state.tab === "cercanas");
+        document.getElementById("panePlanificar").classList.toggle("active", state.tab === "planificar");
+        document.getElementById("paneCercanas").classList.toggle("active", state.tab === "cercanas");
+        setPickMode(null);
+
+        if (state.tab === "cercanas") {
+          tripLayer.clearLayers();
+          if (markerA) map.removeLayer(markerA);
+          if (markerB) map.removeLayer(markerB);
+          if (state.nearbyCenter) renderNearbyOnMap();
+        } else {
+          nearbyLayer.clearLayers();
+          updatePointMarkers();
+        }
+        const u = new URL(location.href);
+        if (state.tab === "cercanas") u.searchParams.set("tab", "cercanas");
+        else u.searchParams.delete("tab");
+        history.replaceState(null, "", u.pathname + u.search);
+      }
+
+      document.getElementById("tabBtnPlan").addEventListener("click", () => switchTab("planificar"));
+      document.getElementById("tabBtnNear").addEventListener("click", () => switchTab("cercanas"));
+      document.getElementById("btnPickA").addEventListener("click", () => setPickMode(state.pickMode === "A" ? null : "A"));
+      document.getElementById("btnPickB").addEventListener("click", () => setPickMode(state.pickMode === "B" ? null : "B"));
+      document.getElementById("btnCancelPick").addEventListener("click", () => setPickMode(null));
+
+      document.querySelectorAll("[data-city-fly]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [lat, lon, z] = btn.dataset.cityFly.split(",").map(Number);
+          map.flyTo([lat, lon], z, { duration: 0.65 });
+        });
+      });
+
+      map.on("click", (ev) => {
+        const { lat, lng } = ev.latlng;
+        if (state.tab === "cercanas") {
+          loadNearby(lat, lng, `Punto en mapa (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+          return;
+        }
+        if (state.pickMode === "A") {
+          state.origen = { lat, lon: lng, label: `Punto en mapa (${lat.toFixed(4)}, ${lng.toFixed(4)})` };
+          document.getElementById("inputOrigen").value = state.origen.label;
+          updatePointMarkers();
+          setPickMode(null);
+        } else if (state.pickMode === "B") {
+          state.destino = { lat, lon: lng, label: `Punto en mapa (${lat.toFixed(4)}, ${lng.toFixed(4)})` };
+          document.getElementById("inputDestino").value = state.destino.label;
+          updatePointMarkers();
+          setPickMode(null);
+        }
+      });
+
+      // Autocomplete helper
+      function bindAutocomplete(inputEl, listEl, which) {
+        let timer = null;
+        inputEl.addEventListener("input", () => {
+          const q = inputEl.value.trim();
+          if (which === "A") state.origen = null;
+          else state.destino = null;
+          clearTimeout(timer);
+          if (q.length < 2) {
+            listEl.classList.remove("open");
+            return;
+          }
+          timer = setTimeout(async () => {
+            try {
+              const res = await fetch(`/api/paradas/buscar?q=${encodeURIComponent(q)}`);
+              const json = await res.json();
+              const items = json.data || [];
+              if (!items.length) {
+                listEl.innerHTML = `<div class="ac-item"><span class="ac-meta">No se encontraron paradas con "${esc(q)}"</span></div>`;
+                listEl.classList.add("open");
+                return;
+              }
+              listEl.innerHTML = items.map((p) => `
+                <div class="ac-item" data-id="${p.id}" data-lat="${p.latitud}" data-lon="${p.longitud}" data-name="${esc(p.nombre)}">
+                  <div>
+                    <div class="ac-name">${p.conexion_metro ? "🚇 " : ""}${esc(p.nombre)}</div>
+                    <div class="ac-meta">${esc(p.ciudad || "")} · ${esc(p.tipo_parada || "parada")}</div>
+                  </div>
+                  <span style="font-size:11px;font-weight:800;color:#0b5cab;white-space:nowrap;">${p.total_rutas || 0} rutas</span>
+                </div>
+              `).join("");
+              listEl.classList.add("open");
+              listEl.querySelectorAll(".ac-item[data-lat]").forEach((row) => {
+                row.addEventListener("click", () => {
+                  const pt = {
+                    id: Number(row.dataset.id),
+                    lat: Number(row.dataset.lat),
+                    lon: Number(row.dataset.lon),
+                    label: row.dataset.name
+                  };
+                  if (which === "A") state.origen = pt;
+                  else state.destino = pt;
+                  inputEl.value = pt.label;
+                  listEl.classList.remove("open");
+                  updatePointMarkers();
+                  map.flyTo([pt.lat, pt.lon], 14, { duration: 0.5 });
+                });
+              });
+            } catch (_) {}
+          }, 220);
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!inputEl.contains(e.target) && !listEl.contains(e.target)) {
+            listEl.classList.remove("open");
+          }
+        });
+      }
+
+      bindAutocomplete(document.getElementById("inputOrigen"), document.getElementById("acOrigen"), "A");
+      bindAutocomplete(document.getElementById("inputDestino"), document.getElementById("acDestino"), "B");
+
+      // Swap A/B
+      document.getElementById("btnSwap").addEventListener("click", () => {
+        const tmp = state.origen;
+        state.origen = state.destino;
+        state.destino = tmp;
+        document.getElementById("inputOrigen").value = state.origen ? state.origen.label : "";
+        document.getElementById("inputDestino").value = state.destino ? state.destino.label : "";
+        updatePointMarkers();
+        if (state.origen && state.destino) runPlanner();
+      });
+
+      // GPS for Origin A
+      document.getElementById("btnOrigGps").addEventListener("click", () => {
+        if (!navigator.geolocation) return alert("Tu navegador no soporta geolocalización GPS.");
+        document.getElementById("mapStatusText").textContent = "📡 Obteniendo tu ubicación GPS...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            state.origen = { lat, lon, label: `Mi ubicación actual (${lat.toFixed(4)}, ${lon.toFixed(4)})` };
+            document.getElementById("inputOrigen").value = state.origen.label;
+            updatePointMarkers();
+            map.flyTo([lat, lon], 15, { duration: 0.6 });
+            document.getElementById("mapStatusText").textContent = "📍 Ubicación GPS fijada como Origen (A)";
+          },
+          (err) => {
+            alert("No pudimos acceder a tu ubicación GPS (" + err.message + "). Puedes escribir una parada o elegir en el mapa.");
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      // Draw itinerary on map
+      function drawItinerary(kind, item) {
+        tripLayer.clearLayers();
+        if (!state.origen || !state.destino) return;
+        const pts = [[state.origen.lat, state.origen.lon], [state.destino.lat, state.destino.lon]];
+
+        if (kind === "direct") {
+          const s = item.subida;
+          const b = item.bajada;
+          pts.push([s.lat, s.lon], [b.lat, b.lon]);
+          L.polyline([[state.origen.lat, state.origen.lon], [s.lat, s.lon]], { color: "#64748b", weight: 3, dashArray: "6 6" }).addTo(tripLayer);
+          L.polyline([[s.lat, s.lon], [b.lat, b.lon]], { color: "#0b5cab", weight: 5, opacity: 0.92 }).addTo(tripLayer);
+          L.polyline([[b.lat, b.lon], [state.destino.lat, state.destino.lon]], { color: "#64748b", weight: 3, dashArray: "6 6" }).addTo(tripLayer);
+
+          L.circleMarker([s.lat, s.lon], { radius: 7, color: "#0b5cab", fillColor: "#ffffff", fillOpacity: 1, weight: 3 })
+            .addTo(tripLayer)
+            .bindPopup(`<strong>Subir aquí (${esc(item.ruta_codigo)})</strong><br><a href="/paradas/${s.id}">${esc(s.nombre)}</a><br>Caminata: ${s.caminata_m} m`);
+          L.circleMarker([b.lat, b.lon], { radius: 7, color: "#0b5cab", fillColor: "#dbeafe", fillOpacity: 1, weight: 3 })
+            .addTo(tripLayer)
+            .bindPopup(`<strong>Bajar aquí</strong><br><a href="/paradas/${b.id}">${esc(b.nombre)}</a><br>Caminata al destino: ${b.caminata_m} m`);
+        } else {
+          const t1 = item.tramo1;
+          const t2 = item.tramo2;
+          pts.push([t1.subida.lat, t1.subida.lon], [t1.bajada.lat, t1.bajada.lon], [t2.subida.lat, t2.subida.lon], [t2.bajada.lat, t2.bajada.lon]);
+
+          L.polyline([[state.origen.lat, state.origen.lon], [t1.subida.lat, t1.subida.lon]], { color: "#64748b", weight: 3, dashArray: "6 6" }).addTo(tripLayer);
+          L.polyline([[t1.subida.lat, t1.subida.lon], [t1.bajada.lat, t1.bajada.lon]], { color: "#0b5cab", weight: 5, opacity: 0.92 }).addTo(tripLayer);
+          L.polyline([[t1.bajada.lat, t1.bajada.lon], [t2.subida.lat, t2.subida.lon]], { color: "#f59e0b", weight: 3.5, dashArray: "5 5" }).addTo(tripLayer);
+          L.polyline([[t2.subida.lat, t2.subida.lon], [t2.bajada.lat, t2.bajada.lon]], { color: "#0f766e", weight: 5, opacity: 0.92 }).addTo(tripLayer);
+          L.polyline([[t2.bajada.lat, t2.bajada.lon], [state.destino.lat, state.destino.lon]], { color: "#64748b", weight: 3, dashArray: "6 6" }).addTo(tripLayer);
+
+          L.circleMarker([t1.subida.lat, t1.subida.lon], { radius: 7, color: "#0b5cab", fillColor: "#fff", fillOpacity: 1, weight: 3 })
+            .addTo(tripLayer).bindPopup(`<strong>1. Subir a ${esc(t1.ruta_codigo)}</strong><br><a href="/paradas/${t1.subida.id}">${esc(t1.subida.nombre)}</a>`);
+          L.circleMarker([t1.bajada.lat, t1.bajada.lon], { radius: 8, color: "#d97706", fillColor: "#fef3c7", fillOpacity: 1, weight: 3 })
+            .addTo(tripLayer).bindPopup(`<strong>🔄 Transbordo</strong><br><a href="/paradas/${item.transbordo.id}">${esc(item.transbordo.nombre)}</a><br>Caminar ${item.transbordo.caminata_m} m a ${esc(t2.ruta_codigo)}`);
+          L.circleMarker([t2.bajada.lat, t2.bajada.lon], { radius: 7, color: "#0f766e", fillColor: "#ccfbf1", fillOpacity: 1, weight: 3 })
+            .addTo(tripLayer).bindPopup(`<strong>2. Bajar de ${esc(t2.ruta_codigo)}</strong><br><a href="/paradas/${t2.bajada.id}">${esc(t2.bajada.nombre)}</a>`);
+        }
+
+        map.fitBounds(L.latLngBounds(pts), { padding: [46, 46], maxZoom: 15 });
+      }
+
+      async function runPlanner() {
+        const box = document.getElementById("planResults");
+        if (!state.origen || !state.destino) {
+          box.innerHTML = `<div class="empty-state">Selecciona primero tanto el <strong>Origen (A)</strong> como el <strong>Destino (B)</strong> de la lista sugerida o marcándolos en el mapa.</div>`;
+          return;
+        }
+        const btn = document.getElementById("btnPlanificar");
+        btn.disabled = true;
+        box.innerHTML = `<div class="empty-state">⏳ Buscando rutas directas y combinaciones de transbordo...</div>`;
+
+        try {
+          const radio = document.getElementById("planRadio").value;
+          const url = `/api/planificar?origen_lat=${state.origen.lat}&origen_lon=${state.origen.lon}&destino_lat=${state.destino.lat}&destino_lon=${state.destino.lon}&radio=${radio}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          if (!json.success) throw new Error(json.error || "Error en el planificador");
+          const d = json.data;
+          state.lastPlanData = d;
+
+          const directas = d.directas || [];
+          const transbordos = d.transbordos || [];
+
+          if (!directas.length && !transbordos.length) {
+            box.innerHTML = `<div class="empty-state">${esc(d.mensaje || "No encontramos una ruta directa ni con 1 transbordo entre estos puntos. Prueba ampliar la distancia de caminata a 1.2 km o elegir estaciones troncales cercanas.")}</div>`;
+            tripLayer.clearLayers();
+            map.fitBounds([[state.origen.lat, state.origen.lon], [state.destino.lat, state.destino.lon]], { padding: [50, 50] });
+            return;
+          }
+
+          let html = `
+            <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <span>📏 Línea recta: <strong>${(d.distancia_directa_m / 1000).toFixed(2)} km</strong></span>
+              <span><strong>${directas.length}</strong> directa(s) · <strong>${transbordos.length}</strong> con 1 transbordo</span>
+            </div>
+          `;
+
+          if (directas.length) {
+            html += `<div class="results-section-title"><span>🚌 Rutas directas (0 transbordos)</span></div>`;
+            html += directas.map((r, idx) => `
+              <div class="itinerary-card" data-kind="direct" data-idx="${idx}">
+                <div class="itin-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="route-shield ${shieldClass(r)}">${esc(r.ruta_codigo)}</span>
+                    <strong style="font-size:13.5px;color:#0f172a;">${esc(r.ruta_nombre)}</strong>
+                  </div>
+                  <span class="itin-time">~${r.tiempo_est_min} min</span>
+                </div>
+                <div class="itin-meta">
+                  <span>🚏 ${r.paradas_viaje} paradas</span>
+                  <span>🚶 ${r.caminata_total_m} m a pie</span>
+                  ${r.empresa ? `<span>🏢 ${esc(r.empresa)}</span>` : ""}
+                </div>
+                <div class="itin-steps">
+                  <div>Subir en <a href="/paradas/${r.subida.id}" onclick="event.stopPropagation()">${esc(r.subida.nombre)}</a> (${r.subida.caminata_m} m)</div>
+                  <div>Bajar en <a href="/paradas/${r.bajada.id}" onclick="event.stopPropagation()">${esc(r.bajada.nombre)}</a> (${r.bajada.caminata_m} m al destino)</div>
+                </div>
+                <div class="itin-links">
+                  <a class="mini-pill-link" href="/rutas/${r.ruta_id}" onclick="event.stopPropagation()">Ver ruta completa →</a>
+                  <a class="mini-pill-link" href="/simulador?ruta=${r.ruta_id}" onclick="event.stopPropagation()">🖥️ LCD</a>
+                  <a class="mini-pill-link" href="/simulador?modo=led&ruta=${r.ruta_id}" onclick="event.stopPropagation()">💡 LED</a>
+                </div>
+              </div>
+            `).join("");
+          }
+
+          if (transbordos.length) {
+            html += `<div class="results-section-title"><span>🔄 Opciones con 1 transbordo</span></div>`;
+            html += transbordos.map((t, idx) => `
+              <div class="itinerary-card" data-kind="transfer" data-idx="${idx}">
+                <div class="itin-head">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="route-shield ${shieldClass(t.tramo1)}">${esc(t.tramo1.ruta_codigo)}</span>
+                    <span style="font-weight:900;color:#94a3b8;">→</span>
+                    <span class="route-shield ${shieldClass(t.tramo2)}">${esc(t.tramo2.ruta_codigo)}</span>
+                  </div>
+                  <span class="itin-time">~${t.tiempo_est_min} min</span>
+                </div>
+                <div class="itin-meta">
+                  <span>🔄 Transbordo en <strong>${esc(t.transbordo.nombre)}</strong> (${t.transbordo.caminata_m} m)</span>
+                  <span>🚏 ${t.paradas_totales} paradas · 🚶 ${t.caminata_total_m} m total</span>
+                </div>
+                <div class="itin-steps">
+                  <div><strong>Tramo 1 (${esc(t.tramo1.ruta_codigo)}):</strong> <a href="/paradas/${t.tramo1.subida.id}" onclick="event.stopPropagation()">${esc(t.tramo1.subida.nombre)}</a> → <a href="/paradas/${t.tramo1.bajada.id}" onclick="event.stopPropagation()">${esc(t.tramo1.bajada.nombre)}</a> (${t.tramo1.paradas_viaje} par.)</div>
+                  <div><strong>Tramo 2 (${esc(t.tramo2.ruta_codigo)}):</strong> <a href="/paradas/${t.tramo2.subida.id}" onclick="event.stopPropagation()">${esc(t.tramo2.subida.nombre)}</a> → <a href="/paradas/${t.tramo2.bajada.id}" onclick="event.stopPropagation()">${esc(t.tramo2.bajada.nombre)}</a> (${t.tramo2.paradas_viaje} par.)</div>
+                </div>
+                <div class="itin-links">
+                  <a class="mini-pill-link" href="/rutas/${t.tramo1.ruta_id}" onclick="event.stopPropagation()">Ver ${esc(t.tramo1.ruta_codigo)}</a>
+                  <a class="mini-pill-link" href="/rutas/${t.tramo2.ruta_id}" onclick="event.stopPropagation()">Ver ${esc(t.tramo2.ruta_codigo)}</a>
+                  <a class="mini-pill-link" href="/paradas/${t.transbordo.id}" onclick="event.stopPropagation()">Ficha del transbordo →</a>
+                </div>
+              </div>
+            `).join("");
+          }
+
+          box.innerHTML = html;
+
+          const cards = box.querySelectorAll(".itinerary-card");
+          cards.forEach((card) => {
+            card.addEventListener("click", () => {
+              cards.forEach((c) => c.classList.remove("selected"));
+              card.classList.add("selected");
+              const kind = card.dataset.kind;
+              const idx = Number(card.dataset.idx);
+              drawItinerary(kind, kind === "direct" ? directas[idx] : transbordos[idx]);
+            });
+          });
+
+          // Auto-select first result
+          if (cards[0]) cards[0].click();
+        } catch (err) {
+          box.innerHTML = `<div class="empty-state">⚠️ Error al calcular rutas: ${esc(err.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById("btnPlanificar").addEventListener("click", runPlanner);
+
+      document.querySelectorAll("#tripPresets .chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.origen = { lat: Number(btn.dataset.olat), lon: Number(btn.dataset.olon), label: btn.dataset.oname };
+          state.destino = { lat: Number(btn.dataset.dlat), lon: Number(btn.dataset.dlon), label: btn.dataset.dname };
+          document.getElementById("inputOrigen").value = state.origen.label;
+          document.getElementById("inputDestino").value = state.destino.label;
+          updatePointMarkers();
+          runPlanner();
+        });
+      });
+
+      // TAB 2: NEARBY STOPS
+      function renderNearbyOnMap() {
+        nearbyLayer.clearLayers();
+        if (!state.nearbyCenter) return;
+        const { lat, lon, label } = state.nearbyCenter;
+
+        L.circle([lat, lon], {
+          radius: state.nearbyRadius,
+          color: "#0b5cab",
+          fillColor: "#3b82f6",
+          fillOpacity: 0.08,
+          weight: 1.5,
+          dashArray: "6 5"
+        }).addTo(nearbyLayer);
+
+        L.circleMarker([lat, lon], {
+          radius: 9,
+          color: "#ffffff",
+          fillColor: "#0b5cab",
+          fillOpacity: 1,
+          weight: 3
+        }).addTo(nearbyLayer).bindPopup(`<strong>📍 Centro de búsqueda</strong><br>${esc(label)}`);
+
+        for (const s of state.lastNearbyData) {
+          const col = s.tipo_parada === "terminal" ? "#dc2626" : s.tipo_parada === "estacion" ? "#0f766e" : "#2563eb";
+          const routeBadges = (s.rutas || []).slice(0, 6).map((r) => `<span style="display:inline-block;padding:1px 5px;margin:2px 2px 0 0;border-radius:4px;background:#0f172a;color:#fff;font-size:10px;font-weight:800;">${esc(r.nombre_corto)}</span>`).join("");
+          L.circleMarker([s.latitud, s.longitud], {
+            radius: s.tipo_parada === "terminal" ? 8 : 6.5,
+            color: "#ffffff",
+            fillColor: col,
+            fillOpacity: 0.95,
+            weight: 2
+          })
+            .addTo(nearbyLayer)
+            .bindPopup(`
+              <div style="min-width:170px;">
+                <strong>${esc(s.nombre)}</strong><br>
+                <span style="font-size:11.5px;color:#047857;font-weight:700;">🚶 ${s.distancia_m} m (~${s.caminata_min} min)</span>
+                <div style="margin:5px 0;">${routeBadges}</div>
+                <a href="/paradas/${s.id}" style="font-size:12px;font-weight:700;color:#0b5cab;">Ver ficha de la parada →</a>
+              </div>
+            `);
+        }
+
+        map.setView([lat, lon], state.nearbyRadius <= 650 ? 15 : 14);
+      }
+
+      async function loadNearby(lat, lon, label) {
+        state.nearbyCenter = { lat, lon, label };
+        const box = document.getElementById("nearbyResults");
+        box.innerHTML = `<div class="empty-state">📡 Buscando paradas en un radio de ${state.nearbyRadius} m...</div>`;
+        document.getElementById("mapStatusText").textContent = `📍 Paradas cerca de ${label}`;
+
+        try {
+          const res = await fetch(`/api/paradas/cercanas?lat=${lat}&lon=${lon}&radio=${state.nearbyRadius}&limit=30`);
+          const json = await res.json();
+          if (!json.success) throw new Error(json.error || "Error consultando paradas cercanas");
+          const list = json.data || [];
+          state.lastNearbyData = list;
+          renderNearbyOnMap();
+
+          if (!list.length) {
+            box.innerHTML = `<div class="empty-state">No encontramos paradas registradas a menos de <strong>${state.nearbyRadius} m</strong> de este punto. Prueba ampliar el radio a 1.5 km o elegir un punto de referencia en Quito, Guayaquil o Cuenca.</div>`;
+            return;
+          }
+
+          box.innerHTML = `
+            <div class="results-section-title">
+              <span>🚏 ${list.length} parada(s) encontrada(s)</span>
+              <span>Radio ${state.nearbyRadius} m</span>
+            </div>
+            ${list.map((s) => `
+              <div class="nearby-card" data-lat="${s.latitud}" data-lon="${s.longitud}">
+                <div class="nearby-head">
+                  <div>
+                    <a class="nearby-name" href="/paradas/${s.id}" onclick="event.stopPropagation()">${s.conexion_metro ? "🚇 " : ""}${esc(s.nombre)}</a>
+                    <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(s.ciudad || "")} · ${esc(s.tipo_parada || "parada")}${s.direccion ? " · " + esc(s.direccion) : ""}</div>
+                  </div>
+                  <span class="dist-badge">${s.distancia_m} m · ${s.caminata_min} min</span>
+                </div>
+                <div class="route-pills-wrap">
+                  ${(s.rutas || []).slice(0, 12).map((r) => `<a class="route-pill-sm ${shieldClass(r)}" href="/rutas/${r.id}" onclick="event.stopPropagation()" title="${esc(r.nombre)}">${esc(r.nombre_corto)}</a>`).join("")}
+                  ${(s.rutas || []).length > 12 ? `<span style="font-size:11px;color:#64748b;font-weight:700;">+${s.rutas.length - 12} más</span>` : ""}
+                </div>
+                <div class="itin-links">
+                  <a class="mini-pill-link" href="/paradas/${s.id}" onclick="event.stopPropagation()">Ficha de la parada →</a>
+                  <button type="button" class="mini-pill-link" style="border:none;cursor:pointer;" data-start-from="${s.id}" data-lat="${s.latitud}" data-lon="${s.longitud}" data-name="${esc(s.nombre)}">🧭 Salir desde aquí</button>
+                </div>
+              </div>
+            `).join("")}
+          `;
+
+          box.querySelectorAll(".nearby-card").forEach((card) => {
+            card.addEventListener("click", () => {
+              box.querySelectorAll(".nearby-card").forEach((c) => c.classList.remove("selected"));
+              card.classList.add("selected");
+              map.flyTo([Number(card.dataset.lat), Number(card.dataset.lon)], 16, { duration: 0.45 });
+            });
+          });
+
+          box.querySelectorAll("[data-start-from]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              state.origen = { id: Number(btn.dataset.startFrom), lat: Number(btn.dataset.lat), lon: Number(btn.dataset.lon), label: btn.dataset.name };
+              document.getElementById("inputOrigen").value = state.origen.label;
+              switchTab("planificar");
+              updatePointMarkers();
+              document.getElementById("inputDestino").focus();
+            });
+          });
+        } catch (err) {
+          box.innerHTML = `<div class="empty-state">⚠️ ${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById("btnFindMe").addEventListener("click", () => {
+        if (!navigator.geolocation) return alert("Tu navegador no soporta geolocalización GPS.");
+        document.getElementById("nearbyResults").innerHTML = `<div class="empty-state">📡 Solicitando permiso de ubicación GPS...</div>`;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => loadNearby(pos.coords.latitude, pos.coords.longitude, "Mi ubicación actual"),
+          (err) => {
+            document.getElementById("nearbyResults").innerHTML = `<div class="empty-state">⚠️ No se pudo obtener el GPS (${esc(err.message)}). Selecciona uno de los puntos rápidos arriba o haz clic en el mapa.</div>`;
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      document.querySelectorAll("#radiusChips .chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#radiusChips .chip-btn").forEach((c) => c.classList.remove("active"));
+          btn.classList.add("active");
+          state.nearbyRadius = Number(btn.dataset.r);
+          if (state.nearbyCenter) loadNearby(state.nearbyCenter.lat, state.nearbyCenter.lon, state.nearbyCenter.label);
+        });
+      });
+
+      document.querySelectorAll("#nearbyPresets .chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadNearby(Number(btn.dataset.lat), Number(btn.dataset.lon), btn.dataset.label);
+        });
+      });
+
+      // Hydrate from URL params
+      async function initFromParams() {
+        const sp = new URLSearchParams(location.search);
+        if (sp.get("tab") === "cercanas") {
+          switchTab("cercanas");
+          const lat = Number(sp.get("lat"));
+          const lon = Number(sp.get("lon"));
+          if (Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0) {
+            loadNearby(lat, lon, sp.get("label") || "Ubicación seleccionada");
+          }
+          return;
+        }
+
+        const origenId = sp.get("origen_id");
+        const destinoId = sp.get("destino_id");
+        if (origenId && /^\d+$/.test(origenId)) {
+          try {
+            const r = await fetch(`/api/paradas/${origenId}`);
+            const j = await r.json();
+            if (j.success && j.data?.parada) {
+              const p = j.data.parada;
+              state.origen = { id: p.id, lat: Number(p.latitud), lon: Number(p.longitud), label: p.nombre };
+              document.getElementById("inputOrigen").value = p.nombre;
+            }
+          } catch (_) {}
+        }
+        if (destinoId && /^\d+$/.test(destinoId)) {
+          try {
+            const r = await fetch(`/api/paradas/${destinoId}`);
+            const j = await r.json();
+            if (j.success && j.data?.parada) {
+              const p = j.data.parada;
+              state.destino = { id: p.id, lat: Number(p.latitud), lon: Number(p.longitud), label: p.nombre };
+              document.getElementById("inputDestino").value = p.nombre;
+            }
+          } catch (_) {}
+        }
+        if (sp.get("origen_lat") && sp.get("origen_lon")) {
+          state.origen = { lat: Number(sp.get("origen_lat")), lon: Number(sp.get("origen_lon")), label: sp.get("origen_nombre") || "Origen" };
+          document.getElementById("inputOrigen").value = state.origen.label;
+        }
+        if (sp.get("destino_lat") && sp.get("destino_lon")) {
+          state.destino = { lat: Number(sp.get("destino_lat")), lon: Number(sp.get("destino_lon")), label: sp.get("destino_nombre") || "Destino" };
+          document.getElementById("inputDestino").value = state.destino.label;
+        }
+        updatePointMarkers();
+        if (state.origen && state.destino) {
+          runPlanner();
+        } else if (state.origen) {
+          map.setView([state.origen.lat, state.origen.lon], 14);
+        } else if (state.destino) {
+          map.setView([state.destino.lat, state.destino.lon], 14);
+        }
+      }
+
+      initFromParams();
+    })();
+  </script>
+</body>
+</html>

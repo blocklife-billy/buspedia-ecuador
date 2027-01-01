@@ -1174,11 +1174,12 @@
       </div>
 
       <nav class="main-nav" aria-label="Navegación principal">
-        <a href="/" class="active">Inicio</a>
+        <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
+        <a href="/planificador">Planificar</a>
         <a href="#mapa">Mapa</a>
         <a href="/fotos">Fotos</a>
-        <a href="/simulador">Simulador LCD</a>
+        <a href="/simulador">Simulador</a>
         <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
           Reportar / Corregir
         </button>
@@ -1219,12 +1220,12 @@
             <div id="search-message" class="home-search-msg" aria-live="polite"></div>
 
             <div class="home-quick-row">
-              <span class="home-quick-label">Búsquedas rápidas:</span>
-              <a class="home-quick-chip" href="/search?name=El%20Labrador">El Labrador</a>
-              <a class="home-quick-chip" href="/search?name=Quitumbe">Quitumbe</a>
+              <span class="home-quick-label">Accesos rápidos:</span>
+              <a class="home-quick-chip" href="/planificador" style="background:#eff6ff;border-color:#bfdbfe;color:#0b5cab;">🧭 ¿Qué bus tomo?</a>
+              <a class="home-quick-chip" href="/planificador?tab=cercanas" style="background:#ecfdf5;border-color:#a7f3d0;color:#047857;">📍 Paradas cerca de mí</a>
+              <a class="home-quick-chip" href="/simulador?modo=led" style="background:#fffbeb;border-color:#fde68a;color:#b45309;">💡 Letrero LED</a>
+              <a class="home-quick-chip" href="/search?name=Tranv%C3%ADa">🚃 Tranvía Cuenca</a>
               <a class="home-quick-chip" href="/search?name=Troleb%C3%BAs">Trolebús</a>
-              <a class="home-quick-chip" href="/search?name=Ecov%C3%ADa">Ecovía</a>
-              <a class="home-quick-chip" href="/search?name=Yutong">Yutong</a>
               <button type="button" id="home-random-btn" class="home-random-btn">🎲 Página aleatoria</button>
             </div>
           </div>
@@ -1237,7 +1238,7 @@
                   <span class="home-region-dot" style="background: #0b5cab;"></span>
                   <span>
                     <span class="home-region-name">Región Sierra</span>
-                    <span class="home-region-sub">Quito · Corredores BRT y urbanos</span>
+                    <span class="home-region-sub">Quito y Cuenca · BRT, Tranvía y urbanos</span>
                   </span>
                 </span>
                 <span class="home-region-arrow">→</span>
@@ -1266,6 +1267,7 @@
             <div class="home-city-hubs-row">
               <a href="/ciudades/quito" class="home-city-hub-btn"><span>🏛️ Panel Quito</span><span>→</span></a>
               <a href="/ciudades/guayaquil" class="home-city-hub-btn"><span>⚓ Panel Guayaquil</span><span>→</span></a>
+              <a href="/ciudades/cuenca" class="home-city-hub-btn"><span>🚃 Panel Cuenca</span><span>→</span></a>
             </div>
           </aside>
         </div>
@@ -1540,6 +1542,7 @@
       "central-norte": { label: "Central Norte", color: "#0b5cab", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
       "sur-occidental": { label: "Sur Occidental", color: "#d97706", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
       metrovia: { label: "Metrovía", color: "#7c3aed", tier: "trunk", defaultOn: true, weight: 4.2, opacity: 0.92 },
+      tranvia: { label: "Tranvía Cuenca", color: "#b91c1c", tier: "trunk", defaultOn: true, weight: 4.4, opacity: 0.95 },
       alimentadores: { label: "Alimentadores", color: "#0284c7", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.58 },
       urbano: { label: "Urbano", color: "#475569", tier: "secondary", defaultOn: false, weight: 2.1, opacity: 0.55 },
       "valles-rural": { label: "Valles y Rural", color: "#65a30d", tier: "secondary", defaultOn: false, weight: 2.2, opacity: 0.62 },
@@ -1552,6 +1555,7 @@
       "central-norte",
       "sur-occidental",
       "metrovia",
+      "tranvia",
       "alimentadores",
       "urbano",
       "valles-rural",
@@ -1610,7 +1614,8 @@
         return "valles-rural";
       }
 
-      const isTrunkType = tipo.includes("troncal") || tipo.includes("brt");
+      const isTrunkType = tipo.includes("troncal") || tipo.includes("brt") || tipo.includes("tranv");
+      if (slug.includes("tranvia") || tipo.includes("tranv") || name.includes("tranvia")) return "tranvia";
       if (slug.startsWith("metrovia") || name.includes("metrovia")) return "metrovia";
       if (isTrunkType || !tipo) {
         if (slug.startsWith("trolebus") || name.includes("trolebus")) return "trolebus";

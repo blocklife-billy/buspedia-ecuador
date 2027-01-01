@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/feedback.css">
   <link rel="stylesheet" href="/lcd-simulator.css">
+  <link rel="stylesheet" href="/led-simulator.css">
 
   <style>
     .sim-page {
@@ -347,8 +348,9 @@
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
+        <a href="/planificador">Planificar</a>
         <a href="/fotos">Fotos</a>
-        <a href="/simulador" class="active">Simulador LCD</a>
+        <a href="/simulador" class="active">Simulador</a>
         <button type="button" class="bp-nav-report-btn" onclick="window.BuspediaFeedback && window.BuspediaFeedback.open({ tipo: 'ruta' })">
           Reportar error
         </button>
@@ -362,15 +364,21 @@
         <div class="sim-hero-inner">
           <div class="sim-hero-top">
             <div>
-              <span class="sim-kicker">🖥️ Laboratorio Interactivo · PIS</span>
-              <h2 class="sim-title">Simulador de Pantalla LCD Interior</h2>
+              <span class="sim-kicker">🖥️ Laboratorio Interactivo · PIS & LED</span>
+              <h2 class="sim-title">Simulador LCD Interior y Letrero LED</h2>
               <p class="sim-sub">
-                Elige cualquiera de las 353 rutas reales de Buspedia Ecuador y simula el panel panorámico de información al pasajero con paradas verificadas, conexiones al Metro y 4 estilos locales.
+                Elige cualquiera de las rutas reales de Buspedia Ecuador para simular la pantalla panorámica interior de paradas o diseñar un letrero frontal LED punto a punto exportable a PNG.
               </p>
             </div>
-            <a id="sim-view-route-btn" class="sim-route-link" href="/explorar?tipo=rutas" style="display:none;">
-              🗺️ Ver ficha y mapa de esta ruta →
-            </a>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+              <div class="sim-mode-switcher" role="tablist" aria-label="Tipo de simulador">
+                <button type="button" class="sim-mode-btn active" data-sim-mode="lcd">🖥️ LCD Interior</button>
+                <button type="button" class="sim-mode-btn" data-sim-mode="led">💡 Letrero LED</button>
+              </div>
+              <a id="sim-view-route-btn" class="sim-route-link" href="/explorar?tipo=rutas" style="display:none;">
+                🗺️ Ver ficha y mapa de esta ruta →
+              </a>
+            </div>
           </div>
 
           <div class="sim-picker-row">
@@ -432,12 +440,16 @@
 
   <script src="/feedback.js"></script>
   <script src="/lcd-simulator.js"></script>
+  <script src="/led-simulator.js"></script>
   <script>
     (function () {
       const API_BASE = "/api";
       let allRoutes = [];
       let activeRouteId = null;
-      let simulator = null;
+      let activeRouteData = null;
+      let activeMode = "lcd"; // 'lcd' | 'led'
+      let lcdSim = null;
+      let ledSim = null;
 
       const searchInput = document.getElementById("sim-route-search");
       const dropdownEl = document.getElementById("sim-search-dropdown");
@@ -452,7 +464,8 @@
         { label: "EML-46 Zabala", match: (r) => /^eml-46$/i.test(r.nombre_corto || "") },
         { label: "Línea 61", match: (r) => /^61$/i.test(r.nombre_corto || "") },
         { label: "198 Aeropuerto", match: (r) => /^198$/i.test(r.nombre_corto || "") },
-        { label: "Metrovía T1", match: (r) => /^t1$/i.test(r.nombre_corto || "") && /guayaquil/i.test(r.ciudad || "") }
+        { label: "Metrovía T1", match: (r) => /^m-t1$/i.test(r.nombre_corto || "") || (/^t1$/i.test(r.nombre_corto || "") && /guayaquil/i.test(r.ciudad || "")) },
+        { label: "Tranvía Cuenca", match: (r) => /tranv/i.test(r.nombre || "") }
       ];
 
       function esc(v) {
@@ -465,6 +478,39 @@
 
       function norm(v) {
         return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+
+      function mountActiveSimulator() {
+        if (!activeRouteData) return;
+        const { ruta, paradas } = activeRouteData;
+        if (lcdSim) { lcdSim.destroyTimers(); lcdSim = null; }
+        if (ledSim) { ledSim.destroy(); ledSim = null; }
+
+        document.querySelectorAll("[data-sim-mode]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.simMode === activeMode);
+        });
+
+        if (activeMode === "led") {
+          ledSim = new window.BuspediaLedSimulator(stageEl);
+          ledSim.mount(ruta, paradas);
+          return;
+        }
+
+        if (!paradas || !paradas.length) {
+          stageEl.innerHTML = `
+            <div class="sim-status-box">
+              La ruta <strong>${esc(ruta.nombre_corto || ruta.nombre)}</strong> aún no tiene paradas registradas para simular en modo LCD. Cambia al modo Letrero LED o elige otra ruta.
+            </div>
+          `;
+          return;
+        }
+
+        lcdSim = new window.BuspediaLcdSimulator(stageEl, {
+          showHeader: false,
+          showStandaloneLink: false,
+          enableMapSync: false
+        });
+        lcdSim.mount(ruta, paradas, { autoPlay: true });
       }
 
       async function loadRouteIntoSimulator(routeId, updateUrl = true) {
@@ -483,34 +529,20 @@
           const json = await res.json();
           if (!json.success || !json.data) throw new Error(json.error || "Error al cargar la ruta");
 
-          const { ruta, paradas } = json.data;
+          activeRouteData = json.data;
+          const { ruta } = activeRouteData;
           viewRouteBtn.href = `/rutas/${ruta.id}`;
           viewRouteBtn.style.display = "inline-flex";
-          document.title = `Simulador LCD · ${ruta.nombre_corto || ruta.nombre} — Buspedia Ecuador`;
+          document.title = `Simulador ${activeMode === "led" ? "LED" : "LCD"} · ${ruta.nombre_corto || ruta.nombre} — Buspedia Ecuador`;
 
           if (updateUrl) {
             const u = new URL(window.location.href);
             u.searchParams.set("ruta", String(ruta.id));
+            u.searchParams.set("modo", activeMode);
             window.history.replaceState({}, "", u.toString());
           }
 
-          if (!paradas || !paradas.length) {
-            stageEl.innerHTML = `
-              <div class="sim-status-box">
-                La ruta <strong>${esc(ruta.nombre_corto || ruta.nombre)}</strong> aún no tiene paradas registradas para simular. Elige otra ruta arriba.
-              </div>
-            `;
-            return;
-          }
-
-          if (!simulator) {
-            simulator = new window.BuspediaLcdSimulator(stageEl, {
-              showHeader: false,
-              showStandaloneLink: false,
-              enableMapSync: false
-            });
-          }
-          simulator.mount(ruta, paradas, { autoPlay: true });
+          mountActiveSimulator();
         } catch (err) {
           console.error(err);
           stageEl.innerHTML = '<div class="sim-status-box">No se pudo cargar esta ruta. Intenta con otra del selector.</div>';
@@ -597,8 +629,20 @@
             }
           });
 
-          // Initial route from ?ruta=ID or default to EML-46 / Trolebús C1
+          // Wire LCD / LED mode switcher
           const params = new URLSearchParams(window.location.search);
+          if ((params.get("modo") || "").toLowerCase() === "led") activeMode = "led";
+          document.querySelectorAll("[data-sim-mode]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeMode = btn.dataset.simMode;
+              const u = new URL(window.location.href);
+              u.searchParams.set("modo", activeMode);
+              window.history.replaceState({}, "", u.toString());
+              mountActiveSimulator();
+            });
+          });
+
+          // Initial route from ?ruta=ID or default to Trolebús C1
           const paramId = Number(params.get("ruta"));
           const initialId = (paramId && allRoutes.some((r) => r.id === paramId))
             ? paramId

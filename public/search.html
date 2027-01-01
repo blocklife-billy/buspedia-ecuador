@@ -204,6 +204,10 @@
           Mapa
         </a>
 
+        <a href="/planificador">
+          Planificar
+        </a>
+
         <a href="/fotos">
           Fotos
         </a>
@@ -572,7 +576,7 @@
             ${stop.conexion_metro ? '<span class="stop-result-badge stop-badge-metro">Metro</span>' : ''}
           </div>
         </div>
-        <h3 class="stop-result-title">${escapeHtml(stop.nombre || "Parada")}</h3>
+        <h3 class="stop-result-title"><a href="/paradas/${encodeURIComponent(stop.id)}" style="color:inherit;text-decoration:none;">${escapeHtml(stop.nombre || "Parada")} →</a></h3>
         ${stop.ciudad ? `<p class="stop-result-meta">📍 ${escapeHtml(stop.ciudad)}</p>` : ''}
         ${stop.transferencia ? `<p class="stop-result-meta">🔄 ${escapeHtml(stop.transferencia)}</p>` : ''}
         ${stop.descripcion ? `<p class="stop-result-meta">${escapeHtml(stop.descripcion)}</p>` : ''}

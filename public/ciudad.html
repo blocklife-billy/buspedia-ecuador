@@ -237,8 +237,9 @@
         <a href="/">Inicio</a>
         <a href="/explorar">Explorar</a>
         <a href="/#mapa">Mapa</a>
+        <a href="/planificador">Planificar</a>
         <a href="/fotos">Fotos</a>
-        <a href="/simulador">Simulador LCD</a>
+        <a href="/simulador">Simulador</a>
         <button type="button" id="city-nav-report-btn" class="bp-nav-report-btn">
           Reportar error
         </button>
@@ -585,14 +586,18 @@
         if (String(c.slug).includes("guayaquil")) {
           heroCard.style.setProperty("--accent-color", "#7c3aed");
           heroCard.style.setProperty("--accent-soft", "#f5f3ff");
+        } else if (String(c.slug).includes("cuenca")) {
+          heroCard.style.setProperty("--accent-color", "#b91c1c");
+          heroCard.style.setProperty("--accent-soft", "#fef2f2");
         } else {
           heroCard.style.setProperty("--accent-color", "#0b5cab");
           heroCard.style.setProperty("--accent-soft", "#eff6ff");
         }
 
         document.getElementById("city-hero-actions").innerHTML = `
+          <a class="city-action-pill" href="/planificador">🧭 ¿Qué bus tomo?</a>
           <a class="city-action-pill" href="/#mapa">🗺️ Ver en Mapa</a>
-          <a class="city-action-pill" href="/simulador">🖥️ Simulador LCD</a>
+          <a class="city-action-pill" href="/simulador">🖥️ Simulador</a>
           <a class="city-action-pill" href="/explorar?tipo=rutas">📋 Explorar rutas</a>
         `;
 
